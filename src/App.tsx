@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import {
   ArrowDownToLine,
   ArrowLeft,
@@ -35,6 +35,7 @@ const releases = releaseManifest as Record<string, Release[]>;
 const icons = iconManifest as Record<string, string>;
 
 const osOrder: OS[] = ["android", "ios", "windows", "macos", "linux", "tvos", "harmony", "openwrt", "router"];
+const quickOsOrder: OS[] = ["android", "ios", "windows", "macos", "linux", "openwrt"];
 const compactOs: Record<OS, string> = {
   android: "Android",
   ios: "iOS",
@@ -59,6 +60,8 @@ const searchAliases: Record<OS, string> = {
   router: "روتر مودم",
 };
 
+const quickSearchTerms = ["v2rayNG", "Hiddify", "sing-box", "Shadowrocket", "اندروید", "آیفون", "ویندوز"];
+
 type Release = {
   tag: string;
   releaseUrl: string;
@@ -66,6 +69,27 @@ type Release = {
 };
 type FileAsset = Release["assets"][number] & { tag: string };
 type SourceFilter = "all" | "play" | "appstore" | "github-files";
+type SortMode = "default" | "name" | "platforms" | "direct";
+type CatalogFilters = {
+  query: string;
+  os: OS | "all";
+  cat: ClientApp["cat"] | "all";
+  sourceFilter: SourceFilter;
+  sort: SortMode;
+};
+const defaultFilters: CatalogFilters = {
+  query: "",
+  os: "all",
+  cat: "all",
+  sourceFilter: "all",
+  sort: "default",
+};
+
+const sourceFilterLabel: Record<Exclude<SourceFilter, "all">, string> = {
+  play: "Google Play",
+  appstore: "App Store",
+  "github-files": "فایل مستقیم گیت‌هاب",
+};
 
 function slugify(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -206,15 +230,20 @@ function SourceGlyph({ kind, className = "" }: { kind: Link["kind"]; className?:
   return <ArrowDownToLine className={className} />;
 }
 
-function AppCard({ app }: { app: ClientApp }) {
+function AppCard({ app, onBeforeOpen }: { app: ClientApp; onBeforeOpen?: () => void }) {
   const sourceKinds = [...new Set(app.links.filter((link) => link.kind !== "direct").map((link) => link.kind))].slice(0, 3);
   const directReady = hasReleaseFiles(app.name);
   const visibleOs = osOrder.filter((os) => app.os.includes(os));
-  const displayOs = visibleOs.slice(0, 5);
-  const extraOsCount = visibleOs.length - displayOs.length;
+  const displayOs = visibleOs.slice(0, 4);
+  const extraOs = visibleOs.slice(4);
 
   return (
-    <a href={appHref(app)} className="app-card" aria-label={`جزئیات و دانلود ${app.name}`}>
+    <a
+      href={appHref(app)}
+      onClick={onBeforeOpen}
+      className="app-card"
+      aria-label={`جزئیات و دانلود ${app.name} (${app.fa})`}
+    >
       <div className="card-top">
         <AppIcon app={app} />
         <div className="card-title">
@@ -234,9 +263,13 @@ function AppCard({ app }: { app: ClientApp }) {
             </span>
           );
         })}
-        {extraOsCount > 0 && (
-          <span className="platform-mini platform-mini--more" title={visibleOs.slice(5).map((o) => osLabel[o]).join("، ")}>
-            +{faNumber(extraOsCount)}
+        {extraOs.length > 0 && (
+          <span
+            className="platform-mini platform-mini--more"
+            aria-label={`و ${faNumber(extraOs.length)} پلتفرم دیگر: ${extraOs.map((o) => osLabel[o]).join("، ")}`}
+            title={extraOs.map((o) => osLabel[o]).join("، ")}
+          >
+            +{faNumber(extraOs.length)} دیگر
           </span>
         )}
       </div>
@@ -299,28 +332,46 @@ function Promo({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function Home() {
-  const [query, setQuery] = useState("");
-  const [os, setOs] = useState<OS | "all">("all");
-  const [cat, setCat] = useState<ClientApp["cat"] | "all">("all");
-  const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
-  const [sort, setSort] = useState("default");
+function Home({
+  filters,
+  setFilters,
+  onBeforeOpenApp,
+}: {
+  filters: CatalogFilters;
+  setFilters: Dispatch<SetStateAction<CatalogFilters>>;
+  onBeforeOpenApp: () => void;
+}) {
+  const { query, os, cat, sourceFilter, sort } = filters;
+  const setQuery = (val: string) => setFilters((f) => ({ ...f, query: val }));
+  const setOs = (val: OS | "all") => setFilters((f) => ({ ...f, os: val }));
+  const setCat = (val: ClientApp["cat"] | "all") => setFilters((f) => ({ ...f, cat: val }));
+  const setSourceFilter = (val: SourceFilter) => setFilters((f) => ({ ...f, sourceFilter: val }));
+  const setSort = (val: SortMode) => setFilters((f) => ({ ...f, sort: val }));
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const native = event as KeyboardEvent & { isComposing?: boolean; keyCode?: number };
+      if (native.isComposing || native.keyCode === 229) return;
+      const target = event.target as HTMLElement | null;
+      const isTyping = Boolean(target?.closest("input, textarea, select"));
+
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
         inputRef.current?.focus();
+      } else if (event.key === "/" && !isTyping) {
+        event.preventDefault();
+        document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+        inputRef.current?.focus();
       } else if (event.key === "Escape" && document.activeElement === inputRef.current) {
-        if (query) setQuery("");
+        if (query) setFilters((f) => ({ ...f, query: "" }));
         else inputRef.current?.blur();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [query]);
+  }, [query, setFilters]);
 
   const results = useMemo(() => {
     const term = normalize(query);
@@ -366,17 +417,16 @@ function Home() {
   const directTotal = useMemo(() => apps.filter((a) => hasReleaseFiles(a.name)).length, []);
 
   const active = os !== "all" || cat !== "all" || sourceFilter !== "all" || query !== "";
-  const clear = () => {
-    setOs("all");
-    setCat("all");
-    setSourceFilter("all");
-    setQuery("");
-    setSort("default");
+  const clear = () => setFilters(defaultFilters);
+
+  const quickSelectOs = (targetOs: OS) => {
+    setOs(targetOs);
+    document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
     <>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero shell">
           <div className="hero-copy">
             <div className="eyebrow">
@@ -405,6 +455,26 @@ function Home() {
               <span>
                 <ShieldCheck size={16} /> لینک‌های منابع پروژه
               </span>
+            </div>
+
+            <div className="hero-quick-os" aria-label="انتخاب سریع دستگاه">
+              <span className="hero-quick-label">دستگاه شما:</span>
+              <div className="hero-quick-pills">
+                {quickOsOrder.map((item) => {
+                  const Icon = OsIcon[item];
+                  return (
+                    <button
+                      type="button"
+                      key={item}
+                      className={os === item ? "active" : ""}
+                      onClick={() => quickSelectOs(item)}
+                    >
+                      <Icon />
+                      <span dir="ltr">{compactOs[item]}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
           <Promo />
@@ -435,6 +505,7 @@ function Home() {
               <span className="sr-only">جست‌وجوی برنامه</span>
               <input
                 ref={inputRef}
+                type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="اسم برنامه، هسته یا سیستم‌عامل (مثلاً v2ray، اندروید، sing-box)..."
@@ -455,7 +526,11 @@ function Home() {
             <label className="sort-box">
               <ListFilter size={17} />
               <span>مرتب‌سازی:</span>
-              <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="مرتب‌سازی برنامه‌ها">
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as SortMode)}
+                aria-label="مرتب‌سازی برنامه‌ها"
+              >
                 <option value="default">پیشنهادی</option>
                 <option value="name">نام برنامه (A-Z)</option>
                 <option value="platforms">بیشترین پلتفرم</option>
@@ -516,6 +591,7 @@ function Home() {
                 <button
                   type="button"
                   className={sourceFilter === "all" ? "active" : ""}
+                  aria-pressed={sourceFilter === "all"}
                   onClick={() => setSourceFilter("all")}
                 >
                   همه منابع
@@ -523,6 +599,7 @@ function Home() {
                 <button
                   type="button"
                   className={sourceFilter === "play" ? "active" : ""}
+                  aria-pressed={sourceFilter === "play"}
                   onClick={() => setSourceFilter(sourceFilter === "play" ? "all" : "play")}
                 >
                   <PlayIcon /> Google Play <small>{faNumber(playTotal)}</small>
@@ -530,6 +607,7 @@ function Home() {
                 <button
                   type="button"
                   className={sourceFilter === "appstore" ? "active" : ""}
+                  aria-pressed={sourceFilter === "appstore"}
                   onClick={() => setSourceFilter(sourceFilter === "appstore" ? "all" : "appstore")}
                 >
                   <AppleStoreIcon /> App Store <small>{faNumber(appStoreTotal)}</small>
@@ -537,14 +615,17 @@ function Home() {
                 <button
                   type="button"
                   className={sourceFilter === "github-files" ? "active" : ""}
+                  aria-pressed={sourceFilter === "github-files"}
                   onClick={() => setSourceFilter(sourceFilter === "github-files" ? "all" : "github-files")}
                 >
                   <GithubIcon /> فایل مستقیم گیت‌هاب <small>{faNumber(directTotal)}</small>
                 </button>
               </div>
             </div>
-            <div className="results-count">
-              <b>{faNumber(results.length)}</b> نتیجه{" "}
+            <div className="results-count" role="status" aria-live="polite" aria-atomic="true">
+              <span>
+                <b>{faNumber(results.length)}</b> برنامه یافت شد
+              </span>
               {active && (
                 <button type="button" onClick={clear}>
                   حذف فیلترها <X size={13} />
@@ -553,18 +634,60 @@ function Home() {
             </div>
           </div>
 
+          {active && (
+            <div className="active-filters" aria-label="فیلترهای فعال">
+              {os !== "all" && (
+                <button type="button" onClick={() => setOs("all")}>
+                  سیستم‌عامل: {compactOs[os]} <X size={12} />
+                </button>
+              )}
+              {cat !== "all" && (
+                <button type="button" onClick={() => setCat("all")}>
+                  دسته: {catLabel[cat]} <X size={12} />
+                </button>
+              )}
+              {sourceFilter !== "all" && (
+                <button type="button" onClick={() => setSourceFilter("all")}>
+                  منبع: {sourceFilterLabel[sourceFilter]} <X size={12} />
+                </button>
+              )}
+              {query && (
+                <button type="button" onClick={() => setQuery("")}>
+                  جست‌وجو: «{query}» <X size={12} />
+                </button>
+              )}
+            </div>
+          )}
+
           {results.length ? (
             <div className="app-grid">
               {results.map((app) => (
-                <AppCard key={app.name} app={app} />
+                <AppCard key={app.name} app={app} onBeforeOpen={onBeforeOpenApp} />
               ))}
             </div>
           ) : (
             <div className="empty-state">
-              <Search size={25} />
-              <h3>چیزی پیدا نکردیم</h3>
-              <p>نام دیگری جست‌وجو کن یا فیلترها رو تغییر بده.</p>
-              <button type="button" onClick={clear}>
+              <Search size={26} />
+              <h3>چیزی با این فیلتر پیدا نکردیم</h3>
+              <p>می‌تونی یکی از جست‌وجوهای محبوب زیر رو امتحان کنی یا فیلترها رو پاک کنی.</p>
+              <div className="empty-suggestions">
+                {quickSearchTerms.map((term) => (
+                  <button
+                    type="button"
+                    key={term}
+                    className="empty-chip"
+                    onClick={() => {
+                      setOs("all");
+                      setCat("all");
+                      setSourceFilter("all");
+                      setQuery(term);
+                    }}
+                  >
+                    {term}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="empty-reset" onClick={clear}>
                 پاک کردن همهٔ فیلترها
               </button>
             </div>
@@ -745,7 +868,10 @@ function isRecommendedFile(filename: string, os: OS, allFiles: FileAsset[]) {
     return !hasUniversal && (n.includes("arm64") || n.includes("aarch64"));
   }
   if (os === "windows") {
-    return (n.endsWith(".exe") || n.endsWith(".msi") || n.endsWith(".msix")) && (n.includes("x64") || n.includes("win64") || n.includes("amd64") || n.includes("64"));
+    return (
+      (n.endsWith(".exe") || n.endsWith(".msi") || n.endsWith(".msix")) &&
+      (n.includes("x64") || n.includes("win64") || n.includes("amd64") || n.includes("64"))
+    );
   }
   if (os === "macos") {
     return n.includes("universal") || n.includes("arm64") || n.includes("aarch64");
@@ -758,7 +884,8 @@ function fileDescription(filename: string, releaseTag: string) {
   const format = fileFormat(filename);
   let architecture = "";
   if (n.includes("universal")) architecture = "نسخهٔ عمومی (همه گوشی‌ها)";
-  else if (n.includes("arm64") || n.includes("aarch64") || n.includes("apple.pkg")) architecture = "ARM64 (معمول برای دستگاه‌های جدید)";
+  else if (n.includes("arm64") || n.includes("aarch64") || n.includes("apple.pkg"))
+    architecture = "ARM64 (معمول برای دستگاه‌های جدید)";
   else if (n.includes("armeabi") || n.includes("armv7") || n.includes("arm7")) architecture = "ARM 32-bit";
   else if (n.includes("x86_64") || n.includes("x64") || n.includes("amd64") || n.includes("intel.pkg") || /[-_]64\./.test(n))
     architecture = "64-bit / x64";
@@ -775,7 +902,12 @@ function fileDescription(filename: string, releaseTag: string) {
 
 function FileRow({ file, recommended }: { file: FileAsset; recommended?: boolean }) {
   return (
-    <a className={`file-row ${recommended ? "file-row--recommended" : ""}`} href={file.url} target="_blank" rel="noreferrer noopener">
+    <a
+      className={`file-row ${recommended ? "file-row--recommended" : ""}`}
+      href={file.url}
+      target="_blank"
+      rel="noreferrer noopener"
+    >
       <span className="file-type">{fileFormat(file.name)}</span>
       <span className="file-copy">
         <strong>
@@ -852,7 +984,15 @@ async function copyText(value: string) {
   }
 }
 
-function Detail({ app, onToast }: { app: ClientApp; onToast: (msg: string, icon?: "check" | "lock") => void }) {
+function Detail({
+  app,
+  onBack,
+  onToast,
+}: {
+  app: ClientApp;
+  onBack: () => void;
+  onToast: (msg: string, icon?: "check" | "lock") => void;
+}) {
   const [selectedOs, setSelectedOs] = useState<OS>(app.os[0]);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -906,18 +1046,18 @@ function Detail({ app, onToast }: { app: ClientApp; onToast: (msg: string, icon?
 
   return (
     <>
-      <main className="shell detail-page">
+      <main id="main-content" tabIndex={-1} className="shell detail-page">
         <div className="detail-topbar">
-          <div className="breadcrumb">
+          <nav className="breadcrumb" aria-label="مسیر صفحه">
             <a href="#/">خانه</a>
             <ChevronLeft size={14} />
             <a href="#/">برنامه‌ها</a>
             <ChevronLeft size={14} />
             <span dir="ltr">{app.name}</span>
-          </div>
-          <a href="#/" className="back-link">
+          </nav>
+          <button type="button" onClick={onBack} className="back-link">
             <ArrowLeft size={15} /> برگشت به همه برنامه‌ها
-          </a>
+          </button>
         </div>
 
         <section className="detail-hero">
@@ -1014,7 +1154,9 @@ function Detail({ app, onToast }: { app: ClientApp; onToast: (msg: string, icon?
                       ))}
                     </div>
                     {selectedOs !== "android" && stores.some((store) => store.kind === "appstore") && (
-                      <p className="small-hint">دسترسی، قیمت و سازگاری نسخهٔ اپل ممکن است با توجه به منطقه و دستگاه متفاوت باشد.</p>
+                      <p className="small-hint">
+                        دسترسی، قیمت و سازگاری نسخهٔ اپل ممکن است با توجه به منطقه و دستگاه متفاوت باشد.
+                      </p>
                     )}
                   </>
                 )}
@@ -1166,9 +1308,9 @@ function Detail({ app, onToast }: { app: ClientApp; onToast: (msg: string, icon?
                 </span>
                 <h2>کلاینت‌های مرتبط</h2>
               </div>
-              <a href="#/" className="related-all">
+              <button type="button" onClick={onBack} className="related-all">
                 دیدن همهٔ برنامه‌ها <ArrowLeft size={14} />
-              </a>
+              </button>
             </div>
             <div className="app-grid">
               {relatedApps.map((item) => (
@@ -1186,10 +1328,12 @@ function Detail({ app, onToast }: { app: ClientApp; onToast: (msg: string, icon?
 export default function App() {
   const [hash, setHash] = useState(() => window.location.hash);
   const [transitionKey, setTransitionKey] = useState(0);
+  const [filters, setFilters] = useState<CatalogFilters>(defaultFilters);
   const [showTop, setShowTop] = useState(false);
   const [toast, setToast] = useState<{ msg: string; icon: "check" | "lock" } | null>(null);
   const toastTimer = useRef<number | null>(null);
   const lastProtectToast = useRef(0);
+  const savedScrollY = useRef<number | null>(null);
 
   const showToast = (msg: string, icon: "check" | "lock" = "check") => {
     setToast({ msg, icon });
@@ -1199,9 +1343,18 @@ export default function App() {
 
   useEffect(() => {
     const onHash = () => {
-      setHash(window.location.hash);
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      const nextHash = window.location.hash;
+      setHash(nextHash);
       setTransitionKey((k) => k + 1);
+      if (!nextHash.startsWith("#/apps/") && savedScrollY.current !== null) {
+        const restoreY = savedScrollY.current;
+        savedScrollY.current = null;
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: restoreY, behavior: "instant" as ScrollBehavior });
+        });
+      } else {
+        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      }
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -1264,11 +1417,16 @@ export default function App() {
 
   const scrollTo = (id: string) => {
     if (slug) {
+      savedScrollY.current = null;
       window.location.hash = "#/";
       window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 120);
     } else {
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     }
+  };
+
+  const rememberHomeScroll = () => {
+    savedScrollY.current = window.scrollY;
   };
 
   const onBack = () => {
@@ -1277,6 +1435,9 @@ export default function App() {
 
   return (
     <div className="app-shell" dir="rtl">
+      <a href="#main-content" className="skip-link">
+        پرش به محتوای اصلی
+      </a>
       <Header
         isDetail={Boolean(slug)}
         onCatalog={() => scrollTo("catalog")}
@@ -1285,15 +1446,15 @@ export default function App() {
       />
       {!slug && (
         <div key={`home-${transitionKey}`} className="page-enter">
-          <Home />
+          <Home filters={filters} setFilters={setFilters} onBeforeOpenApp={rememberHomeScroll} />
         </div>
       )}
       {selectedApp ? (
         <div key={`detail-${selectedApp.name}-${transitionKey}`} className="page-enter--detail">
-          <Detail app={selectedApp} onToast={showToast} />
+          <Detail app={selectedApp} onBack={onBack} onToast={showToast} />
         </div>
       ) : slug ? (
-        <main key={`nf-${transitionKey}`} className="shell not-found page-enter">
+        <main id="main-content" tabIndex={-1} key={`nf-${transitionKey}`} className="shell not-found page-enter">
           <Sparkles />
           <h1>این برنامه پیدا نشد.</h1>
           <a href="#/">بازگشت به فهرست برنامه‌ها</a>
@@ -1310,7 +1471,7 @@ export default function App() {
       {showTop && (
         <button
           type="button"
-          className={`scroll-top-btn ${slug && selectedApp ? "scroll-top-btn--shifted" : ""}`}
+          className="scroll-top-btn"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="بازگشت به بالا"
           title="بازگشت به بالا"
