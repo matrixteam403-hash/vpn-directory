@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type PointerEvent, type SetStateAction } from "react";
 import {
   ArrowDownToLine,
   ArrowLeft,
@@ -152,17 +152,19 @@ function AppIcon({ app, size = "regular" }: { app: ClientApp; size?: "regular" |
 
 function Header({
   isDetail,
+  scrolled,
   onCatalog,
   onGuide,
   onTeam,
 }: {
   isDetail: boolean;
+  scrolled: boolean;
   onCatalog: () => void;
   onGuide: () => void;
   onTeam: () => void;
 }) {
   return (
-    <header className="site-header">
+    <header className={`site-header ${scrolled ? "site-header--scrolled" : ""}`}>
       <div className="shell header-inner">
         <a className="brand" href="#/" aria-label="صفحهٔ اصلی Matrix VPN">
           <MatrixMark />
@@ -230,7 +232,22 @@ function SourceGlyph({ kind, className = "" }: { kind: Link["kind"]; className?:
   return <ArrowDownToLine className={className} />;
 }
 
-function AppCard({ app, onBeforeOpen }: { app: ClientApp; onBeforeOpen?: () => void }) {
+function onCardPointerMove(e: PointerEvent<HTMLElement>) {
+  if (e.pointerType !== "mouse") return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+}
+
+function AppCard({
+  app,
+  index = 0,
+  onBeforeOpen,
+}: {
+  app: ClientApp;
+  index?: number;
+  onBeforeOpen?: () => void;
+}) {
   const sourceKinds = [...new Set(app.links.filter((link) => link.kind !== "direct").map((link) => link.kind))].slice(0, 3);
   const directReady = hasReleaseFiles(app.name);
   const visibleOs = osOrder.filter((os) => app.os.includes(os));
@@ -241,6 +258,8 @@ function AppCard({ app, onBeforeOpen }: { app: ClientApp; onBeforeOpen?: () => v
     <a
       href={appHref(app)}
       onClick={onBeforeOpen}
+      onPointerMove={onCardPointerMove}
+      style={{ "--stagger": Math.min(index, 11) } as CSSProperties}
       className="app-card"
       aria-label={`جزئیات و دانلود ${app.name} (${app.fa})`}
     >
@@ -661,8 +680,8 @@ function Home({
 
           {results.length ? (
             <div className="app-grid">
-              {results.map((app) => (
-                <AppCard key={app.name} app={app} onBeforeOpen={onBeforeOpenApp} />
+              {results.map((app, index) => (
+                <AppCard key={app.name} app={app} index={index} onBeforeOpen={onBeforeOpenApp} />
               ))}
             </div>
           ) : (
@@ -1137,7 +1156,7 @@ function Detail({
                   );
                 })}
               </div>
-              <div className="download-content" role="tabpanel">
+              <div key={selectedOs} className="download-content download-content--swap" role="tabpanel">
                 <div className="download-platform-title">
                   <div>
                     <span className="green-dot" />
@@ -1313,8 +1332,8 @@ function Detail({
               </button>
             </div>
             <div className="app-grid">
-              {relatedApps.map((item) => (
-                <AppCard key={item.name} app={item} />
+              {relatedApps.map((item, index) => (
+                <AppCard key={item.name} app={item} index={index} />
               ))}
             </div>
           </section>
@@ -1329,6 +1348,7 @@ export default function App() {
   const [hash, setHash] = useState(() => window.location.hash);
   const [transitionKey, setTransitionKey] = useState(0);
   const [filters, setFilters] = useState<CatalogFilters>(defaultFilters);
+  const [scrolled, setScrolled] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [toast, setToast] = useState<{ msg: string; icon: "check" | "lock" } | null>(null);
   const toastTimer = useRef<number | null>(null);
@@ -1362,8 +1382,11 @@ export default function App() {
 
   useEffect(() => {
     const onScroll = () => {
-      setShowTop(window.scrollY > 480);
+      const y = window.scrollY;
+      setScrolled(y > 12);
+      setShowTop(y > 480);
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -1440,6 +1463,7 @@ export default function App() {
       </a>
       <Header
         isDetail={Boolean(slug)}
+        scrolled={scrolled}
         onCatalog={() => scrollTo("catalog")}
         onGuide={() => scrollTo("guide")}
         onTeam={() => scrollTo("team")}
