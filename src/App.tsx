@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type PointerEvent, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type SetStateAction } from "react";
 import {
   ArrowDownToLine,
   ArrowLeft,
@@ -98,8 +98,24 @@ function appHref(app: ClientApp) {
   return `#/apps/${slugify(app.name)}`;
 }
 function normalize(value: string) {
-  return value.toLowerCase().replace(/[يى]/g, "ی").replace(/ك/g, "ک").trim();
+  return value
+    .toLowerCase()
+    .replace(/[\u064A\u0649]/g, "ی")
+    .replace(/\u0643/g, "ک")
+    .replace(/[\u200c\u200d\u200e\u200f\u0640]/g, "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
+function decodeSlug(raw: string) {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+const isApplePlatform =
+  typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
 function faNumber(number: number) {
   return new Intl.NumberFormat("fa-IR").format(number);
 }
@@ -250,7 +266,7 @@ function AppCard({
 }) {
   const sourceKinds = [...new Set(app.links.filter((link) => link.kind !== "direct").map((link) => link.kind))].slice(0, 3);
   const directReady = hasReleaseFiles(app.name);
-  const visibleOs = osOrder.filter((os) => app.os.includes(os));
+  const visibleOs = osOrder.filter((os) => app.os.includes(os) && !(os === "router" && app.os.includes("openwrt")));
   const displayOs = visibleOs.slice(0, 4);
   const extraOs = visibleOs.slice(4);
 
@@ -412,7 +428,9 @@ function Home({
           ...app.os.map((o) => `${osLabel[o]} ${searchAliases[o]}`),
         ].join(" "),
       );
-      return haystack.includes(term);
+      if (haystack.replace(/ /g, "").includes(term.replace(/ /g, ""))) return true;
+      const tokens = term.split(" ").filter((token) => token.length >= 3);
+      return tokens.length > 0 && tokens.every((token) => haystack.includes(token));
     });
     if (sort === "name") return [...matches].sort((a, b) => a.name.localeCompare(b.name));
     if (sort === "platforms") return [...matches].sort((a, b) => b.os.length - a.os.length);
@@ -519,10 +537,13 @@ function Home({
           </div>
 
           <div className="search-row">
-            <label className="search-box">
+            <div className="search-box">
               <Search size={20} aria-hidden="true" />
-              <span className="sr-only">جست‌وجوی برنامه</span>
+              <label className="sr-only" htmlFor="app-search">
+                جست‌وجوی برنامه
+              </label>
               <input
+                id="app-search"
                 ref={inputRef}
                 type="search"
                 value={query}
@@ -539,9 +560,9 @@ function Home({
                   <X size={16} />
                 </button>
               ) : (
-                <kbd dir="ltr">⌘ K</kbd>
+                <kbd dir="ltr">{isApplePlatform ? "⌘ K" : "Ctrl K"}</kbd>
               )}
-            </label>
+            </div>
             <label className="sort-box">
               <ListFilter size={17} />
               <span>مرتب‌سازی:</span>
@@ -876,6 +897,9 @@ function fileFormat(filename: string) {
   if (n.endsWith(".ipk")) return "IPK";
   if (n.endsWith(".hap")) return "HAP";
   if (n.endsWith(".zip")) return "ZIP";
+  if (n.endsWith(".pkg.tar.zst") || n.endsWith(".zst")) return "ZST";
+  if (n.endsWith(".tar.gz")) return "TGZ";
+  if (n.endsWith(".7z")) return "7Z";
   return "FILE";
 }
 function isRecommendedFile(filename: string, os: OS, allFiles: FileAsset[]) {
@@ -1028,16 +1052,27 @@ function Detail({
     return relCount + storeCount + dirCount;
   };
 
-  const platform = selectedOs === "router" && app.os.includes("openwrt") ? "openwrt" : selectedOs;
+  const platform = selectedOs;
   const files: FileAsset[] = appReleases.flatMap((release) =>
     release.assets.filter((file) => file.platform === platform).map((file) => ({ ...file, tag: release.tag })),
   );
   const stores = storesFor(app, selectedOs);
-  const directLinks = app.links.filter((link) => link.kind === "direct" && link.platform === selectedOs);
-  const specificGithub = app.links.filter((link) => link.kind === "github" && link.platform === selectedOs);
+  const directLinks = app.links.filter((link) => link.kind === "direct" && link.platform === platform);
+  const specificGithub = app.links.filter((link) => link.kind === "github" && link.platform === platform);
   const githubLinks = specificGithub.length ? specificGithub : app.links.filter((link) => link.kind === "github" && !link.platform);
   const sources = app.links.filter((link) => ["github", "site", "telegram", "reference"].includes(link.kind));
-  const osList = osOrder.filter((os) => app.os.includes(os));
+  const osList = osOrder.filter((os) => app.os.includes(os) && !(os === "router" && app.os.includes("openwrt")));
+  const onTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next = index;
+    if (event.key === "ArrowLeft") next = (index + 1) % osList.length;
+    else if (event.key === "ArrowRight") next = (index - 1 + osList.length) % osList.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = osList.length - 1;
+    else return;
+    event.preventDefault();
+    setSelectedOs(osList[next]);
+    document.getElementById(`os-tab-${osList[next]}`)?.focus();
+  };
   const firstStore = app.links.find((link) => ["play", "appstore", "microsoft"].includes(link.kind));
 
   const relatedApps = useMemo(() => {
@@ -1137,17 +1172,21 @@ function Detail({
                 </span>
               </div>
               <div className="detail-tabs" role="tablist" aria-label="انتخاب سیستم‌عامل">
-                {osList.map((os) => {
+                {osList.map((os, index) => {
                   const Icon = OsIcon[os];
                   const pathCount = countPathsForOs(os);
                   return (
                     <button
                       type="button"
                       key={os}
+                      id={`os-tab-${os}`}
                       role="tab"
                       aria-selected={selectedOs === os}
+                      aria-controls="os-panel"
+                      tabIndex={selectedOs === os ? 0 : -1}
                       className={selectedOs === os ? "active" : ""}
                       onClick={() => setSelectedOs(os)}
+                      onKeyDown={(event) => onTabKeyDown(event, index)}
                     >
                       <Icon />
                       <span dir="ltr">{compactOs[os]}</span>
@@ -1156,7 +1195,13 @@ function Detail({
                   );
                 })}
               </div>
-              <div key={selectedOs} className="download-content download-content--swap" role="tabpanel">
+              <div
+                key={selectedOs}
+                id="os-panel"
+                className="download-content download-content--swap"
+                role="tabpanel"
+                aria-labelledby={`os-tab-${selectedOs}`}
+              >
                 <div className="download-platform-title">
                   <div>
                     <span className="green-dot" />
@@ -1364,6 +1409,7 @@ export default function App() {
   useEffect(() => {
     const onHash = () => {
       const nextHash = window.location.hash;
+      if (!nextHash.startsWith("#/")) return;
       setHash(nextHash);
       setTransitionKey((k) => k + 1);
       if (!nextHash.startsWith("#/apps/") && savedScrollY.current !== null) {
@@ -1429,7 +1475,7 @@ export default function App() {
     };
   }, []);
 
-  const slug = hash.startsWith("#/apps/") ? decodeURIComponent(hash.slice("#/apps/".length)) : "";
+  const slug = hash.startsWith("#/apps/") ? decodeSlug(hash.slice("#/apps/".length)) : "";
   const selectedApp = slug ? apps.find((app) => slugify(app.name) === slug) : undefined;
 
   useEffect(() => {
@@ -1458,7 +1504,17 @@ export default function App() {
 
   return (
     <div className="app-shell" dir="rtl">
-      <a href="#main-content" className="skip-link">
+      <a
+        href="#main-content"
+        className="skip-link"
+        onClick={(event) => {
+          const main = document.getElementById("main-content");
+          if (!main) return;
+          event.preventDefault();
+          main.focus({ preventScroll: true });
+          main.scrollIntoView();
+        }}
+      >
         پرش به محتوای اصلی
       </a>
       <Header
