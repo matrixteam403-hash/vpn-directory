@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type SetStateAction } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type SetStateAction } from "react";
 import {
+  ArrowDown,
   ArrowDownToLine,
   ArrowLeft,
   ArrowUp,
@@ -22,7 +23,8 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { apps, catLabel, osLabel, type App as ClientApp, type Link, type OS } from "./data";
+import { apps, type App as ClientApp, type Link, type OS } from "./data";
+import { catName, dict, num, osName, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
@@ -33,6 +35,9 @@ const SUB_CHECKER = "https://matrixteam.cv/v2ray-sub/sub-checker/";
 const MATRIX_SITE = "https://matrixteam.cv/";
 const releases = releaseManifest as Record<string, Release[]>;
 const icons = iconManifest as Record<string, string>;
+
+const LangCtx = createContext<{ lang: Lang; t: Strings }>({ lang: "fa", t: dict.fa });
+const useL = () => useContext(LangCtx);
 
 const osOrder: OS[] = ["android", "ios", "windows", "macos", "linux", "tvos", "harmony", "openwrt", "router"];
 const quickOsOrder: OS[] = ["android", "ios", "windows", "macos", "linux", "openwrt"];
@@ -116,9 +121,6 @@ function decodeSlug(raw: string) {
 }
 const isApplePlatform =
   typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
-function faNumber(number: number) {
-  return new Intl.NumberFormat("fa-IR").format(number);
-}
 function hasReleaseFiles(appName: string) {
   const list = releases[appName] || [];
   return list.some((r) => r.assets.length > 0);
@@ -172,52 +174,64 @@ function Header({
   onCatalog,
   onGuide,
   onTeam,
+  lang,
+  onLang,
 }: {
   isDetail: boolean;
   scrolled: boolean;
   onCatalog: () => void;
   onGuide: () => void;
   onTeam: () => void;
+  lang: Lang;
+  onLang: (lang: Lang) => void;
 }) {
+  const { t } = useL();
   return (
     <header className={`site-header ${scrolled ? "site-header--scrolled" : ""}`}>
       <div className="shell header-inner">
-        <a className="brand" href="#/" aria-label="صفحهٔ اصلی Matrix VPN">
+        <a className="brand" href="#/" aria-label={t.brandName}>
           <MatrixMark />
           <span className="brand-text">
-            <strong>
-              MATRIX <span>VPN</span>
-            </strong>
-            <small>CLIENT DIRECTORY</small>
+            <strong>{t.brandName}</strong>
+            <small dir="ltr">{t.brandSub}</small>
           </span>
         </a>
-        <nav className="desktop-nav" aria-label="ناوبری اصلی">
+        <nav className="desktop-nav" aria-label={t.navApps}>
           <button type="button" onClick={onCatalog} className={!isDetail ? "nav-active" : ""}>
-            برنامه‌ها
+            {t.navApps}
           </button>
           <button type="button" onClick={onGuide}>
-            راهنمای شروع
+            {t.navGuide}
           </button>
           <button type="button" onClick={onTeam}>
-            تیم ماتریکس
+            {t.navTeam}
           </button>
           <a href={SUB_CHECKER} target="_blank" rel="noreferrer noopener">
-            چک‌کننده ساب <ArrowUpRight size={13} />
+            {t.navChecker} <ArrowUpRight size={13} />
           </a>
         </nav>
-        <nav className="mobile-nav" aria-label="ناوبری موبایل">
-          <button type="button" onClick={onCatalog} aria-label="برنامه‌ها" title="برنامه‌ها">
+        <nav className="mobile-nav" aria-label={t.navApps}>
+          <button type="button" onClick={onCatalog} aria-label={t.navApps} title={t.navApps}>
             <Layers3 size={14} />
-            <span>برنامه‌ها</span>
+            <span>{t.navApps}</span>
           </button>
-          <button type="button" onClick={onGuide} aria-label="راهنمای شروع" title="راهنمای شروع">
+          <button type="button" onClick={onGuide} aria-label={t.navGuide} title={t.navGuide}>
             <BookOpen size={14} />
-            <span>راهنما</span>
+            <span>{t.navGuide}</span>
           </button>
         </nav>
+        <span className="header-spacer" />
+        <div className="lang-switch" role="group" aria-label={t.langLabel}>
+          <button type="button" className={lang === "fa" ? "on" : ""} aria-pressed={lang === "fa"} onClick={() => onLang("fa")} lang="fa">
+            فا
+          </button>
+          <button type="button" className={lang === "en" ? "on" : ""} aria-pressed={lang === "en"} onClick={() => onLang("en")} lang="en">
+            EN
+          </button>
+        </div>
         <a className="header-link" href={SUB_REPO} target="_blank" rel="noreferrer noopener">
           <GithubIcon className="header-github" />
-          <span>کانفیگ رایگان</span>
+          <span>{t.freeConfig}</span>
           <ArrowUpRight size={14} className="header-arrow" />
         </a>
       </div>
@@ -225,17 +239,17 @@ function Header({
   );
 }
 
-const cardSourceLabels: Record<Link["kind"], string> = {
-  play: "Google Play",
-  appstore: "App Store",
-  github: "GitHub",
-  site: "وب‌سایت",
-  telegram: "تلگرام",
-  microsoft: "Microsoft Store",
-  fdroid: "F-Droid",
-  direct: "دانلود مستقیم",
-  reference: "منبع اطلاعات",
-};
+function cardSourceLabel(kind: Link["kind"], t: Strings) {
+  if (kind === "site") return t.srcWebsite;
+  if (kind === "telegram") return t.srcTelegramLabel;
+  if (kind === "direct") return t.srcDirect;
+  if (kind === "reference") return t.srcReferenceLabel;
+  if (kind === "play") return "Google Play";
+  if (kind === "appstore") return "App Store";
+  if (kind === "github") return "GitHub";
+  if (kind === "microsoft") return "Microsoft Store";
+  return "F-Droid";
+}
 
 function SourceGlyph({ kind, className = "" }: { kind: Link["kind"]; className?: string }) {
   if (kind === "play") return <PlayIcon className={className} />;
@@ -264,6 +278,7 @@ function AppCard({
   index?: number;
   onBeforeOpen?: () => void;
 }) {
+  const { lang, t } = useL();
   const sourceKinds = [...new Set(app.links.filter((link) => link.kind !== "direct").map((link) => link.kind))].slice(0, 3);
   const directReady = hasReleaseFiles(app.name);
   const visibleOs = osOrder.filter((os) => app.os.includes(os) && !(os === "router" && app.os.includes("openwrt")));
@@ -277,22 +292,22 @@ function AppCard({
       onPointerMove={onCardPointerMove}
       style={{ "--stagger": Math.min(index, 11) } as CSSProperties}
       className="app-card"
-      aria-label={`جزئیات و دانلود ${app.name} (${app.fa})`}
+      aria-label={t.cardAria(app.name, app.fa)}
     >
       <div className="card-top">
         <AppIcon app={app} />
         <div className="card-title">
           <strong dir="ltr">{app.name}</strong>
-          <span>{app.fa}</span>
+          <span dir={lang === "fa" ? undefined : "ltr"}>{lang === "fa" ? app.fa : app.alias || app.core}</span>
         </div>
-        <span className="card-category">{catLabel[app.cat].split(" /")[0]}</span>
+        <span className="card-category">{catName(lang, app.cat).split(" /")[0]}</span>
       </div>
       <p className="card-description">{app.desc}</p>
-      <div className="card-platforms" aria-label="سیستم‌عامل‌های پشتیبانی‌شده">
+      <div className="card-platforms" aria-label={t.cardPlatformsAria}>
         {displayOs.map((os) => {
           const Icon = OsIcon[os];
           return (
-            <span className="platform-mini" key={os} title={osLabel[os]}>
+            <span className="platform-mini" key={os} title={osName(lang, os)}>
               <Icon />
               <span dir="ltr">{compactOs[os]}</span>
             </span>
@@ -301,28 +316,28 @@ function AppCard({
         {extraOs.length > 0 && (
           <span
             className="platform-mini platform-mini--more"
-            aria-label={`و ${faNumber(extraOs.length)} پلتفرم دیگر: ${extraOs.map((o) => osLabel[o]).join("، ")}`}
-            title={extraOs.map((o) => osLabel[o]).join("، ")}
+            aria-label={t.moreLabel(extraOs.length, extraOs.map((o) => osName(lang, o)).join("، "))}
+            title={extraOs.map((o) => osName(lang, o)).join("، ")}
           >
-            +{faNumber(extraOs.length)} دیگر
+            {t.moreShort(extraOs.length)}
           </span>
         )}
       </div>
       <div className="card-bottom">
         <span className="card-sources">
           {sourceKinds.map((kind) => (
-            <span key={kind} className={`source-dot source-dot--${kind}`} title={cardSourceLabels[kind]}>
+            <span key={kind} className={`source-dot source-dot--${kind}`} title={cardSourceLabel(kind, t)}>
               <SourceGlyph kind={kind} />
             </span>
           ))}
           {directReady ? (
-            <span className="direct-pill">فایل مستقیم</span>
+            <span className="direct-pill">{t.directPill}</span>
           ) : (
-            <span className="source-caption">{sourceKinds.length ? "مسیرهای دانلود" : "اطلاعات برنامه"}</span>
+            <span className="source-caption">{sourceKinds.length ? t.sourcePaths : t.appInfo}</span>
           )}
         </span>
         <span className="card-more">
-          مشاهده و دانلود <ArrowLeft size={14} />
+          {t.cardMore} <ArrowLeft size={14} className="dir-flip" />
         </span>
       </div>
     </a>
@@ -330,6 +345,7 @@ function AppCard({
 }
 
 function Promo({ compact = false }: { compact?: boolean }) {
+  const { t } = useL();
   return (
     <aside className={`promo ${compact ? "promo--compact" : ""}`}>
       <div className="promo-decoration" aria-hidden="true">
@@ -343,27 +359,54 @@ function Promo({ compact = false }: { compact?: boolean }) {
           MATRIX SUB <i /> FREE CONFIGS
         </span>
       </div>
-      <h2>{compact ? "دنبال کانفیگ می‌گردی؟" : "کانفیگ هم لازم داری؟"}</h2>
-      <p>لینک‌های اشتراک عمومی و تست‌شده را در مخزن ماتریکس ببین و در کلاینت سازگارت وارد کن.</p>
+      <h2>{compact ? t.promoTitleCompact : t.promoTitle}</h2>
+      <p>{t.promoP}</p>
       <div className="promo-actions">
         <a href={SUB_REPO} target="_blank" rel="noreferrer noopener">
-          مشاهده مخزن کانفیگ <ArrowUpRight size={15} />
+          {t.promoRepo} <ArrowUpRight size={15} />
         </a>
         <a href={SUB_SITE} target="_blank" rel="noreferrer noopener" className="promo-site">
-          سایت Matrix Sub
+          {t.promoSite}
         </a>
       </div>
       <div className="promo-sub-links">
         <a className="promo-sub-link" href={SUB_CHECKER} target="_blank" rel="noreferrer noopener">
           <ShieldCheck />
           <span>
-            بررسی آنلاین ساب (Sub Checker)
-            <small>تست سلامت، ترافیک و اطلاعات لینک اشتراک</small>
+            {t.promoSub}
+            <small>{t.promoSubSmall}</small>
           </span>
           <ArrowUpRight size={13} className="chev" />
         </a>
       </div>
     </aside>
+  );
+}
+
+function HeroArt() {
+  const names = ["v2rayNG", "Hiddify", "sing-box", "Shadowrocket", "Clash Verge Rev"];
+  const picks = names.map((n) => apps.find((a) => a.name === n)).filter(Boolean) as ClientApp[];
+  if (picks.length < 5) return null;
+  const tile = (app: ClientApp, cls: string) => {
+    const file = icons[app.name];
+    return (
+      <div className={`art-card ${cls}`} key={cls}>
+        {file ? <img src={`${import.meta.env.BASE_URL}app-icons/${file}`} alt="" /> : <span>{app.name.slice(0, 1)}</span>}
+      </div>
+    );
+  };
+  return (
+    <div className="hero-art" aria-hidden="true">
+      <div className="art-orbit outer" />
+      <div className="art-orbit inner" />
+      {tile(picks[0], "art-main")}
+      {tile(picks[1], "art-a")}
+      {tile(picks[2], "art-b")}
+      {tile(picks[3], "art-c")}
+      {tile(picks[4], "art-d")}
+      <span className="art-dot dot-one" />
+      <span className="art-dot dot-two" />
+    </div>
   );
 }
 
@@ -376,6 +419,7 @@ function Home({
   setFilters: Dispatch<SetStateAction<CatalogFilters>>;
   onBeforeOpenApp: () => void;
 }) {
+  const { lang, t } = useL();
   const { query, os, cat, sourceFilter, sort } = filters;
   const setQuery = (val: string) => setFilters((f) => ({ ...f, query: val }));
   const setOs = (val: OS | "all") => setFilters((f) => ({ ...f, os: val }));
@@ -425,7 +469,7 @@ function Home({
           app.desc,
           app.core,
           ...app.os,
-          ...app.os.map((o) => `${osLabel[o]} ${searchAliases[o]}`),
+          ...app.os.map((o) => `${osName("fa", o)} ${osName("en", o)} ${searchAliases[o]}`),
         ].join(" "),
       );
       if (haystack.replace(/ /g, "").includes(term.replace(/ /g, ""))) return true;
@@ -464,38 +508,44 @@ function Home({
   return (
     <>
       <main id="main-content" tabIndex={-1}>
-        <section className="hero shell">
+        <section className="hero shell" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <div className="eyebrow">
-              <span className="status-dot" /> کتابخانهٔ ابزارهای اتصال{" "}
-              <span className="eyebrow-en" dir="ltr">
-                MATRIX DIRECTORY / 01
-              </span>
+            <div className="hero-kicker" dir="ltr">
+              <span /> MATRIX TEAM <i /> VPN DIRECTORY
             </div>
-            <h1>
-              اتصال از انتخابِ
-              <br />
-              <span>درست شروع می‌شه.</span>
+            <h1 id="hero-title">
+              {t.heroH1a} <em>{t.heroH1b}</em>
             </h1>
-            <p>
-              کلاینت مناسب دستگاهت رو پیدا کن؛ مشخصات، سیستم‌عامل‌ها و مسیرهای دانلود از گوگل‌پلی، اپ‌استور و فایل‌های مستقیم گیت‌هاب رو یک‌جا ببین.
-            </p>
+            <p>{t.heroP}</p>
+            <div className="hero-actions">
+              <button
+                type="button"
+                className="hero-action primary"
+                onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}
+              >
+                {t.heroBrowse} <ArrowDown size={15} />
+              </button>
+              <button
+                type="button"
+                className="hero-action secondary"
+                onClick={() => document.getElementById("guide")?.scrollIntoView({ behavior: "smooth" })}
+              >
+                {t.heroGuide}
+              </button>
+            </div>
             <div className="hero-stats">
-              <span>
-                <b>{faNumber(apps.length)}</b> برنامه و ابزار
+              <span className="stat">
+                <b>{num(apps.length, lang)}</b> {t.statApps}
               </span>
-              <i />
-              <span>
-                <b>{faNumber(osOrder.length)}</b> پلتفرم
+              <span className="stat">
+                <b>{num(osOrder.length, lang)}</b> {t.statPlatforms}
               </span>
-              <i />
-              <span>
-                <ShieldCheck size={16} /> لینک‌های منابع پروژه
+              <span className="stat">
+                <b>{num(directTotal, lang)}</b> {t.statDirect}
               </span>
             </div>
-
-            <div className="hero-quick-os" aria-label="انتخاب سریع دستگاه">
-              <span className="hero-quick-label">دستگاه شما:</span>
+            <div className="hero-quick-os" aria-label={t.quickLabel}>
+              <span className="hero-quick-label">{t.quickLabel}</span>
               <div className="hero-quick-pills">
                 {quickOsOrder.map((item) => {
                   const Icon = OsIcon[item];
@@ -514,33 +564,40 @@ function Home({
               </div>
             </div>
           </div>
-          <Promo />
+          <HeroArt />
+        </section>
+
+        <div className="alert shell" role="note">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+          </svg>
+          <span>{t.warn}</span>
+        </div>
+
+        <section className="intro-grid shell" aria-label={t.heroGuide}>
+          {t.intro.map((step) => (
+            <article className="intro-card" key={step.n}>
+              <span className="intro-num" dir="ltr">{step.n}</span>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </article>
+          ))}
         </section>
 
         <section id="catalog" className="catalog shell" aria-labelledby="catalog-title">
-          <div className="section-heading">
-            <div>
-              <div className="section-kicker">
-                <span /> مجموعه برنامه‌ها <span className="kicker-line" />
-              </div>
-              <h2 id="catalog-title">
-                کلاینت‌ها رو کشف کن <span>✳</span>
-              </h2>
-              <p>روی هر برنامه بزن تا صفحهٔ اختصاصی دانلود، نسخه‌ها و راهنمای نصبش باز بشه.</p>
-            </div>
-            <div className="heading-counter">
-              <Layers3 size={17} />
-              <span>
-                <b>{faNumber(apps.length)}</b> برنامه در مجموعه
-              </span>
-            </div>
+          <div className="section-title">
+            <span className="section-eyebrow" dir="ltr">EXPLORE THE DIRECTORY</span>
+            <h2 id="catalog-title">
+              {t.dirTitle} <span className="section-symbol">✳</span>
+            </h2>
+            <p>{t.dirSub}</p>
           </div>
 
           <div className="search-row">
             <div className="search-box">
               <Search size={20} aria-hidden="true" />
               <label className="sr-only" htmlFor="app-search">
-                جست‌وجوی برنامه
+                {t.searchLabel}
               </label>
               <input
                 id="app-search"
@@ -548,13 +605,13 @@ function Home({
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="اسم برنامه، هسته یا سیستم‌عامل (مثلاً v2ray، اندروید، sing-box)..."
+                placeholder={t.searchPlaceholder}
               />
               {query ? (
                 <button
                   type="button"
                   className="search-clear"
-                  aria-label="پاک کردن جست‌وجو"
+                  aria-label={t.searchClear}
                   onClick={() => setQuery("")}
                 >
                   <X size={16} />
@@ -565,16 +622,16 @@ function Home({
             </div>
             <label className="sort-box">
               <ListFilter size={17} />
-              <span>مرتب‌سازی:</span>
+              <span>{t.sortLabel}</span>
               <select
                 value={sort}
                 onChange={(event) => setSort(event.target.value as SortMode)}
-                aria-label="مرتب‌سازی برنامه‌ها"
+                aria-label={t.sortAria}
               >
-                <option value="default">پیشنهادی</option>
-                <option value="name">نام برنامه (A-Z)</option>
-                <option value="platforms">بیشترین پلتفرم</option>
-                <option value="direct">دارای فایل مستقیم</option>
+                <option value="default">{t.sortDefault}</option>
+                <option value="name">{t.sortName}</option>
+                <option value="platforms">{t.sortPlatforms}</option>
+                <option value="direct">{t.sortDirect}</option>
               </select>
               <ChevronDown size={14} />
             </label>
@@ -582,16 +639,16 @@ function Home({
 
           <div className="filter-block">
             <div className="filter-label">
-              سیستم‌عامل <span>انتخاب کن</span>
+              {t.osFilterLabel} <span>{t.osFilterHint}</span>
             </div>
-            <div className="platform-filter" aria-label="فیلتر سیستم‌عامل">
+            <div className="platform-filter" aria-label={t.osFilterAria}>
               <button
                 type="button"
                 className={os === "all" ? "selected" : ""}
                 aria-pressed={os === "all"}
                 onClick={() => setOs("all")}
               >
-                همه <small>{faNumber(apps.length)}</small>
+                {t.all} <small>{num(apps.length, lang)}</small>
               </button>
               {osOrder.map((item) => {
                 const Icon = OsIcon[item];
@@ -605,7 +662,7 @@ function Home({
                   >
                     <Icon />
                     <span dir="ltr">{compactOs[item]}</span>
-                    <small>{faNumber(counts[item])}</small>
+                    <small>{num(counts[item], lang)}</small>
                   </button>
                 );
               })}
@@ -614,7 +671,7 @@ function Home({
 
           <div className="results-bar">
             <div className="filter-pills-group">
-              <div className="category-filter" aria-label="دسته‌بندی برنامه‌ها">
+              <div className="category-filter" aria-label={t.catAria}>
                 {(["all", "mobile", "desktop", "apple", "router", "tool"] as const).map((item) => (
                   <button
                     type="button"
@@ -623,18 +680,18 @@ function Home({
                     aria-pressed={cat === item}
                     onClick={() => setCat(item)}
                   >
-                    {item === "all" ? "همهٔ دسته‌ها" : catLabel[item]}
+                    {item === "all" ? t.allCats : catName(lang, item).split(" /")[0]}
                   </button>
                 ))}
               </div>
-              <div className="source-filter" aria-label="فیلتر مسیر دانلود">
+              <div className="source-filter" aria-label={t.sourceAria}>
                 <button
                   type="button"
                   className={sourceFilter === "all" ? "active" : ""}
                   aria-pressed={sourceFilter === "all"}
                   onClick={() => setSourceFilter("all")}
                 >
-                  همه منابع
+                  {t.allSources}
                 </button>
                 <button
                   type="button"
@@ -642,7 +699,7 @@ function Home({
                   aria-pressed={sourceFilter === "play"}
                   onClick={() => setSourceFilter(sourceFilter === "play" ? "all" : "play")}
                 >
-                  <PlayIcon /> Google Play <small>{faNumber(playTotal)}</small>
+                  <PlayIcon /> Google Play <small>{num(playTotal, lang)}</small>
                 </button>
                 <button
                   type="button"
@@ -650,7 +707,7 @@ function Home({
                   aria-pressed={sourceFilter === "appstore"}
                   onClick={() => setSourceFilter(sourceFilter === "appstore" ? "all" : "appstore")}
                 >
-                  <AppleStoreIcon /> App Store <small>{faNumber(appStoreTotal)}</small>
+                  <AppleStoreIcon /> App Store <small>{num(appStoreTotal, lang)}</small>
                 </button>
                 <button
                   type="button"
@@ -658,42 +715,42 @@ function Home({
                   aria-pressed={sourceFilter === "github-files"}
                   onClick={() => setSourceFilter(sourceFilter === "github-files" ? "all" : "github-files")}
                 >
-                  <GithubIcon /> فایل مستقیم گیت‌هاب <small>{faNumber(directTotal)}</small>
+                  <GithubIcon /> {t.sourceGithub} <small>{num(directTotal, lang)}</small>
                 </button>
               </div>
             </div>
             <div className="results-count" role="status" aria-live="polite" aria-atomic="true">
               <span>
-                <b>{faNumber(results.length)}</b> برنامه یافت شد
+                <b>{num(results.length, lang)}</b> {t.foundPrefix}
               </span>
               {active && (
                 <button type="button" onClick={clear}>
-                  حذف فیلترها <X size={13} />
+                  {t.clearFilters} <X size={13} />
                 </button>
               )}
             </div>
           </div>
 
           {active && (
-            <div className="active-filters" aria-label="فیلترهای فعال">
+            <div className="active-filters" aria-label={t.activeFilters}>
               {os !== "all" && (
                 <button type="button" onClick={() => setOs("all")}>
-                  سیستم‌عامل: {compactOs[os]} <X size={12} />
+                  {t.fOs} {osName(lang, os)} <X size={12} />
                 </button>
               )}
               {cat !== "all" && (
                 <button type="button" onClick={() => setCat("all")}>
-                  دسته: {catLabel[cat]} <X size={12} />
+                  {t.fCat} {catName(lang, cat)} <X size={12} />
                 </button>
               )}
               {sourceFilter !== "all" && (
                 <button type="button" onClick={() => setSourceFilter("all")}>
-                  منبع: {sourceFilterLabel[sourceFilter]} <X size={12} />
+                  {t.fSource} {sourceFilterLabel[sourceFilter]} <X size={12} />
                 </button>
               )}
               {query && (
                 <button type="button" onClick={() => setQuery("")}>
-                  جست‌وجو: «{query}» <X size={12} />
+                  {t.fQuery} «{query}» <X size={12} />
                 </button>
               )}
             </div>
@@ -708,8 +765,8 @@ function Home({
           ) : (
             <div className="empty-state">
               <Search size={26} />
-              <h3>چیزی با این فیلتر پیدا نکردیم</h3>
-              <p>می‌تونی یکی از جست‌وجوهای محبوب زیر رو امتحان کنی یا فیلترها رو پاک کنی.</p>
+              <h3>{t.emptyTitle}</h3>
+              <p>{t.emptyP}</p>
               <div className="empty-suggestions">
                 {quickSearchTerms.map((term) => (
                   <button
@@ -728,11 +785,12 @@ function Home({
                 ))}
               </div>
               <button type="button" className="empty-reset" onClick={clear}>
-                پاک کردن همهٔ فیلترها
+                {t.emptyReset}
               </button>
             </div>
           )}
         </section>
+        <Promo />
         <TeamBanner />
         <Guide />
       </main>
@@ -742,60 +800,53 @@ function Home({
 }
 
 function Guide() {
+  const { lang, t } = useL();
   return (
     <section id="guide" className="shell guide-strip">
-      <div className="guide-symbol">
-        <BookOpen size={22} />
-      </div>
-      <div>
-        <span className="guide-eyebrow">از کجا شروع کنم؟</span>
-        <h2>سه قدم تا راه‌اندازی</h2>
+      <div className="guide-head">
+        <span className="guide-eyebrow">{t.guideEyebrow}</span>
+        <h2>{t.guideTitle}</h2>
       </div>
       <div className="guide-steps">
-        <span>
-          <b>۱</b> برنامه را انتخاب کن
-        </span>
-        <span>
-          <b>۲</b> نسخهٔ سازگار را نصب کن
-        </span>
-        <span>
-          <b>۳</b> کانفیگ مناسب وارد کن
-        </span>
+        {t.guideSteps.map((label, index) => (
+          <span key={label}>
+            <b>{num(index + 1, lang)}</b> {label}
+          </span>
+        ))}
       </div>
       <a href={SUB_SITE} target="_blank" rel="noreferrer noopener">
-        دیدن کانفیگ‌ها <ArrowUpRight size={15} />
+        {t.guideLink} <ArrowUpRight size={15} />
       </a>
     </section>
   );
 }
 
 function TeamBanner() {
+  const { t } = useL();
   return (
-    <section id="team" className="shell team-banner" aria-label="تیم ماتریکس">
+    <section id="team" className="shell team-banner" aria-label={t.navTeam}>
       <div className="team-copy">
         <span className="team-eyebrow">
           <span className="status-dot" /> BUILT BY MATRIX TEAM
         </span>
         <h2>
-          ساخته‌شده با <span>♥</span> برای <span>اتصال آزاد</span>
+          {t.teamH1} <span>♥</span> {t.teamH2} <span>{t.teamAccent}</span>
         </h2>
-        <p>
-          تیم ماتریکس مجموعه‌ای از ابزارها، کانفیگ‌ها و راهنماها رو به‌صورت متن‌باز و رایگان آماده می‌کنه. اگر این مجموعه برات مفید بود، می‌تونی با ستاره دادن روی گیت‌هاب یا معرفی به دوستات از ما حمایت کنی.
-        </p>
+        <p>{t.teamP}</p>
         <div className="team-actions">
           <a className="team-btn team-btn--primary" href={SUB_REPO} target="_blank" rel="noreferrer noopener">
-            <GithubIcon className="team-btn-icon" /> گیت‌هاب ماتریکس <ArrowUpRight size={14} />
+            <GithubIcon className="team-btn-icon" /> {t.teamGithub} <ArrowUpRight size={14} />
           </a>
           <a className="team-btn team-btn--ghost" href={SUB_CHECKER} target="_blank" rel="noreferrer noopener">
-            <ShieldCheck size={14} /> چک‌کنندهٔ ساب
+            <ShieldCheck size={14} /> {t.teamChecker}
           </a>
           <a className="team-btn team-btn--ghost" href={MATRIX_SITE} target="_blank" rel="noreferrer noopener">
-            <Globe size={14} /> سایت تیم <ArrowUpRight size={13} />
+            <Globe size={14} /> {t.teamSite} <ArrowUpRight size={13} />
           </a>
         </div>
       </div>
       <div className="team-visual">
-        <img src={`${import.meta.env.BASE_URL}team-matrix.png`} alt="تصویر تیم ماتریکس" loading="lazy" decoding="async" />
+        <img src={`${import.meta.env.BASE_URL}team-matrix.png`} alt={t.teamImgAlt} loading="lazy" decoding="async" />
         <span className="team-badge">
           <MatrixMark />
           <span>MATRIX · OPEN SOURCE · 2026</span>
@@ -806,31 +857,33 @@ function TeamBanner() {
 }
 
 function Footer() {
+  const { t } = useL();
   return (
     <footer className="site-footer shell">
       <div className="footer-brand">
         <MatrixMark />
         <div>
           <b>MATRIX VPN</b>
-          <span>یک راهنمای ساده برای انتخاب بهتر.</span>
+          <span>{t.footTagline}</span>
         </div>
       </div>
       <p>
-        لینک‌ها به منابع معرفی‌شده هدایت می‌شوند. قیمت و سازگاری را در صفحهٔ ارائه‌دهنده بررسی کنید. نشان‌ها متعلق به صاحبان پروژه‌ها هستند؛ بخشی از داده‌ها از{" "}
+        {t.footP1}{" "}
         <a href="https://huarun.win/" target="_blank" rel="noreferrer noopener">
           Huārun.win
-        </a>{" "}
-        گردآوری شده است.
+        </a>
+        {" "}
+        {t.footP2}
       </p>
       <div className="footer-links">
         <a href={SUB_REPO} target="_blank" rel="noreferrer noopener" className="footer-link-main">
-          مخزن کانفیگ <span>★</span> در گیت‌هاب <ArrowUpRight size={13} />
+          {t.footRepo} <span>★</span> {t.footRepoEnd} <ArrowUpRight size={13} />
         </a>
         <a href={SUB_CHECKER} target="_blank" rel="noreferrer noopener" className="footer-link-sub">
-          چک‌کنندهٔ آنلاین ساب <ArrowUpRight size={11} />
+          {t.footChecker} <ArrowUpRight size={11} />
         </a>
         <a href={MATRIX_SITE} target="_blank" rel="noreferrer noopener" className="footer-link-sub">
-          ساخته شده با <span>♥</span> توسط Matrix Team <ArrowUpRight size={11} />
+          {t.footMade} <span>♥</span> {t.footMadeBy} <ArrowUpRight size={11} />
         </a>
       </div>
     </footer>
@@ -856,21 +909,10 @@ function storesFor(app: ClientApp, os: OS) {
 }
 
 function StoreButton({ link }: { link: Link }) {
+  const { t } = useL();
   const isPlay = link.kind === "play";
-  const title = isPlay
-    ? "ورود به Google Play"
-    : link.kind === "appstore"
-      ? "دریافت از App Store"
-      : link.kind === "microsoft"
-        ? "دریافت از Microsoft Store"
-        : "دریافت از F-Droid";
-  const subtitle = isPlay
-    ? "نصب و به‌روزرسانی مستقیم از فروشگاه رسمی گوگل"
-    : link.kind === "appstore"
-      ? "باز کردن صفحهٔ رسمی برنامه در اپ استور اپل"
-      : link.kind === "microsoft"
-        ? "باز کردن صفحهٔ برنامه در فروشگاه مایکروسافت"
-        : "باز کردن نسخهٔ متن‌باز در فروشگاه اف‌دروید";
+  const title = isPlay ? t.storePlayT : link.kind === "appstore" ? t.storeAppleT : link.kind === "microsoft" ? t.storeMsT : t.storeFdT;
+  const subtitle = isPlay ? t.storePlayS : link.kind === "appstore" ? t.storeAppleS : link.kind === "microsoft" ? t.storeMsS : t.storeFdS;
   return (
     <a className={`store-button store-button--${link.kind}`} href={link.url} target="_blank" rel="noreferrer noopener">
       <span className="store-brand">{isPlay ? <PlayBrand /> : <SourceGlyph kind={link.kind} />}</span>
@@ -921,14 +963,13 @@ function isRecommendedFile(filename: string, os: OS, allFiles: FileAsset[]) {
   }
   return false;
 }
-function fileDescription(filename: string, releaseTag: string) {
+function fileDescription(filename: string, releaseTag: string, t: Strings) {
   const n = filename.toLowerCase();
   const releaseChannel = `${n} ${releaseTag.toLowerCase()}`;
   const format = fileFormat(filename);
   let architecture = "";
-  if (n.includes("universal")) architecture = "نسخهٔ عمومی (همه گوشی‌ها)";
-  else if (n.includes("arm64") || n.includes("aarch64") || n.includes("apple.pkg"))
-    architecture = "ARM64 (معمول برای دستگاه‌های جدید)";
+  if (n.includes("universal")) architecture = t.archUniversal;
+  else if (n.includes("arm64") || n.includes("aarch64") || n.includes("apple.pkg")) architecture = t.archArm64;
   else if (n.includes("armeabi") || n.includes("armv7") || n.includes("arm7")) architecture = "ARM 32-bit";
   else if (n.includes("x86_64") || n.includes("x64") || n.includes("amd64") || n.includes("intel.pkg") || /[-_]64\./.test(n))
     architecture = "64-bit / x64";
@@ -936,14 +977,15 @@ function fileDescription(filename: string, releaseTag: string) {
   const isPreview = /(?:beta|alpha|nightly|(?:^|[-_. ])rc(?:[-_.0-9]|$))/.test(releaseChannel);
   const notes = [
     architecture,
-    n.includes("portable") ? "پرتابل" : "",
-    isPreview ? "آزمایشی" : "",
-    n.includes("unsigned") ? "بدون امضا" : "",
+    n.includes("portable") ? t.archPortable : "",
+    isPreview ? t.archPreview : "",
+    n.includes("unsigned") ? t.archUnsigned : "",
   ].filter(Boolean);
-  return `${format} ${notes.length ? `· ${notes.join(" · ")}` : "· فایل دانلود"}`;
+  return `${format} ${notes.length ? `· ${notes.join(" · ")}` : `· ${t.fileGeneric}`}`;
 }
 
 function FileRow({ file, recommended }: { file: FileAsset; recommended?: boolean }) {
+  const { t } = useL();
   return (
     <a
       className={`file-row ${recommended ? "file-row--recommended" : ""}`}
@@ -954,8 +996,8 @@ function FileRow({ file, recommended }: { file: FileAsset; recommended?: boolean
       <span className="file-type">{fileFormat(file.name)}</span>
       <span className="file-copy">
         <strong>
-          {fileDescription(file.name, file.tag)}
-          {recommended && <em className="file-rec-badge">پیشنهادی</em>}
+          {fileDescription(file.name, file.tag, t)}
+          {recommended && <em className="file-rec-badge">{t.recommended}</em>}
         </strong>
         <small dir="ltr" title={file.name}>
           {file.name}
@@ -964,7 +1006,7 @@ function FileRow({ file, recommended }: { file: FileAsset; recommended?: boolean
       <span className="file-version" dir="ltr">
         {file.tag}
       </span>
-      <span className="file-download" aria-label="دانلود">
+      <span className="file-download" aria-label={t.fileDownload}>
         <ArrowDownToLine size={17} />
       </span>
     </a>
@@ -972,18 +1014,19 @@ function FileRow({ file, recommended }: { file: FileAsset; recommended?: boolean
 }
 
 function SourceRow({ link }: { link: Link }) {
+  const { t } = useL();
   const title =
     link.kind === "github"
       ? link.label
-        ? `گیت‌هاب · ${link.label}`
-        : "انتشارهای گیت‌هاب"
+        ? t.srcGithubLabel(link.label)
+        : t.srcGithub
       : link.kind === "site"
-        ? "وب‌سایت پروژه"
+        ? t.srcSite
         : link.kind === "telegram"
-          ? "کانال تلگرام"
+          ? t.srcTelegram
           : link.kind === "reference"
-            ? "صفحهٔ معرفی (منبع ثالث)"
-            : cardSourceLabels[link.kind];
+            ? t.srcReference
+            : cardSourceLabel(link.kind, t);
   return (
     <a className="source-row" href={link.url} target="_blank" rel="noreferrer noopener">
       <span className="source-row-icon">
@@ -993,12 +1036,12 @@ function SourceRow({ link }: { link: Link }) {
         {title}
         <small>
           {link.kind === "github"
-            ? "نسخه‌ها و فایل‌های بیشتر"
+            ? t.srcGithubSub
             : link.kind === "telegram"
-              ? "مشاهدهٔ لینک معرفی‌شده"
+              ? t.srcTelegramSub
               : link.kind === "reference"
-                ? "فقط اطلاعات؛ دانلود تأیید نشده"
-                : "باز کردن پیوند"}
+                ? t.srcReferenceSub
+                : t.srcOpen}
         </small>
       </span>
       <ArrowUpRight size={16} />
@@ -1036,6 +1079,7 @@ function Detail({
   onBack: () => void;
   onToast: (msg: string, icon?: "check" | "lock") => void;
 }) {
+  const { lang, t } = useL();
   const [selectedOs, setSelectedOs] = useState<OS>(app.os[0]);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -1093,7 +1137,7 @@ function Detail({
     const ok = await copyText(window.location.href);
     if (ok) {
       setCopied(true);
-      onToast("لینک اختصاصی برنامه کپی شد", "check");
+      onToast(t.toastCopied, "check");
       window.setTimeout(() => setCopied(false), 2200);
     }
   };
@@ -1102,15 +1146,15 @@ function Detail({
     <>
       <main id="main-content" tabIndex={-1} className="shell detail-page">
         <div className="detail-topbar">
-          <nav className="breadcrumb" aria-label="مسیر صفحه">
-            <a href="#/">خانه</a>
-            <ChevronLeft size={14} />
-            <a href="#/">برنامه‌ها</a>
-            <ChevronLeft size={14} />
+          <nav className="breadcrumb" aria-label={t.bcAria}>
+            <a href="#/">{t.bcHome}</a>
+            <ChevronLeft size={14} className="dir-flip" />
+            <a href="#/">{t.bcApps}</a>
+            <ChevronLeft size={14} className="dir-flip" />
             <span dir="ltr">{app.name}</span>
           </nav>
           <button type="button" onClick={onBack} className="back-link">
-            <ArrowLeft size={15} /> برگشت به همه برنامه‌ها
+            <ArrowLeft size={15} className="dir-flip" /> {t.backAll}
           </button>
         </div>
 
@@ -1120,7 +1164,7 @@ function Detail({
             <div className="detail-title">
               <div className="detail-title-line">
                 <h1 dir="ltr">{app.name}</h1>
-                <span>{catLabel[app.cat]}</span>
+                <span>{catName(lang, app.cat)}</span>
               </div>
               <p>
                 {app.fa}
@@ -1131,7 +1175,7 @@ function Detail({
                   <ShieldCheck size={14} /> {app.price}
                 </span>
                 <span>
-                  <Layers3 size={14} /> هسته: <b dir="ltr">{app.core}</b>
+                  <Layers3 size={14} /> {t.core} <b dir="ltr">{app.core}</b>
                 </span>
               </div>
             </div>
@@ -1151,7 +1195,7 @@ function Detail({
             </div>
             <button className="copy-link" type="button" onClick={onCopy} data-allow-copy>
               {copied ? <Check size={15} /> : <Copy size={15} />}
-              {copied ? "لینک کپی شد" : "کپی لینک صفحه"}
+              {copied ? t.copied : t.copyLink}
             </button>
           </div>
         </section>
@@ -1162,16 +1206,16 @@ function Detail({
               <div className="panel-heading">
                 <div>
                   <span className="section-kicker">
-                    <span /> دانلود برنامه
+                    <span /> {t.dlKicker}
                   </span>
-                  <h2>نسخهٔ مناسب دستگاهت رو بگیر</h2>
-                  <p>اول سیستم‌عاملت رو انتخاب کن؛ بعد یکی از مسیرهای موجود رو باز کن.</p>
+                  <h2>{t.dlTitle}</h2>
+                  <p>{t.dlSub}</p>
                 </div>
                 <span className="download-heading-icon">
                   <ArrowDownToLine size={21} />
                 </span>
               </div>
-              <div className="detail-tabs" role="tablist" aria-label="انتخاب سیستم‌عامل">
+              <div className="detail-tabs" role="tablist" aria-label={t.dlTabsAria}>
                 {osList.map((os, index) => {
                   const Icon = OsIcon[os];
                   const pathCount = countPathsForOs(os);
@@ -1190,7 +1234,7 @@ function Detail({
                     >
                       <Icon />
                       <span dir="ltr">{compactOs[os]}</span>
-                      {pathCount > 0 && <small className="tab-count">{faNumber(pathCount)}</small>}
+                      {pathCount > 0 && <small className="tab-count">{num(pathCount, lang)}</small>}
                     </button>
                   );
                 })}
@@ -1205,13 +1249,13 @@ function Detail({
                 <div className="download-platform-title">
                   <div>
                     <span className="green-dot" />
-                    <h3>دانلود برای {osLabel[selectedOs]}</h3>
+                    <h3>{t.dlFor} {osName(lang, selectedOs)}</h3>
                   </div>
-                  <span>{faNumber(stores.length + directLinks.length + files.length)} مسیر موجود</span>
+                  <span>{num(stores.length + directLinks.length + files.length, lang)} {t.paths}</span>
                 </div>
                 {stores.length > 0 && (
                   <>
-                    <div className="download-label">فروشگاه‌های رسمی و نصب آسان</div>
+                    <div className="download-label">{t.storesLabel}</div>
                     <div className="store-list">
                       {stores.map((link) => (
                         <StoreButton key={link.url} link={link} />
@@ -1219,7 +1263,7 @@ function Detail({
                     </div>
                     {selectedOs !== "android" && stores.some((store) => store.kind === "appstore") && (
                       <p className="small-hint">
-                        دسترسی، قیمت و سازگاری نسخهٔ اپل ممکن است با توجه به منطقه و دستگاه متفاوت باشد.
+                        {t.appleHint}
                       </p>
                     )}
                   </>
@@ -1227,16 +1271,16 @@ function Detail({
                 {(files.length > 0 || directLinks.length > 0) && (
                   <>
                     <div className="download-label download-label--files">
-                      <span>فایل‌های دانلود مستقیم</span>
-                      <span>{files.length ? "فایل‌های گیت‌هاب و منابع رسمی" : "دانلود از منبع رسمی"}</span>
+                      <span>{t.filesLabel}</span>
+                      <span>{files.length ? t.filesFromGithub : t.filesFromSource}</span>
                     </div>
                     <div className="file-list">
                       {directLinks.map((link) => (
                         <a className="file-row" href={link.url} target="_blank" rel="noreferrer noopener" key={link.url}>
                           <span className="file-type">{fileFormat(link.url)}</span>
                           <span className="file-copy">
-                            <strong>{link.label || "دانلود مستقیم"}</strong>
-                            <small>از منبع معرفی‌شده توسط پروژه</small>
+                            <strong>{link.label || t.directDl}</strong>
+                            <small>{t.directFrom}</small>
                           </span>
                           <span className="file-download">
                             <ArrowDownToLine size={17} />
@@ -1253,7 +1297,7 @@ function Detail({
                     </div>
                     {files.length > 0 && (
                       <p className="pinned-note">
-                        <BadgeInfo size={15} /> فایل‌های گیت‌هاب به نسخهٔ درج‌شده اشاره می‌کنند؛ برای نسخه‌های جدیدتر صفحهٔ انتشار پروژه را ببین.
+                        <BadgeInfo size={15} /> {t.pinnedNote}
                       </p>
                     )}
                   </>
@@ -1262,8 +1306,8 @@ function Detail({
                   <div className="no-download">
                     <CircleHelp size={21} />
                     <div>
-                      <strong>فایل مستقلی برای این دستگاه در فهرست نیست.</strong>
-                      <p>برای بررسی اطلاعات و مسیرهای موجود، منابع معرفی‌شده را ببین.</p>
+                      <strong>{t.noDlTitle}</strong>
+                      <p>{t.noDlP}</p>
                     </div>
                   </div>
                 )}
@@ -1272,7 +1316,7 @@ function Detail({
                     {githubLinks.map((link) => (
                       <a key={link.url} href={link.url} target="_blank" rel="noreferrer noopener">
                         <GithubIcon />
-                        {link.url.endsWith("/releases") ? "دیدن همهٔ نسخه‌ها در GitHub" : "باز کردن پروژه در GitHub"}
+                        {link.url.endsWith("/releases") ? t.ghAllReleases : t.ghOpenProject}
                         <ArrowUpRight size={15} />
                       </a>
                     ))}
@@ -1280,12 +1324,12 @@ function Detail({
                 )}
                 {selectedOs === "android" && !stores.some((store) => store.kind === "play") && (
                   <p className="availability-note">
-                    <BadgeInfo size={15} /> برای این برنامه لینک قابل‌تأیید گوگل‌پلی در فهرست وجود ندارد؛ از فایل‌های مستقیم گیت‌هاب یا منابع معرفی‌شده استفاده کن.
+                    <BadgeInfo size={15} /> {t.androidNote}
                   </p>
                 )}
                 {firstStore && selectedOs === "ios" && (
                   <p className="availability-note">
-                    <BadgeInfo size={15} /> دسترسی به اپ استور ممکن است به کشور حساب کاربری (Apple ID) بستگی داشته باشد.
+                    <BadgeInfo size={15} /> {t.iosNote}
                   </p>
                 )}
               </div>
@@ -1293,61 +1337,55 @@ function Detail({
             <section className="tips-panel">
               <div className="tips-title">
                 <CircleHelp size={19} />
-                <h2>قبل از دانلود بدون</h2>
+                <h2>{t.tipsTitle}</h2>
               </div>
               <details>
                 <summary>
-                  کدوم فایل رو انتخاب کنم؟ <ChevronDown size={16} />
+                  {t.tip1Q} <ChevronDown size={16} />
                 </summary>
-                <p>
-                  فایل را بر اساس سیستم‌عامل و معماری دستگاه انتخاب کن. برای بیشتر گوشی‌های اندرویدی جدید، ARM64 مناسب است؛ نسخهٔ Universal در صورت وجود، انتخاب عمومی‌تری است. فایل‌های علامت‌گذاری‌شده با «پیشنهادی» برای اغلب کاربران بهترین گزینه هستند.
-                </p>
+                <p>{t.tip1A}</p>
               </details>
               <details>
                 <summary>
-                  آیا خود برنامه کانفیگ دارد؟ <ChevronDown size={16} />
+                  {t.tip2Q} <ChevronDown size={16} />
                 </summary>
-                <p>
-                  بسیاری از کلاینت‌ها فقط ابزار اتصال هستند و به سرور یا لینک اشتراک سازگار نیاز دارند. می‌توانید از مخزن کانفیگ ماتریکس برای تست استفاده کنید.
-                </p>
+                <p>{t.tip2A}</p>
               </details>
               <details>
                 <summary>
-                  کانفیگ‌های عمومی امن هستند؟ <ChevronDown size={16} />
+                  {t.tip3Q} <ChevronDown size={16} />
                 </summary>
-                <p>
-                  کانفیگ‌های عمومی را اشخاص ثالث ارائه می‌کنند و اتصال یا امنیت آن‌ها تضمین‌شده نیست. برای کارهای حساس و اطلاعات بانکی از آن‌ها استفاده نکن.
-                </p>
+                <p>{t.tip3A}</p>
               </details>
             </section>
           </div>
           <aside className="detail-sidebar">
             <div className="info-panel">
-              <h2>دربارهٔ این برنامه</h2>
+              <h2>{t.aboutTitle}</h2>
               <div>
-                <span>دسته‌بندی</span>
-                <b>{catLabel[app.cat]}</b>
+                <span>{t.rowCat}</span>
+                <b>{catName(lang, app.cat)}</b>
               </div>
               <div>
-                <span>هسته</span>
+                <span>{t.rowCore}</span>
                 <b dir="ltr">{app.core}</b>
               </div>
               <div>
-                <span>هزینه</span>
+                <span>{t.rowPrice}</span>
                 <b>{app.price}</b>
               </div>
               <div>
-                <span>پلتفرم‌ها</span>
-                <b>{faNumber(app.os.length)} مورد</b>
+                <span>{t.rowPlatforms}</span>
+                <b>{t.items(app.os.length)}</b>
               </div>
               <p>
-                <ShieldCheck size={16} /> اطلاعات نهایی و مجوز هر برنامه را در منبع پروژه بررسی کن.
+                <ShieldCheck size={16} /> {t.infoNote}
               </p>
             </div>
             {sources.length > 0 && (
               <div className="sources-panel">
                 <div className="sidebar-title">
-                  <h2>منابع برنامه</h2>
+                  <h2>{t.sourcesTitle}</h2>
                   <ExternalLink size={15} />
                 </div>
                 {sources.map((link) => (
@@ -1358,22 +1396,22 @@ function Detail({
             <Promo compact />
             <div className="safety-note">
               <ShieldCheck size={19} />
-              <p>دانلود را از منابع مورد اعتماد انجام بده. سرورها و کانفیگ‌های عمومی متعلق به اشخاص ثالث هستند.</p>
+              <p>{t.safetyNote}</p>
             </div>
           </aside>
         </div>
 
         {relatedApps.length > 0 && (
-          <section className="related-section" aria-label="برنامه‌های مشابه">
+          <section className="related-section" aria-label={t.relatedAria}>
             <div className="related-heading">
               <div>
                 <span className="section-kicker">
-                  <span /> پیشنهاد مشابه
+                  <span /> {t.relatedKicker}
                 </span>
-                <h2>کلاینت‌های مرتبط</h2>
+                <h2>{t.relatedTitle}</h2>
               </div>
               <button type="button" onClick={onBack} className="related-all">
-                دیدن همهٔ برنامه‌ها <ArrowLeft size={14} />
+                {t.relatedAll} <ArrowLeft size={14} className="dir-flip" />
               </button>
             </div>
             <div className="app-grid">
@@ -1390,6 +1428,16 @@ function Detail({
 }
 
 export default function App() {
+  const [lang, setLang] = useState<Lang>(() => {
+    try {
+      return localStorage.getItem("matrix-vpn-lang") === "en" ? "en" : "fa";
+    } catch {
+      return "fa";
+    }
+  });
+  const t = dict[lang];
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const [hash, setHash] = useState(() => window.location.hash);
   const [transitionKey, setTransitionKey] = useState(0);
   const [filters, setFilters] = useState<CatalogFilters>(defaultFilters);
@@ -1443,7 +1491,7 @@ export default function App() {
       const now = Date.now();
       if (now - lastProtectToast.current > 4000) {
         lastProtectToast.current = now;
-        showToast("محتوای Matrix VPN محافظت شده است", "lock");
+        showToast(dict[langRef.current].toastProtected, "lock");
       }
     };
     const prevent = (e: Event) => {
@@ -1479,10 +1527,18 @@ export default function App() {
   const selectedApp = slug ? apps.find((app) => slugify(app.name) === slug) : undefined;
 
   useEffect(() => {
-    document.title = selectedApp
-      ? `${selectedApp.name} · دانلود و جزئیات | Matrix VPN`
-      : "Matrix VPN · فهرست کلاینت‌های VPN و پروکسی";
-  }, [selectedApp]);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+    try {
+      localStorage.setItem("matrix-vpn-lang", lang);
+    } catch {
+      /* storage unavailable */
+    }
+  }, [lang]);
+
+  useEffect(() => {
+    document.title = selectedApp ? t.titleApp(selectedApp.name) : t.titleHome;
+  }, [selectedApp, t]);
 
   const scrollTo = (id: string) => {
     if (slug) {
@@ -1503,69 +1559,73 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell" dir="rtl">
-      <a
-        href="#main-content"
-        className="skip-link"
-        onClick={(event) => {
-          const main = document.getElementById("main-content");
-          if (!main) return;
-          event.preventDefault();
-          main.focus({ preventScroll: true });
-          main.scrollIntoView();
-        }}
-      >
-        پرش به محتوای اصلی
-      </a>
-      <Header
-        isDetail={Boolean(slug)}
-        scrolled={scrolled}
-        onCatalog={() => scrollTo("catalog")}
-        onGuide={() => scrollTo("guide")}
-        onTeam={() => scrollTo("team")}
-      />
-      {!slug && (
-        <div key={`home-${transitionKey}`} className="page-enter">
-          <Home filters={filters} setFilters={setFilters} onBeforeOpenApp={rememberHomeScroll} />
-        </div>
-      )}
-      {selectedApp ? (
-        <div key={`detail-${selectedApp.name}-${transitionKey}`} className="page-enter--detail">
-          <Detail app={selectedApp} onBack={onBack} onToast={showToast} />
-        </div>
-      ) : slug ? (
-        <main id="main-content" tabIndex={-1} key={`nf-${transitionKey}`} className="shell not-found page-enter">
-          <Sparkles />
-          <h1>این برنامه پیدا نشد.</h1>
-          <a href="#/">بازگشت به فهرست برنامه‌ها</a>
-        </main>
-      ) : null}
-
-      {slug && selectedApp && (
-        <button type="button" className="float-nav" onClick={onBack} aria-label="بازگشت به فهرست">
-          <ArrowLeft size={16} />
-          <span>فهرست</span>
-        </button>
-      )}
-
-      {showTop && (
-        <button
-          type="button"
-          className="scroll-top-btn"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          aria-label="بازگشت به بالا"
-          title="بازگشت به بالا"
+    <LangCtx.Provider value={{ lang, t }}>
+      <div className="app-shell" dir={lang === "fa" ? "rtl" : "ltr"}>
+        <a
+          href="#main-content"
+          className="skip-link"
+          onClick={(event) => {
+            const main = document.getElementById("main-content");
+            if (!main) return;
+            event.preventDefault();
+            main.focus({ preventScroll: true });
+            main.scrollIntoView();
+          }}
         >
-          <ArrowUp size={17} />
-        </button>
-      )}
+          {t.skip}
+        </a>
+        <Header
+          isDetail={Boolean(slug)}
+          scrolled={scrolled}
+          onCatalog={() => scrollTo("catalog")}
+          onGuide={() => scrollTo("guide")}
+          onTeam={() => scrollTo("team")}
+          lang={lang}
+          onLang={setLang}
+        />
+        {!slug && (
+          <div key={`home-${transitionKey}`} className="page-enter">
+            <Home filters={filters} setFilters={setFilters} onBeforeOpenApp={rememberHomeScroll} />
+          </div>
+        )}
+        {selectedApp ? (
+          <div key={`detail-${selectedApp.name}-${transitionKey}`} className="page-enter--detail">
+            <Detail app={selectedApp} onBack={onBack} onToast={showToast} />
+          </div>
+        ) : slug ? (
+          <main id="main-content" tabIndex={-1} key={`nf-${transitionKey}`} className="shell not-found page-enter">
+            <Sparkles />
+            <h1>{t.notFound}</h1>
+            <a href="#/">{t.notFoundBack}</a>
+          </main>
+        ) : null}
 
-      {toast && (
-        <div className="toast-pill" role="status" aria-live="polite">
-          {toast.icon === "check" ? <Check size={14} /> : <Lock size={14} />}
-          <span>{toast.msg}</span>
-        </div>
-      )}
-    </div>
+        {slug && selectedApp && (
+          <button type="button" className="float-nav" onClick={onBack} aria-label={t.floatNavAria}>
+            <ArrowLeft size={16} className="dir-flip" />
+            <span>{t.floatNav}</span>
+          </button>
+        )}
+
+        {showTop && (
+          <button
+            type="button"
+            className="scroll-top-btn"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            aria-label={t.backTop}
+            title={t.backTop}
+          >
+            <ArrowUp size={17} />
+          </button>
+        )}
+
+        {toast && (
+          <div className="toast-pill" role="status" aria-live="polite">
+            {toast.icon === "check" ? <Check size={14} /> : <Lock size={14} />}
+            <span>{toast.msg}</span>
+          </div>
+        )}
+      </div>
+    </LangCtx.Provider>
   );
 }
