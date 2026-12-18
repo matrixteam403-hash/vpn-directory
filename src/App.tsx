@@ -53,19 +53,22 @@ const compactOs: Record<OS, string> = {
   router: "Router",
 };
 
-const searchAliases: Record<OS, string> = {
-  android: "اندروید گوشی موبایل",
-  ios: "آیفون آیپد اپل ایفون",
-  windows: "ویندوز کامپیوتر پی‌سی",
-  macos: "مک مک‌بوک اپل",
-  linux: "لینوکس اوبونتو دبیان",
-  tvos: "تلویزیون اپل تی‌وی",
-  harmony: "هارمونی هواوی",
-  openwrt: "اپن‌دبلیوآرتی روتر مودم",
-  router: "روتر مودم",
+const searchAliases: Record<OS, { fa: string; en: string }> = {
+  android: { fa: "اندروید گوشی موبایل", en: "android phone mobile" },
+  ios: { fa: "آیفون آیپد اپل ایفون", en: "iphone ipad apple" },
+  windows: { fa: "ویندوز کامپیوتر پی‌سی", en: "windows pc computer" },
+  macos: { fa: "مک مک‌بوک اپل", en: "mac macbook apple" },
+  linux: { fa: "لینوکس اوبونتو دبیان", en: "linux ubuntu debian" },
+  tvos: { fa: "تلویزیون اپل تی‌وی", en: "apple tv television" },
+  harmony: { fa: "هارمونی هواوی", en: "harmony huawei" },
+  openwrt: { fa: "اپن‌دبلیوآرتی روتر مودم", en: "openwrt router modem" },
+  router: { fa: "روتر مودم", en: "router modem" },
 };
 
-const quickSearchTerms = ["v2rayNG", "Hiddify", "sing-box", "Shadowrocket", "اندروید", "آیفون", "ویندوز"];
+const quickSearchTerms: Record<Lang, string[]> = {
+  fa: ["v2rayNG", "Hiddify", "sing-box", "Shadowrocket", "اندروید", "آیفون", "ویندوز"],
+  en: ["v2rayNG", "Hiddify", "sing-box", "Shadowrocket", "Android", "iPhone", "Windows"],
+};
 
 type Release = {
   tag: string;
@@ -90,11 +93,17 @@ const defaultFilters: CatalogFilters = {
   sort: "default",
 };
 
-const sourceFilterLabel: Record<Exclude<SourceFilter, "all">, string> = {
-  play: "Google Play",
-  appstore: "App Store",
-  "github-files": "فایل مستقیم گیت‌هاب",
-};
+function appSubtitle(app: ClientApp, lang: Lang) {
+  if (lang === "fa") return app.fa;
+  if (app.aliasEn) return app.aliasEn;
+  if (app.alias && /^[\x20-\x7E]+$/.test(app.alias)) return app.alias;
+  return app.coreEn;
+}
+
+function linkLabel(link: Link, lang: Lang) {
+  if (!link.label) return "";
+  return lang === "fa" ? link.label : link.labelEn || link.label;
+}
 
 function slugify(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -229,7 +238,7 @@ function Header({
             EN
           </button>
         </div>
-        <a className="header-link" href={SUB_REPO} target="_blank" rel="noreferrer noopener">
+        <a className="header-link" href={SUB_REPO} target="_blank" rel="noreferrer noopener" aria-label={t.freeConfig} title={t.freeConfig}>
           <GithubIcon className="header-github" />
           <span>{t.freeConfig}</span>
           <ArrowUpRight size={14} className="header-arrow" />
@@ -292,17 +301,17 @@ function AppCard({
       onPointerMove={onCardPointerMove}
       style={{ "--stagger": Math.min(index, 11) } as CSSProperties}
       className="app-card"
-      aria-label={t.cardAria(app.name, app.fa)}
+      aria-label={t.cardAria(app.name)}
     >
       <div className="card-top">
         <AppIcon app={app} />
         <div className="card-title">
           <strong dir="ltr">{app.name}</strong>
-          <span dir={lang === "fa" ? undefined : "ltr"}>{lang === "fa" ? app.fa : app.alias || app.core}</span>
+          <span dir={lang === "fa" ? undefined : "ltr"}>{appSubtitle(app, lang)}</span>
         </div>
         <span className="card-category">{catName(lang, app.cat).split(" /")[0]}</span>
       </div>
-      <p className="card-description">{app.desc}</p>
+      <p className="card-description">{lang === "fa" ? app.desc : app.descEn}</p>
       <div className="card-platforms" aria-label={t.cardPlatformsAria}>
         {displayOs.map((os) => {
           const Icon = OsIcon[os];
@@ -316,8 +325,8 @@ function AppCard({
         {extraOs.length > 0 && (
           <span
             className="platform-mini platform-mini--more"
-            aria-label={t.moreLabel(extraOs.length, extraOs.map((o) => osName(lang, o)).join("، "))}
-            title={extraOs.map((o) => osName(lang, o)).join("، ")}
+            aria-label={t.moreLabel(extraOs.length, extraOs.map((o) => osName(lang, o)).join(lang === "fa" ? "، " : ", "))}
+            title={extraOs.map((o) => osName(lang, o)).join(lang === "fa" ? "، " : ", ")}
           >
             {t.moreShort(extraOs.length)}
           </span>
@@ -345,7 +354,7 @@ function AppCard({
 }
 
 function Promo({ compact = false }: { compact?: boolean }) {
-  const { t } = useL();
+  const { lang, t } = useL();
   return (
     <aside className={`promo ${compact ? "promo--compact" : ""}`}>
       <div className="promo-decoration" aria-hidden="true">
@@ -355,8 +364,8 @@ function Promo({ compact = false }: { compact?: boolean }) {
         <span className="promo-icon">
           <GithubIcon />
         </span>
-        <span dir="ltr">
-          MATRIX SUB <i /> FREE CONFIGS
+        <span dir={lang === "fa" ? "rtl" : "ltr"}>
+          {lang === "fa" ? t.promoToplineFa : t.promoTopline}
         </span>
       </div>
       <h2>{compact ? t.promoTitleCompact : t.promoTitle}</h2>
@@ -467,9 +476,15 @@ function Home({
           app.fa,
           app.alias || "",
           app.desc,
+          app.descEn,
           app.core,
+          app.coreEn,
+          app.price,
+          app.priceEn,
           ...app.os,
-          ...app.os.map((o) => `${osName("fa", o)} ${osName("en", o)} ${searchAliases[o]}`),
+          ...app.os.map(
+            (o) => `${osName("fa", o)} ${osName("en", o)} ${searchAliases[o].fa} ${searchAliases[o].en}`,
+          ),
         ].join(" "),
       );
       if (haystack.replace(/ /g, "").includes(term.replace(/ /g, ""))) return true;
@@ -496,6 +511,19 @@ function Home({
   const playTotal = useMemo(() => apps.filter((a) => a.links.some((l) => l.kind === "play")).length, []);
   const appStoreTotal = useMemo(() => apps.filter((a) => a.links.some((l) => l.kind === "appstore")).length, []);
   const directTotal = useMemo(() => apps.filter((a) => hasReleaseFiles(a.name)).length, []);
+  const heroStats = useMemo(() => {
+    const platformSet = new Set<OS>();
+    apps.forEach((app) => app.os.forEach((item) => platformSet.add(item)));
+    const releaseFiles = Object.values(releases).reduce(
+      (sum, list) => sum + list.reduce((subtotal, release) => subtotal + release.assets.length, 0),
+      0,
+    );
+    const directLinks = apps.reduce(
+      (sum, app) => sum + app.links.filter((link) => link.kind === "direct").length,
+      0,
+    );
+    return { platforms: platformSet.size, directFiles: releaseFiles + directLinks };
+  }, []);
 
   const active = os !== "all" || cat !== "all" || sourceFilter !== "all" || query !== "";
   const clear = () => setFilters(defaultFilters);
@@ -517,6 +545,13 @@ function Home({
               {t.heroH1a} <em>{t.heroH1b}</em>
             </h1>
             <p>{t.heroP}</p>
+            <ul className="hero-points">
+              {t.heroPoints.map((point) => (
+                <li key={point}>
+                  <Check size={13} aria-hidden="true" /> {point}
+                </li>
+              ))}
+            </ul>
             <div className="hero-actions">
               <button
                 type="button"
@@ -533,15 +568,15 @@ function Home({
                 {t.heroGuide}
               </button>
             </div>
-            <div className="hero-stats">
-              <span className="stat">
+            <div className="hero-stats" role="list">
+              <span className="stat" role="listitem">
                 <b>{num(apps.length, lang)}</b> {t.statApps}
               </span>
-              <span className="stat">
-                <b>{num(osOrder.length, lang)}</b> {t.statPlatforms}
+              <span className="stat" role="listitem">
+                <b>{num(heroStats.platforms, lang)}</b> {t.statPlatforms}
               </span>
-              <span className="stat">
-                <b>{num(directTotal, lang)}</b> {t.statDirect}
+              <span className="stat" role="listitem">
+                <b>{num(heroStats.directFiles, lang)}</b> {t.statDirect}
               </span>
             </div>
             <div className="hero-quick-os" aria-label={t.quickLabel}>
@@ -558,6 +593,7 @@ function Home({
                     >
                       <Icon />
                       <span dir="ltr">{compactOs[item]}</span>
+                      <small>{num(counts[item], lang)}</small>
                     </button>
                   );
                 })}
@@ -586,7 +622,7 @@ function Home({
 
         <section id="catalog" className="catalog shell" aria-labelledby="catalog-title">
           <div className="section-title">
-            <span className="section-eyebrow" dir="ltr">EXPLORE THE DIRECTORY</span>
+            <span className="section-eyebrow" dir={lang === "fa" ? "rtl" : "ltr"}>{t.catalogEyebrow}</span>
             <h2 id="catalog-title">
               {t.dirTitle} <span className="section-symbol">✳</span>
             </h2>
@@ -721,7 +757,7 @@ function Home({
             </div>
             <div className="results-count" role="status" aria-live="polite" aria-atomic="true">
               <span>
-                <b>{num(results.length, lang)}</b> {t.foundPrefix}
+                <b>{num(results.length, lang)}</b> {lang === "en" && results.length === 1 ? "app found" : t.foundPrefix}
               </span>
               {active && (
                 <button type="button" onClick={clear}>
@@ -745,7 +781,13 @@ function Home({
               )}
               {sourceFilter !== "all" && (
                 <button type="button" onClick={() => setSourceFilter("all")}>
-                  {t.fSource} {sourceFilterLabel[sourceFilter]} <X size={12} />
+                  {t.fSource}{" "}
+                  {sourceFilter === "github-files"
+                    ? t.sourceGithub
+                    : sourceFilter === "play"
+                      ? "Google Play"
+                      : "App Store"}{" "}
+                  <X size={12} />
                 </button>
               )}
               {query && (
@@ -768,7 +810,7 @@ function Home({
               <h3>{t.emptyTitle}</h3>
               <p>{t.emptyP}</p>
               <div className="empty-suggestions">
-                {quickSearchTerms.map((term) => (
+                {quickSearchTerms[lang].map((term) => (
                   <button
                     type="button"
                     key={term}
@@ -806,6 +848,7 @@ function Guide() {
       <div className="guide-head">
         <span className="guide-eyebrow">{t.guideEyebrow}</span>
         <h2>{t.guideTitle}</h2>
+        <p>{t.guideHint}</p>
       </div>
       <div className="guide-steps">
         {t.guideSteps.map((label, index) => (
@@ -827,7 +870,7 @@ function TeamBanner() {
     <section id="team" className="shell team-banner" aria-label={t.navTeam}>
       <div className="team-copy">
         <span className="team-eyebrow">
-          <span className="status-dot" /> BUILT BY MATRIX TEAM
+          <span className="status-dot" /> {t.teamEyebrow}
         </span>
         <h2>
           {t.teamH1} <span>♥</span> {t.teamH2} <span>{t.teamAccent}</span>
@@ -857,7 +900,7 @@ function TeamBanner() {
 }
 
 function Footer() {
-  const { t } = useL();
+  const { lang, t } = useL();
   return (
     <footer className="site-footer shell">
       <div className="footer-brand">
@@ -872,7 +915,7 @@ function Footer() {
         <a href="https://huarun.win/" target="_blank" rel="noreferrer noopener">
           Huārun.win
         </a>
-        {" "}
+        {lang === "fa" ? " " : ""}
         {t.footP2}
       </p>
       <div className="footer-links">
@@ -1014,11 +1057,11 @@ function FileRow({ file, recommended }: { file: FileAsset; recommended?: boolean
 }
 
 function SourceRow({ link }: { link: Link }) {
-  const { t } = useL();
+  const { lang, t } = useL();
   const title =
     link.kind === "github"
       ? link.label
-        ? t.srcGithubLabel(link.label)
+        ? t.srcGithubLabel(linkLabel(link, lang))
         : t.srcGithub
       : link.kind === "site"
         ? t.srcSite
@@ -1167,20 +1210,19 @@ function Detail({
                 <span>{catName(lang, app.cat)}</span>
               </div>
               <p>
-                {app.fa}
-                {app.alias ? ` · ${app.alias}` : ""}
+                {lang === "fa" ? `${app.fa}${app.alias ? ` · ${app.alias}` : ""}` : appSubtitle(app, lang)}
               </p>
               <div className="detail-meta">
                 <span>
-                  <ShieldCheck size={14} /> {app.price}
+                  <ShieldCheck size={14} /> {lang === "fa" ? app.price : app.priceEn}
                 </span>
                 <span>
-                  <Layers3 size={14} /> {t.core} <b dir="ltr">{app.core}</b>
+                  <Layers3 size={14} /> {t.core} <b dir="ltr">{lang === "fa" ? app.core : app.coreEn}</b>
                 </span>
               </div>
             </div>
           </div>
-          <p className="detail-description">{app.desc}</p>
+          <p className="detail-description">{lang === "fa" ? app.desc : app.descEn}</p>
           <div className="detail-hero-bottom">
             <div className="detail-platforms">
               {osList.map((os) => {
@@ -1279,7 +1321,7 @@ function Detail({
                         <a className="file-row" href={link.url} target="_blank" rel="noreferrer noopener" key={link.url}>
                           <span className="file-type">{fileFormat(link.url)}</span>
                           <span className="file-copy">
-                            <strong>{link.label || t.directDl}</strong>
+                            <strong>{linkLabel(link, lang) || t.directDl}</strong>
                             <small>{t.directFrom}</small>
                           </span>
                           <span className="file-download">
@@ -1368,11 +1410,11 @@ function Detail({
               </div>
               <div>
                 <span>{t.rowCore}</span>
-                <b dir="ltr">{app.core}</b>
+                <b dir="ltr">{lang === "fa" ? app.core : app.coreEn}</b>
               </div>
               <div>
                 <span>{t.rowPrice}</span>
-                <b>{app.price}</b>
+                <b>{lang === "fa" ? app.price : app.priceEn}</b>
               </div>
               <div>
                 <span>{t.rowPlatforms}</span>
@@ -1538,6 +1580,7 @@ export default function App() {
 
   useEffect(() => {
     document.title = selectedApp ? t.titleApp(selectedApp.name) : t.titleHome;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", t.metaDesc);
   }, [selectedApp, t]);
 
   const scrollTo = (id: string) => {
