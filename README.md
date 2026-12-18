@@ -5,10 +5,10 @@
 ## لینک‌های مهم
 
 - **نسخهٔ آنلاین سایت (Live)**: [https://matrixteam.cv/vpn-directory/](https://matrixteam.cv/vpn-directory/)
-- **آینهٔ GitHub Pages**: [https://matrixteam403-hash.github.io/vpn-directory/](https://matrixteam403-hash.github.io/vpn-directory/)
+- **آینهٔ GitHub Pages**: [https://matrixteam.cv/vpn-directory/](https://matrixteam.cv/vpn-directory/)
 - **مخزن پروژه در GitHub**: [https://github.com/matrixteam403-hash/vpn-directory](https://github.com/matrixteam403-hash/vpn-directory)
 - **مخزن کانفیگ رایگان (Matrix Sub)**: [https://github.com/matrixteam403-hash/v2ray-sub](https://github.com/matrixteam403-hash/v2ray-sub)
-- **سایت Matrix Sub**: [https://matrixteam403-hash.github.io/v2ray-sub/](https://matrixteam403-hash.github.io/v2ray-sub/)
+- **سایت Matrix Sub**: [https://matrixteam.cv/v2ray-sub/](https://matrixteam.cv/v2ray-sub/)
 - **چک‌کنندهٔ آنلاین ساب (Sub Checker)**: [https://matrixteam.cv/v2ray-sub/sub-checker/](https://matrixteam.cv/v2ray-sub/sub-checker/)
 - **وب‌سایت تیم ماتریکس**: [https://matrixteam.cv/](https://matrixteam.cv/)
 

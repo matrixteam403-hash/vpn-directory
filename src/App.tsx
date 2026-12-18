@@ -30,7 +30,7 @@ import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
 
 const SUB_REPO = "https://github.com/matrixteam403-hash/v2ray-sub";
-const SUB_SITE = "https://matrixteam403-hash.github.io/v2ray-sub/";
+const SUB_SITE = "https://matrixteam.cv/v2ray-sub/";
 const SUB_CHECKER = "https://matrixteam.cv/v2ray-sub/sub-checker/";
 const MATRIX_SITE = "https://matrixteam.cv/";
 const releases = releaseManifest as Record<string, Release[]>;
