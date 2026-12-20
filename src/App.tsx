@@ -33,6 +33,7 @@ const SUB_REPO = "https://github.com/matrixteam403-hash/v2ray-sub";
 const SUB_SITE = "https://matrixteam.cv/v2ray-sub/";
 const SUB_CHECKER = "https://matrixteam.cv/v2ray-sub/sub-checker/";
 const MATRIX_SITE = "https://matrixteam.cv/";
+const SITE_BASE = "https://matrixteam.cv/vpn-directory/";
 const releases = releaseManifest as Record<string, Release[]>;
 const icons = iconManifest as Record<string, string>;
 
@@ -118,6 +119,9 @@ function normalize(value: string) {
     .replace(/\u0643/g, "ک")
     .replace(/[\u200c\u200d\u200e\u200f\u0640]/g, "")
     .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u066B\u066C\u060C,]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -442,12 +446,27 @@ function Home({
   const setSort = (val: SortMode) => setFilters((f) => ({ ...f, sort: val }));
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const osFilterRef = useRef<HTMLDivElement>(null);
+  const onOsFilterKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+    if (!keys.includes(event.key)) return;
+    const buttons = Array.from(osFilterRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
+    const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (current === -1) return;
+    event.preventDefault();
+    // In RTL the visual order is reversed, so ArrowRight moves to the previous button.
+    const forward = event.key === "ArrowRight" ? (lang === "fa" ? -1 : 1) : event.key === "ArrowLeft" ? (lang === "fa" ? 1 : -1) : 0;
+    const next =
+      event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (current + forward + buttons.length) % buttons.length;
+    buttons[next]?.focus();
+  };
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const native = event as KeyboardEvent & { isComposing?: boolean; keyCode?: number };
       if (native.isComposing || native.keyCode === 229) return;
       const target = event.target as HTMLElement | null;
-      const isTyping = Boolean(target?.closest("input, textarea, select"));
+      const isTyping = Boolean(target?.closest("input, textarea, select, [contenteditable='true']"));
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -457,9 +476,14 @@ function Home({
         event.preventDefault();
         document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
         inputRef.current?.focus();
-      } else if (event.key === "Escape" && document.activeElement === inputRef.current) {
-        if (query) setFilters((f) => ({ ...f, query: "" }));
-        else inputRef.current?.blur();
+      } else if (event.key === "Escape" && (document.activeElement === inputRef.current || query)) {
+        // Escape clears the search from anywhere, so a keyboard user is never stuck with a hidden filter.
+        if (query) {
+          setFilters((f) => ({ ...f, query: "" }));
+          inputRef.current?.focus();
+        } else {
+          inputRef.current?.blur();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -544,7 +568,7 @@ function Home({
         <section className="hero shell" aria-labelledby="hero-title">
           <div className="hero-copy">
             <div className="hero-kicker" dir="ltr">
-              <span /> MATRIX TEAM <i /> VPN DIRECTORY
+              <span /> <b>MATRIX TEAM</b> <i /> <b>VPN DIRECTORY</b>
             </div>
             <h1 id="hero-title">
               {t.heroH1a} <em>{t.heroH1b}</em>
@@ -584,7 +608,7 @@ function Home({
                 <b>{num(heroStats.directFiles, lang)}</b> {t.statDirect}
               </span>
             </div>
-            <div className="hero-quick-os" aria-label={t.quickLabel}>
+            <div className="hero-quick-os" role="group" aria-label={t.quickLabel}>
               <span className="hero-quick-label">{t.quickLabel}</span>
               <div className="hero-quick-pills">
                 {quickOsOrder.map((item) => {
@@ -682,7 +706,13 @@ function Home({
             <div className="filter-label">
               {t.osFilterLabel} <span>{t.osFilterHint}</span>
             </div>
-            <div className="platform-filter" role="group" aria-label={t.osFilterAria}>
+            <div
+              className="platform-filter"
+              role="group"
+              aria-label={t.osFilterAria}
+              ref={osFilterRef}
+              onKeyDown={onOsFilterKey}
+            >
               <button
                 type="button"
                 className={os === "all" ? "selected" : ""}
@@ -712,7 +742,7 @@ function Home({
 
           <div className="results-bar">
             <div className="filter-pills-group">
-              <div className="category-filter" aria-label={t.catAria}>
+              <div className="category-filter" role="group" aria-label={t.catAria}>
                 {(["all", "mobile", "desktop", "apple", "router", "tool"] as const).map((item) => (
                   <button
                     type="button"
@@ -725,7 +755,7 @@ function Home({
                   </button>
                 ))}
               </div>
-              <div className="source-filter" aria-label={t.sourceAria}>
+              <div className="source-filter" role="group" aria-label={t.sourceAria}>
                 <button
                   type="button"
                   className={sourceFilter === "all" ? "active" : ""}
@@ -776,7 +806,7 @@ function Home({
           </div>
 
           {active && (
-            <div className="active-filters" aria-label={t.activeFilters}>
+            <div className="active-filters" role="group" aria-label={t.activeFilters}>
               {os !== "all" && (
                 <button type="button" aria-label={t.removeFilter(osName(lang, os))} onClick={() => setOs("all")}>
                   {t.fOs} {osName(lang, os)} <X size={12} aria-hidden="true" />
@@ -1218,7 +1248,19 @@ function Detail({
                 <span>{catName(lang, app.cat)}</span>
               </div>
               <p>
-                {lang === "fa" ? `${app.fa}${app.alias ? ` · ${app.alias}` : ""}` : appSubtitle(app, lang)}
+                {lang === "fa" ? (
+                  <>
+                    {app.fa}
+                    {app.alias && (
+                      <>
+                        {" · "}
+                        <span dir="ltr">{app.alias}</span>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  appSubtitle(app, lang)
+                )}
               </p>
               <div className="detail-meta">
                 <span>
@@ -1230,7 +1272,9 @@ function Detail({
               </div>
             </div>
           </div>
-          <p className="detail-description">{lang === "fa" ? app.desc : app.descEn}</p>
+          {(lang === "fa" ? app.desc : app.descEn) && (
+            <p className="detail-description">{lang === "fa" ? app.desc : app.descEn}</p>
+          )}
           <div className="detail-hero-bottom">
             <div className="detail-platforms">
               {osList.map((os) => {
@@ -1519,6 +1563,10 @@ export default function App() {
       } else {
         window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
       }
+      if (nextHash.startsWith("#/apps/")) {
+        // Move focus to the new page so keyboard and screen-reader users start at its top.
+        window.requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }));
+      }
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -1587,9 +1635,37 @@ export default function App() {
   }, [lang]);
 
   useEffect(() => {
+    const description = selectedApp
+      ? t.metaDescApp(selectedApp.name, lang === "fa" ? selectedApp.desc : selectedApp.descEn)
+      : t.metaDesc;
     document.title = selectedApp ? t.titleApp(selectedApp.name) : t.titleHome;
-    document.querySelector('meta[name="description"]')?.setAttribute("content", t.metaDesc);
-  }, [selectedApp, t]);
+    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
+    document.querySelector('link[rel="canonical"]')?.setAttribute(
+      "href",
+      selectedApp ? `${SITE_BASE}#/apps/${encodeURIComponent(slugify(selectedApp.name))}` : SITE_BASE,
+    );
+
+    const ldId = "app-structured-data";
+    document.getElementById(ldId)?.remove();
+    if (selectedApp) {
+      const script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.id = ldId;
+      script.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: selectedApp.name,
+        applicationCategory: selectedApp.cat === "mobile" ? "MobileApplication" : "DesktopApplication",
+        operatingSystem: selectedApp.os.map((item) => osName("en", item)).join(", "),
+        description: selectedApp.descEn,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        url: `${SITE_BASE}#/apps/${encodeURIComponent(slugify(selectedApp.name))}`,
+      });
+      document.head.appendChild(script);
+    }
+  }, [selectedApp, t, lang]);
 
   const scrollTo = (id: string) => {
     if (slug) {

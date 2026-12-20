@@ -1,7 +1,7 @@
-@font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn-Regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn-Medium.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
-@font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn-Bold.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn-ExtraBold.woff2') format('woff2');font-style:normal;font-weight:800 900;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('./fonts/Vazirmatn-Regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('./fonts/Vazirmatn-Medium.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('./fonts/Vazirmatn-Bold.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('./fonts/Vazirmatn-ExtraBold.woff2') format('woff2');font-style:normal;font-weight:800 900;font-display:swap}
 
 :root{
   font-family:Vazirmatn,Tahoma,Arial,sans-serif;
@@ -231,6 +231,7 @@ svg{display:block;flex-shrink:0;-webkit-user-select:none;user-select:none}
   font-size:12px;font-weight:700;transition:all var(--dur-fast) var(--ease-out);
 }
 .promo-sub-link:hover{border-color:#80e1a4;background:#2a2c2f;color:#f5f5f6;transform:translateX(-2px)}
+html[dir="ltr"] .promo-sub-link:hover{transform:translateX(2px)}
 .promo-sub-link svg{width:16px;height:16px;color:#4ade80;flex-shrink:0}
 .promo-sub-link small{display:block;font-weight:400;font-size:10.5px;color:#a0a3a9;margin-top:2px;font-family:Vazirmatn,sans-serif}
 .promo-sub-link span{flex:1;line-height:1.5;min-width:0}
@@ -312,7 +313,8 @@ svg{display:block;flex-shrink:0;-webkit-user-select:none;user-select:none}
 .source-filter button.active{border-color:#22c55e;background:#212326;color:#4ade80;font-weight:700}
 .source-filter button.active svg,.source-filter button.active small{color:#4ade80}
 
-.results-count{color:var(--ink-muted);font-size:12px;white-space:nowrap;display:flex;gap:8px;align-items:center;padding-top:6px;flex-shrink:0}
+.results-count{color:var(--ink-muted);font-size:12px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding-top:6px;flex-shrink:1;min-width:0;max-width:100%}
+.results-count>span{min-width:0}
 .results-count b{color:#eaeaeb;font-size:14px}
 .results-count button{
   display:inline-flex;align-items:center;gap:4px;color:#f5b0a4;font-size:11px;
@@ -467,6 +469,7 @@ svg{display:block;flex-shrink:0;-webkit-user-select:none;user-select:none}
   transition:all var(--dur-fast) var(--ease-out);
 }
 .back-link:hover{color:#ededee;border-color:#7c828e;background:#202225;transform:translateX(2px)}
+html[dir="ltr"] .back-link:hover{transform:translateX(-2px)}
 .back-link:active{transform:scale(.98)}
 
 .detail-hero{
@@ -903,7 +906,9 @@ html[dir="rtl"] .hero:before{-webkit-mask-image:radial-gradient(85% 90% at 35% 5
 .hero>*{position:relative;z-index:1}
 .hero-copy{max-width:none}
 .hero-kicker{display:inline-flex;align-items:center;gap:8px;font:700 10.5px Arial,sans-serif;letter-spacing:1.8px;color:#a7f3c4;text-transform:uppercase;padding:0;border:0;background:none}
-.hero-kicker>span{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 12px #4ade80}
+.hero-kicker{flex-wrap:wrap;row-gap:4px}
+.hero-kicker b{font-weight:700;white-space:nowrap}
+.hero-kicker>span{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 12px #4ade80;flex-shrink:0}
 .hero-kicker i{width:3px;height:3px;border-radius:50%;background:rgba(134,239,172,.6)}
 .hero h1{font-size:clamp(30px,3.4vw,46px);line-height:1.4;letter-spacing:-.6px;margin:14px 0 12px;color:#fff;font-weight:900}
 .hero h1 em{font-style:normal;color:#86efac;display:inline}
@@ -1119,4 +1124,9 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
   .app-card{animation:none}
   .app-card:hover{transform:none}
   .app-card:hover .app-icon{transform:none}
+}
+
+/* ── Narrow screens: keep the floating button clear of the filter row ── */
+@media (max-width:400px){
+  .scroll-top-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}
 }
