@@ -357,7 +357,19 @@ html[dir="ltr"] .promo-sub-link:hover{transform:translateX(2px)}
 }
 .app-card:active{transform:translateY(-1px) scale(.99)}
 .app-card:hover:before,.app-card:hover:after{opacity:1}
-.card-top{display:flex;align-items:center;gap:12px;min-width:0}
+/* The whole card opens the app, but the star button must be a separate control, not inside a link. */
+.card-link{display:flex;flex-direction:column;flex:1;min-width:0;color:inherit}
+.card-star{
+  position:absolute;top:13px;left:13px;z-index:2;display:grid;place-items:center;width:28px;height:28px;
+  padding:0;border-radius:8px;border:1px solid #33363b;background:#1b1d20;color:#8f9399;
+  transition:color var(--dur-fast),border-color var(--dur-fast),background var(--dur-fast),transform var(--dur-fast);
+}
+[dir="rtl"] .card-star{left:auto;right:13px}
+.card-star:hover{color:#f0c05a;border-color:#6b5320;background:#262016}
+.card-star:active{transform:scale(.92)}
+.card-star[aria-pressed="true"]{color:#f0c05a;border-color:#6b5320;background:#262016}
+.app-card--starred{border-color:#3d3a2c}
+.card-top{display:flex;align-items:center;gap:12px;min-width:0;padding-top:12px}
 .app-icon{
   flex-shrink:0;display:inline-grid;place-items:center;overflow:hidden;
   background:#ebeced;border-radius:14px;box-shadow:0 3px 12px #0005;border:1px solid #ffffff16;
@@ -1211,6 +1223,10 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
 @keyframes tabUnderline{from{transform:scaleX(.2);opacity:0}to{transform:scaleX(1);opacity:1}}
 .site-header{transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease}
 @media (prefers-reduced-motion:reduce){
+  /* The page and card entrance animations start from opacity 0. Removing them would leave
+     the page invisible, so make them end instantly instead. */
+  .page-enter,.page-enter--detail,.app-card,.download-content--swap,.card-in{animation-duration:.01ms !important;animation-delay:0ms !important}
+  html{scroll-behavior:auto}
   .art-orbit,.art-card,.art-main,.art-dot,.hero-title em,.hero h1 em{animation:none}
   .hero-title em,.hero h1 em{background-image:none}
   .platform-filter button.selected::after{animation:none}

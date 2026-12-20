@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type SetStateAction } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type SetStateAction } from "react";
 import {
   ArrowDown,
   ArrowDownToLine,
@@ -19,6 +19,7 @@ import {
   Layers3,
   ListFilter,
   Lock,
+  Star,
   Search,
   ShieldCheck,
   Sparkles,
@@ -78,7 +79,14 @@ type Release = {
   assets: { platform: OS; name: string; url: string }[];
 };
 type FileAsset = Release["assets"][number] & { tag: string };
-type SourceFilter = "all" | "play" | "appstore" | "github-files";
+type SourceFilter = "all" | "play" | "appstore" | "github-files" | "favorites";
+function sourceFilterLabel(filter: SourceFilter, t: Strings) {
+  if (filter === "github-files") return t.sourceGithub;
+  if (filter === "play") return "Google Play";
+  if (filter === "appstore") return "App Store";
+  if (filter === "favorites") return t.sourceFavorites;
+  return t.allSources;
+}
 type SortMode = "default" | "name" | "platforms" | "direct";
 type CatalogFilters = {
   query: string;
@@ -94,6 +102,23 @@ const defaultFilters: CatalogFilters = {
   sourceFilter: "all",
   sort: "default",
 };
+
+const FAVORITES_KEY = "matrix-vpn-favorites";
+function readFavorites(): string[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+    return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+function writeFavorites(names: string[]) {
+  try {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(names));
+  } catch {
+    /* storage unavailable */
+  }
+}
 
 function appSubtitle(app: ClientApp, lang: Lang) {
   if (lang === "fa") return app.fa;
@@ -325,11 +350,15 @@ function AppCard({
   index = 0,
   term = "",
   onBeforeOpen,
+  starred = false,
+  onStar,
 }: {
   app: ClientApp;
   index?: number;
   term?: string;
   onBeforeOpen?: () => void;
+  starred?: boolean;
+  onStar?: (name: string) => void;
 }) {
   const { lang, t } = useL();
   const allSourceKinds = [...new Set(app.links.filter((link) => link.kind !== "direct").map((link) => link.kind))];
@@ -341,14 +370,24 @@ function AppCard({
   const extraOs = visibleOs.slice(4);
 
   return (
-    <a
-      href={appHref(app)}
-      onClick={onBeforeOpen}
+    <article
       onPointerMove={onCardPointerMove}
       style={{ "--stagger": Math.min(index, 11) } as CSSProperties}
-      className="app-card"
-      aria-label={t.cardAria(app.name)}
+      className={`app-card${starred ? " app-card--starred" : ""}`}
     >
+      {onStar && (
+        <button
+          type="button"
+          className="card-star"
+          aria-pressed={starred}
+          aria-label={starred ? t.unstarApp(app.name) : t.starApp(app.name)}
+          title={starred ? t.unstarApp(app.name) : t.starApp(app.name)}
+          onClick={() => onStar(app.name)}
+        >
+          <Star size={15} aria-hidden="true" fill={starred ? "currentColor" : "none"} />
+        </button>
+      )}
+      <a href={appHref(app)} onClick={onBeforeOpen} className="card-link" aria-label={t.cardAria(app.name)}>
       <div className="card-top">
         <AppIcon app={app} />
         <div className="card-title">
@@ -400,7 +439,8 @@ function AppCard({
           {t.cardMore} <ArrowLeft size={14} className="dir-flip" />
         </span>
       </div>
-    </a>
+      </a>
+    </article>
   );
 }
 
@@ -484,10 +524,14 @@ function Home({
   filters,
   setFilters,
   onBeforeOpenApp,
+  favorites,
+  onStar,
 }: {
   filters: CatalogFilters;
   setFilters: Dispatch<SetStateAction<CatalogFilters>>;
   onBeforeOpenApp: () => void;
+  favorites: string[];
+  onStar: (name: string) => void;
 }) {
   const { lang, t } = useL();
   const { query, os, cat, sourceFilter, sort } = filters;
@@ -545,6 +589,7 @@ function Home({
   const results = useMemo(() => {
     const term = normalize(query);
     const matches = apps.filter((app) => {
+      if (sourceFilter === "favorites" && !favorites.includes(app.name)) return false;
       if (os !== "all" && !app.os.includes(os)) return false;
       if (cat !== "all" && app.cat !== cat) return false;
       if (sourceFilter === "play" && !app.links.some((l) => l.kind === "play")) return false;
@@ -582,7 +627,7 @@ function Home({
       return [...matches].sort((a, b) => Number(hasReleaseFiles(b.name)) - Number(hasReleaseFiles(a.name)));
     }
     return matches;
-  }, [query, os, cat, sourceFilter, sort]);
+  }, [query, os, cat, sourceFilter, sort, favorites]);
 
   // When nothing matches, suggest real app names that share a prefix with the typed text.
   const nearbyTerms = useMemo(() => {
@@ -622,7 +667,7 @@ function Home({
     return { platforms: platformSet.size, directFiles: releaseFiles + directLinks };
   }, []);
 
-  const active = os !== "all" || cat !== "all" || sourceFilter !== "all" || query !== "";
+  const active = os !== "all" || cat !== "all" || sourceFilter !== "all" || query !== "" || sort !== "default";
   const clear = () => setFilters(defaultFilters);
 
   const quickSelectOs = (targetOs: OS) => {
@@ -860,6 +905,14 @@ function Home({
                 >
                   <GithubIcon /> {t.sourceGithub} <small>{num(directTotal, lang)}</small>
                 </button>
+                <button
+                  type="button"
+                  className={sourceFilter === "favorites" ? "active" : ""}
+                  aria-pressed={sourceFilter === "favorites"}
+                  onClick={() => setSourceFilter(sourceFilter === "favorites" ? "all" : "favorites")}
+                >
+                  <Star size={13} aria-hidden="true" /> {t.sourceFavorites} <small>{num(favorites.length, lang)}</small>
+                </button>
               </div>
             </div>
             <div className="results-count" role="status" aria-live="polite" aria-atomic="true">
@@ -890,13 +943,8 @@ function Home({
                 </button>
               )}
               {sourceFilter !== "all" && (
-                <button type="button" aria-label={t.removeFilter(sourceFilter === "github-files" ? t.sourceGithub : sourceFilter === "play" ? "Google Play" : "App Store")} onClick={() => setSourceFilter("all")}>
-                  {t.fSource}{" "}
-                  {sourceFilter === "github-files"
-                    ? t.sourceGithub
-                    : sourceFilter === "play"
-                      ? "Google Play"
-                      : "App Store"}{" "}
+                <button type="button" aria-label={t.removeFilter(sourceFilterLabel(sourceFilter, t))} onClick={() => setSourceFilter("all")}>
+                  {t.fSource} {sourceFilterLabel(sourceFilter, t)}{" "}
                   <X size={12} aria-hidden="true" />
                 </button>
               )}
@@ -911,7 +959,15 @@ function Home({
           {results.length ? (
             <div className="app-grid">
               {results.map((app, index) => (
-                <AppCard key={app.name} app={app} index={index} term={query.trim()} onBeforeOpen={onBeforeOpenApp} />
+                <AppCard
+                  key={app.name}
+                  app={app}
+                  index={index}
+                  term={query.trim()}
+                  onBeforeOpen={onBeforeOpenApp}
+                  starred={favorites.includes(app.name)}
+                  onStar={onStar}
+                />
               ))}
             </div>
           ) : (
@@ -1556,6 +1612,9 @@ function Detail({
                   <li key={step}>{step}</li>
                 ))}
               </ol>
+              <p className="install-os-hint">
+                <BadgeInfo size={15} aria-hidden="true" /> {t.installOsHints[selectedOs]}
+              </p>
             </section>
             <section className="tips-panel">
               <div className="tips-title">
@@ -1671,6 +1730,13 @@ export default function App() {
   const lastProtectToast = useRef(0);
   const savedScrollY = useRef<number | null>(null);
   const [section, setSection] = useState<"guide" | "team" | null>(null);
+  const [favorites, setFavorites] = useState<string[]>(readFavorites);
+  const toggleFavorite = (name: string) =>
+    setFavorites((list) => {
+      const next = list.includes(name) ? list.filter((item) => item !== name) : [...list, name];
+      writeFavorites(next);
+      return next;
+    });
   const [offline, setOffline] = useState(() => typeof navigator !== "undefined" && navigator.onLine === false);
 
   useEffect(() => {
@@ -1697,15 +1763,10 @@ export default function App() {
       if (!nextHash.startsWith("#/")) return;
       setHash(nextHash);
       setTransitionKey((k) => k + 1);
-      if (!nextHash.startsWith("#/apps/") && savedScrollY.current !== null) {
-        const restoreY = savedScrollY.current;
-        savedScrollY.current = null;
-        window.requestAnimationFrame(() => {
-          window.scrollTo({ top: restoreY, behavior: "instant" as ScrollBehavior });
-        });
-      } else {
+      if (nextHash.startsWith("#/apps/") || savedScrollY.current === null) {
         window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
       }
+      // Going back to the list with a saved position: the layout effect below restores it after render.
       if (nextHash.startsWith("#/apps/")) {
         // Move focus to the new page so keyboard and screen-reader users start at its top.
         window.requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }));
@@ -1714,6 +1775,16 @@ export default function App() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+
+  // Put the list scroll position back after the home page has rendered. A keyboard that was open on
+  // the detail page can shrink the viewport first, so clamp the value to the page height.
+  useLayoutEffect(() => {
+    if (hash.startsWith("#/apps/") || savedScrollY.current === null) return;
+    const restoreY = savedScrollY.current;
+    savedScrollY.current = null;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo({ top: Math.min(restoreY, Math.max(0, max)), behavior: "instant" as ScrollBehavior });
+  }, [hash, transitionKey]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -1881,7 +1952,13 @@ export default function App() {
         />
         {!slug && (
           <div key={`home-${transitionKey}`} className="page-enter">
-            <Home filters={filters} setFilters={setFilters} onBeforeOpenApp={rememberHomeScroll} />
+            <Home
+              filters={filters}
+              setFilters={setFilters}
+              onBeforeOpenApp={rememberHomeScroll}
+              favorites={favorites}
+              onStar={toggleFavorite}
+            />
           </div>
         )}
         {selectedApp ? (
