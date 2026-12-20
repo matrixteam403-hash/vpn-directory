@@ -84,7 +84,7 @@ svg{display:block;flex-shrink:0;-webkit-user-select:none;user-select:none}
 
 /* Page & section transitions */
 .page-enter{animation:pageIn .42s var(--ease-out) both}
-.page-enter--detail{animation:pageInDetail .46s var(--ease-out) both}
+.page-enter--detail{animation:pageInDetail .34s var(--ease-out) both}
 @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes pageInDetail{from{opacity:0;transform:translateY(16px) scale(.994);filter:blur(2px)}60%{filter:blur(0)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
@@ -369,9 +369,11 @@ html[dir="ltr"] .promo-sub-link:hover{transform:translateX(2px)}
 .card-link{display:flex;flex-direction:column;flex:1;min-width:0;color:inherit}
 .card-star{
   position:absolute;top:12px;inset-inline-end:12px;z-index:2;display:grid;place-items:center;width:26px;height:26px;
+  /* The button stays small, but an invisible ::after makes the touch area 42px. */
   padding:0;border-radius:8px;border:1px solid #33363b;background:#1b1d20;color:#8f9399;
   transition:color var(--dur-fast),border-color var(--dur-fast),background var(--dur-fast),transform var(--dur-fast);
 }
+.card-star:after{content:"";position:absolute;inset:-8px;border-radius:12px}
 .card-star svg{transition:transform .3s var(--ease-out)}
 .card-star:hover{color:#f0c05a;border-color:#6b5320;background:#262016}
 .card-star:active{transform:scale(.92)}
@@ -570,7 +572,13 @@ html[dir="ltr"] .back-link:hover{transform:translateX(-2px)}
 .panel-heading h2{font-size:20px;letter-spacing:-.4px;margin:8px 0 4px;color:#f3f3f3}
 .panel-heading p{font-size:12.5px;line-height:1.85;color:var(--ink-muted);margin:0}
 .download-heading-icon{height:44px;width:44px;border-radius:11px;background:#27292c;color:#4ade80;border:1px solid #464950;display:grid;place-items:center;flex-shrink:0}
-.detail-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;border-block:1px solid #2b2d31;padding:0 18px}
+/* The strip scrolls sideways on phones. The fade on the inline end shows there are more tabs. */
+.detail-tabs{
+  display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;border-block:1px solid #2b2d31;padding:0 18px;
+  mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);
+}
+html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent)}
 .detail-tabs::-webkit-scrollbar{display:none}
 .detail-tabs button{
   position:relative;display:flex;align-items:center;gap:7px;padding:14px 12px 13px;min-height:46px;
@@ -686,6 +694,9 @@ html[dir="ltr"] .back-link:hover{transform:translateX(-2px)}
 }
 .file-copy small{font:11px Arial,sans-serif;color:#8da696;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;direction:ltr}
 .file-version{font:11px Arial,sans-serif;color:#8ba695;margin-right:auto;white-space:nowrap}
+.file-copy-btn{width:36px;height:36px;display:grid;place-items:center;border:1px solid #43474e;background:#242629;color:#9da0a6;border-radius:9px;flex-shrink:0;transition:color,border-color,background var(--dur-fast) var(--ease-out)}
+.file-copy-btn:hover{color:#4ade80;border-color:#28ab58;background:#1d2a22}
+.file-copy-btn:active{transform:scale(.94)}
 .file-download{width:36px;height:36px;display:grid;place-items:center;border:1px solid #43474e;background:#242629;color:#4ade80;border-radius:9px;flex-shrink:0;transition:color,border-color,background-color,background,box-shadow,transform,opacity var(--dur-fast) var(--ease-out)}
 .file-row:hover .file-download{background:#36383c;border-color:#22c55e;color:#ededee;transform:translateY(2px)}
 
@@ -901,7 +912,8 @@ html[dir="ltr"] .back-link:hover{transform:translateX(-2px)}
   .heading-counter b{font-size:13px}
   .search-row{grid-template-columns:1fr;gap:8px}
   .search-box{height:50px}
-  .search-box input{font-size:16px}
+  /* 16px stops iOS from zooming the page when the field gets focus. */
+  .search-box input{font-size:16px;min-height:44px}
   .search-box kbd{display:none}
   .sort-box{height:46px}
   .filter-block{margin-top:16px}
@@ -1233,7 +1245,7 @@ html[dir="ltr"] .hero h1{letter-spacing:-.8px}
 @media (max-width:380px){
   .header-link span{display:none}
   .header-link{padding:8px 10px}
-  .lang-switch button{padding:5px 8px}
+  .lang-switch button{padding:5px 8px;min-width:34px;min-height:36px}
   .mobile-nav{gap:4px}
   .hero-quick-pills button{padding:6px 9px;font-size:11px}
 }

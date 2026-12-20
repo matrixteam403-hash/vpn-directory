@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type SetStateAction } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent, type SetStateAction } from "react";
 import {
   ArrowDown,
   ArrowDownToLine,
@@ -1259,6 +1259,34 @@ function fileFormat(filename: string) {
   if (n.endsWith(".sh")) return "SH";
   return "FILE";
 }
+// A release can list a checksum or signature file next to the build. The row then offers the
+// file name for copying, so the user can compare it with the downloaded file.
+function isChecksumFile(filename: string) {
+  return /(?:sha(?:1|256|512)|md5|checksums?|sig|asc)(?:\.(?:txt|sum|json))?$/i.test(filename.trim());
+}
+function CopyChecksumButton({ value }: { value: string }) {
+  const { t } = useL();
+  const [done, setDone] = useState(false);
+  const copy = async (event: ReactMouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setDone(await copyText(value));
+    window.setTimeout(() => setDone(false), 1800);
+  };
+  return (
+    <button
+      type="button"
+      className="file-copy-btn"
+      onClick={copy}
+      data-allow-copy
+      aria-label={t.copyChecksum(value)}
+      title={t.copyChecksum(value)}
+    >
+      {done ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+      <span className="sr-only" aria-live="polite">{done ? t.checksumCopied : ""}</span>
+    </button>
+  );
+}
 // The file name is long, so the row shows the build part without the app name and version:
 // "Clash.Verge_1.2.3_x64-setup.exe" becomes "x64-setup.exe".
 function fileNameFromUrl(url: string) {
@@ -1335,10 +1363,14 @@ function FileRow({ file, recommended }: { file: FileAsset; recommended?: boolean
       <span className="file-version" dir="ltr">
         {file.tag}
       </span>
-      <span className="file-download">
-        <ArrowDownToLine size={17} aria-hidden="true" />
-        <span className="sr-only">{t.fileDownload}</span>
-      </span>
+      {isChecksumFile(file.name) ? (
+        <CopyChecksumButton value={file.name} />
+      ) : (
+        <span className="file-download">
+          <ArrowDownToLine size={17} aria-hidden="true" />
+          <span className="sr-only">{t.fileDownload}</span>
+        </span>
+      )}
     </a>
   );
 }
