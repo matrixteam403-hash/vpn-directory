@@ -89,7 +89,7 @@ function sourceFilterLabel(filter: SourceFilter, t: Strings) {
   if (filter === "favorites") return t.sourceFavorites;
   return t.allSources;
 }
-type SortMode = "default" | "name" | "platforms" | "direct";
+type SortMode = "default" | "name" | "platforms" | "direct" | "starred";
 type CatalogFilters = {
   query: string;
   os: OS | "all";
@@ -671,6 +671,15 @@ function Home({
       return [...matches].sort((a, b) => searchScore(b, term) - searchScore(a, term) || a.name.localeCompare(b.name));
     }
     if (sort === "name") return [...matches].sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === "starred") {
+      // My order: starred apps first, in the order they were starred (the detail page can change it),
+      // then the rest by name. indexOf is -1 for an unstarred app, so push those to the end.
+      const rank = (name: string) => {
+        const index = favorites.indexOf(name);
+        return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+      };
+      return [...matches].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
+    }
     if (sort === "platforms") return [...matches].sort((a, b) => b.os.length - a.os.length);
     if (sort === "direct") {
       return [...matches].sort((a, b) => Number(hasReleaseFiles(b.name)) - Number(hasReleaseFiles(a.name)));
@@ -863,6 +872,7 @@ function Home({
                 <option value="name">{t.sortName}</option>
                 <option value="platforms">{t.sortPlatforms}</option>
                 <option value="direct">{t.sortDirect}</option>
+                <option value="starred">{t.sortStarred}</option>
               </select>
               <ChevronDown size={14} />
             </label>
@@ -872,6 +882,7 @@ function Home({
             <div className="filter-label">
               {t.osFilterLabel} <span>{t.osFilterHint}</span>
             </div>
+            <div className="filter-bar">
             <div
               className="platform-filter"
               role="group"
@@ -904,23 +915,24 @@ function Home({
                 );
               })}
             </div>
+            <div className="category-filter" role="group" aria-label={t.catAria}>
+              {(["all", "mobile", "desktop", "apple", "router", "tool"] as const).map((item) => (
+                <button
+                  type="button"
+                  key={item}
+                  className={cat === item ? "active" : ""}
+                  aria-pressed={cat === item}
+                  onClick={() => setCat(item)}
+                >
+                  {item === "all" ? t.allCats : catName(lang, item).split(" /")[0]}
+                </button>
+              ))}
+            </div>
+            </div>
           </div>
 
           <div className="results-bar">
             <div className="filter-pills-group">
-              <div className="category-filter" role="group" aria-label={t.catAria}>
-                {(["all", "mobile", "desktop", "apple", "router", "tool"] as const).map((item) => (
-                  <button
-                    type="button"
-                    key={item}
-                    className={cat === item ? "active" : ""}
-                    aria-pressed={cat === item}
-                    onClick={() => setCat(item)}
-                  >
-                    {item === "all" ? t.allCats : catName(lang, item).split(" /")[0]}
-                  </button>
-                ))}
-              </div>
               <div className="source-filter" role="group" aria-label={t.sourceAria}>
                 <button
                   type="button"
@@ -1368,10 +1380,18 @@ function Detail({
   app,
   onBack,
   onToast,
+  starred,
+  starRank,
+  starCount,
+  onMoveStar,
 }: {
   app: ClientApp;
   onBack: () => void;
   onToast: (msg: string, icon?: "check" | "lock") => void;
+  starred: boolean;
+  starRank: number;
+  starCount: number;
+  onMoveStar: (direction: -1 | 1) => void;
 }) {
   const { lang, t } = useL();
   const defaultOs = (): OS => {
@@ -1499,6 +1519,30 @@ function Detail({
                   <Layers3 size={14} /> {t.core} <b dir="ltr">{lang === "fa" ? app.core : app.coreEn}</b>
                 </span>
               </div>
+              {starred && (
+                <div className="star-order" role="group" aria-label={t.starOrderAria}>
+                  <Star size={13} aria-hidden="true" />
+                  <span>{t.starOrder(starRank + 1, starCount)}</span>
+                  <button
+                    type="button"
+                    onClick={() => onMoveStar(-1)}
+                    disabled={starRank <= 0}
+                    aria-label={t.moveStarUp}
+                    title={t.moveStarUp}
+                  >
+                    <ArrowUp size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onMoveStar(1)}
+                    disabled={starRank >= starCount - 1}
+                    aria-label={t.moveStarDown}
+                    title={t.moveStarDown}
+                  >
+                    <ArrowDown size={13} />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
           {(lang === "fa" ? app.desc : app.descEn) && (
@@ -1786,11 +1830,22 @@ export default function App() {
   const lastProtectToast = useRef(0);
   const savedScrollY = useRef<number | null>(null);
   const [section, setSection] = useState<"guide" | "team" | null>(null);
+  // Starred apps keep the order they were starred in, so a user can sort them on the detail page.
   const [favorites, setFavorites] = useState<string[]>(readFavorites);
   const [lastVisit, setLastVisit] = useState<LastVisit | null>(readLastVisit);
   const toggleFavorite = (name: string) =>
     setFavorites((list) => {
       const next = list.includes(name) ? list.filter((item) => item !== name) : [...list, name];
+      writeFavorites(next);
+      return next;
+    });
+  const moveFavorite = (name: string, direction: -1 | 1) =>
+    setFavorites((list) => {
+      const index = list.indexOf(name);
+      const target = index + direction;
+      if (index === -1 || target < 0 || target >= list.length) return list;
+      const next = [...list];
+      [next[index], next[target]] = [next[target], next[index]];
       writeFavorites(next);
       return next;
     });
@@ -2034,7 +2089,15 @@ export default function App() {
         )}
         {selectedApp ? (
           <div key={`detail-${selectedApp.name}-${transitionKey}`} className="page-enter--detail">
-            <Detail app={selectedApp} onBack={onBack} onToast={showToast} />
+            <Detail
+              app={selectedApp}
+              onBack={onBack}
+              onToast={showToast}
+              starred={favorites.includes(selectedApp.name)}
+              starRank={favorites.indexOf(selectedApp.name)}
+              starCount={favorites.length}
+              onMoveStar={(direction) => moveFavorite(selectedApp.name, direction)}
+            />
           </div>
         ) : slug ? (
           <main id="main-content" tabIndex={-1} key={`nf-${transitionKey}`} className="shell not-found page-enter">
