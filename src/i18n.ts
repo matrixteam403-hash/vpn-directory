@@ -22,10 +22,10 @@ const fa = {
   freeConfig: "کانفیگ رایگان",
   skip: "پرش به محتوای اصلی",
   langLabel: "انتخاب زبان",
-  heroH1a: "کلاینت درست را برای",
-  heroH1b: "اتصال امن پیدا کن.",
+  heroH1a: "کلاینت درست برای",
+  heroH1b: "یک اتصال امن.",
   heroP:
-    "کلاینت مناسب دستگاهت را پیدا کن و مشخصات، سیستم‌عامل‌های پشتیبانی‌شده، فروشگاه‌های رسمی و فایل‌های مستقیم گیت‌هاب را یک‌جا ببین و مقایسه کن.",
+    "کلاینت مناسب دستگاهت را از میان کلاینت‌های VPN و پروکسی پیدا کن: مشخصات، سیستم‌عامل‌های پشتیبانی‌شده، فروشگاه‌های رسمی و فایل‌های مستقیم گیت‌هاب، همه در یک صفحه و قابل مقایسه.",
   heroBrowse: "مرور فهرست",
   heroGuide: "راهنمای شروع",
   statApps: "برنامه",
@@ -36,7 +36,7 @@ const fa = {
   warn:
     "پیش از انتخاب: این فهرست از منابع عمومی پروژه‌ها گردآوری شده است. لینک‌ها ممکن است تغییر کنند یا در منطقهٔ شما در دسترس نباشند. فایل‌ها را از منابع رسمی پروژه بگیر و شرایط و مجوز هر برنامه را خودت بررسی کن.",
   intro: [
-    { n: "۰۱", title: "جست‌وجو کن", body: "با نام برنامه، هسته یا سیستم‌عامل جست‌وجو کن و کلاینت مناسب دستگاهت را در چند ثانیه پیدا کن." },
+    { n: "۰۱", title: "جست‌وجو کن", body: "با نام برنامه، هسته یا سیستم‌عامل جست‌وجو کن؛ فهرست همان لحظه فیلتر می‌شود و کلاینت مناسب دستگاهت در چند ثانیه پیدا می‌شود." },
     { n: "۰۲", title: "مقایسه کن", body: "پلتفرم‌ها، فروشگاه‌ها و فایل‌های مستقیم هر برنامه را کنار هم ببین و گزینه‌های سازگار را بسنج." },
     { n: "۰۳", title: "آگاهانه انتخاب کن", body: "قبل از نصب، منبع رسمی پروژه را ببین و نکات امنیتی کانفیگ‌های عمومی را در نظر بگیر." },
   ],
@@ -64,6 +64,8 @@ const fa = {
   catAria: "دسته‌بندی برنامه‌ها",
   sourceAria: "فیلتر مسیر دانلود",
   foundPrefix: "برنامه یافت شد",
+  ofTotal: "از",
+  removeFilter: (label: string) => `حذف فیلتر ${label}`,
   clearFilters: "حذف فیلترها",
   activeFilters: "فیلترهای فعال",
   fOs: "سیستم‌عامل:",
@@ -214,10 +216,10 @@ const en: Strings = {
   freeConfig: "Free configs",
   skip: "Skip to main content",
   langLabel: "Choose language",
-  heroH1a: "Find the right client for a",
+  heroH1a: "The right client for a",
   heroH1b: "secure connection.",
   heroP:
-    "Find the client that fits your device. Compare specs, supported operating systems, official stores and direct GitHub files in one place.",
+    "Find the VPN or proxy client that fits your device: specs, supported operating systems, official stores and direct GitHub files, all on one page and easy to compare.",
   heroBrowse: "Browse directory",
   heroGuide: "Getting started",
   statApps: "apps",
@@ -228,7 +230,7 @@ const en: Strings = {
   warn:
     "Before you choose: this list is compiled from public project sources. Links may change or be unavailable in your region. Download files from official project sources and check each app's terms and license yourself.",
   intro: [
-    { n: "01", title: "Search", body: "Search by app name, core or operating system and find the right client for your device in seconds." },
+    { n: "01", title: "Search", body: "Search by app name, core or operating system; the list filters as you type and the right client shows up in seconds." },
     { n: "02", title: "Compare", body: "See each app's platforms, stores and direct files side by side and weigh the compatible options." },
     { n: "03", title: "Choose wisely", body: "Check the official project source before installing and keep public-config safety in mind." },
   ],
@@ -256,6 +258,8 @@ const en: Strings = {
   catAria: "App categories",
   sourceAria: "Filter by download source",
   foundPrefix: "apps found",
+  ofTotal: "of",
+  removeFilter: (label: string) => `Remove ${label} filter`,
   clearFilters: "Clear filters",
   activeFilters: "Active filters",
   fOs: "OS:",

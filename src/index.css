@@ -1103,3 +1103,20 @@ html[dir="ltr"] .hero h1{letter-spacing:-.8px}
   .mobile-nav{gap:4px}
   .hero-quick-pills button{padding:6px 9px;font-size:11px}
 }
+
+/* ── Interaction polish: cards, toolbar, result meta ─────────────────── */
+.app-card:focus-visible{outline:2px solid #4ade80;outline-offset:3px;border-color:#2f6b45;box-shadow:0 0 0 3px rgba(74,222,128,.18),0 18px 40px rgba(0,0,0,.45)}
+.app-card:focus-visible .card-more{gap:9px;color:#e6e7e8}
+.app-card:focus-visible:before,.app-card:focus-visible:after{opacity:1}
+.source-more{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:99px;border:1px solid #3a3f45;background:#1d1f23;color:#9fb6a8;font:700 9.5px Arial,sans-serif}
+.filter-dock{position:relative}
+.results-count>span{display:inline-flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.results-total{color:#7f8a84;font-size:11px;font-weight:500}
+html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
+.active-filters button:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){
+  .app-card{animation:none}
+  .app-card:hover{transform:none}
+  .app-card:hover .app-icon{transform:none}
+}

@@ -288,7 +288,9 @@ function AppCard({
   onBeforeOpen?: () => void;
 }) {
   const { lang, t } = useL();
-  const sourceKinds = [...new Set(app.links.filter((link) => link.kind !== "direct").map((link) => link.kind))].slice(0, 3);
+  const allSourceKinds = [...new Set(app.links.filter((link) => link.kind !== "direct").map((link) => link.kind))];
+  const sourceKinds = allSourceKinds.slice(0, 3);
+  const extraSources = allSourceKinds.slice(3);
   const directReady = hasReleaseFiles(app.name);
   const visibleOs = osOrder.filter((os) => app.os.includes(os) && !(os === "router" && app.os.includes("openwrt")));
   const displayOs = visibleOs.slice(0, 4);
@@ -339,13 +341,16 @@ function AppCard({
               <SourceGlyph kind={kind} />
             </span>
           ))}
+          {extraSources.length > 0 && (
+            <span className="source-more" aria-hidden="true">+{extraSources.length}</span>
+          )}
           {directReady ? (
             <span className="direct-pill">{t.directPill}</span>
           ) : (
             <span className="source-caption">{sourceKinds.length ? t.sourcePaths : t.appInfo}</span>
           )}
         </span>
-        <span className="card-more">
+        <span className="card-more" aria-hidden="true">
           {t.cardMore} <ArrowLeft size={14} className="dir-flip" />
         </span>
       </div>
@@ -673,11 +678,11 @@ function Home({
             </label>
           </div>
 
-          <div className="filter-block">
+          <div className="filter-block filter-dock">
             <div className="filter-label">
               {t.osFilterLabel} <span>{t.osFilterHint}</span>
             </div>
-            <div className="platform-filter" aria-label={t.osFilterAria}>
+            <div className="platform-filter" role="group" aria-label={t.osFilterAria}>
               <button
                 type="button"
                 className={os === "all" ? "selected" : ""}
@@ -758,6 +763,9 @@ function Home({
             <div className="results-count" role="status" aria-live="polite" aria-atomic="true">
               <span>
                 <b>{num(results.length, lang)}</b> {lang === "en" && results.length === 1 ? "app found" : t.foundPrefix}
+                <small className="results-total">
+                  {t.ofTotal} {num(apps.length, lang)}
+                </small>
               </span>
               {active && (
                 <button type="button" onClick={clear}>
@@ -770,29 +778,29 @@ function Home({
           {active && (
             <div className="active-filters" aria-label={t.activeFilters}>
               {os !== "all" && (
-                <button type="button" onClick={() => setOs("all")}>
-                  {t.fOs} {osName(lang, os)} <X size={12} />
+                <button type="button" aria-label={t.removeFilter(osName(lang, os))} onClick={() => setOs("all")}>
+                  {t.fOs} {osName(lang, os)} <X size={12} aria-hidden="true" />
                 </button>
               )}
               {cat !== "all" && (
-                <button type="button" onClick={() => setCat("all")}>
-                  {t.fCat} {catName(lang, cat)} <X size={12} />
+                <button type="button" aria-label={t.removeFilter(catName(lang, cat))} onClick={() => setCat("all")}>
+                  {t.fCat} {catName(lang, cat)} <X size={12} aria-hidden="true" />
                 </button>
               )}
               {sourceFilter !== "all" && (
-                <button type="button" onClick={() => setSourceFilter("all")}>
+                <button type="button" aria-label={t.removeFilter(sourceFilter === "github-files" ? t.sourceGithub : sourceFilter === "play" ? "Google Play" : "App Store")} onClick={() => setSourceFilter("all")}>
                   {t.fSource}{" "}
                   {sourceFilter === "github-files"
                     ? t.sourceGithub
                     : sourceFilter === "play"
                       ? "Google Play"
                       : "App Store"}{" "}
-                  <X size={12} />
+                  <X size={12} aria-hidden="true" />
                 </button>
               )}
               {query && (
-                <button type="button" onClick={() => setQuery("")}>
-                  {t.fQuery} «{query}» <X size={12} />
+                <button type="button" aria-label={t.removeFilter(query)} onClick={() => setQuery("")}>
+                  {t.fQuery} «{query}» <X size={12} aria-hidden="true" />
                 </button>
               )}
             </div>
