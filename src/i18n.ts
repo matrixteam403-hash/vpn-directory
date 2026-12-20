@@ -7,6 +7,18 @@ export const num = (n: number, lang: Lang) =>
 export const catName = (lang: Lang, cat: ClientApp["cat"]) =>
   lang === "fa" ? catLabel[cat] : ({ mobile: "Mobile", desktop: "Desktop", apple: "Apple", router: "Router / OpenWrt", tool: "Core & tools" } as const)[cat];
 
+// Best guess at the visitor's own OS, so download pages open on the right tab.
+export const visitorOs: OS | null = (() => {
+  if (typeof navigator === "undefined") return null;
+  const ua = `${navigator.platform || ""} ${navigator.userAgent || ""}`;
+  if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+  if (/Android/i.test(ua)) return "android";
+  if (/Win/i.test(ua)) return "windows";
+  if (/Mac/i.test(ua)) return "macos";
+  if (/Linux|X11/i.test(ua)) return "linux";
+  return null;
+})();
+
 export const osName = (lang: Lang, os: OS) =>
   lang === "fa"
     ? osLabel[os]
@@ -25,7 +37,7 @@ const fa = {
   heroH1a: "کلاینت درست برای",
   heroH1b: "یک اتصال امن.",
   heroP:
-    "کلاینت مناسب دستگاهت را از میان کلاینت‌های VPN و پروکسی پیدا کن: مشخصات، سیستم‌عامل‌های پشتیبانی‌شده، فروشگاه‌های رسمی و فایل‌های مستقیم گیت‌هاب، همه در یک صفحه و قابل مقایسه.",
+    "کلاینت VPN یا پروکسی مناسب دستگاهت را پیدا کن، مقایسه کن و مستقیم دانلود کن.",
   heroBrowse: "مرور فهرست",
   heroGuide: "راهنمای شروع",
   statApps: "برنامه",
@@ -220,7 +232,7 @@ const en: Strings = {
   heroH1a: "The right client for a",
   heroH1b: "secure connection.",
   heroP:
-    "Find the VPN or proxy client that fits your device: specs, supported operating systems, official stores and direct GitHub files, all on one page and easy to compare.",
+    "Find the VPN or proxy client that fits your device, compare it and download it directly.",
   heroBrowse: "Browse directory",
   heroGuide: "Getting started",
   statApps: "apps",

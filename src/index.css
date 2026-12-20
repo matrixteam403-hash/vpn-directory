@@ -1168,3 +1168,4 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
 /* ── Round 3: comfortable tap targets for small text links ──────────── */
 .promo-site,.footer-link-main,.footer-link-sub{display:inline-flex;align-items:center;min-height:24px}
 .site-footer p a{display:inline-flex;align-items:center;min-height:24px}
+.breadcrumb a{display:inline-flex;align-items:center;min-height:24px}

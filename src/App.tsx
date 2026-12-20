@@ -24,7 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { apps, type App as ClientApp, type Link, type OS } from "./data";
-import { catName, dict, num, osName, type Lang, type Strings } from "./i18n";
+import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
@@ -182,7 +182,7 @@ function AppIcon({ app, size = "regular" }: { app: ClientApp; size?: "regular" |
 }
 
 function Header({
-  isDetail,
+  section,
   scrolled,
   onCatalog,
   onGuide,
@@ -190,7 +190,7 @@ function Header({
   lang,
   onLang,
 }: {
-  isDetail: boolean;
+  section: "guide" | "team" | null;
   scrolled: boolean;
   onCatalog: () => void;
   onGuide: () => void;
@@ -210,13 +210,13 @@ function Header({
           </span>
         </a>
         <nav className="desktop-nav" aria-label={t.navApps}>
-          <button type="button" onClick={onCatalog} className={!isDetail ? "nav-active" : ""}>
+          <button type="button" onClick={onCatalog} className={!section ? "nav-active" : ""} aria-current={!section ? "page" : undefined}>
             {t.navApps}
           </button>
-          <button type="button" onClick={onGuide}>
+          <button type="button" onClick={onGuide} className={section === "guide" ? "nav-active" : ""} aria-current={section === "guide" ? "location" : undefined}>
             {t.navGuide}
           </button>
-          <button type="button" onClick={onTeam}>
+          <button type="button" onClick={onTeam} className={section === "team" ? "nav-active" : ""} aria-current={section === "team" ? "location" : undefined}>
             {t.navTeam}
           </button>
           <a href={SUB_CHECKER} target="_blank" rel="noreferrer noopener">
@@ -677,7 +677,10 @@ function Home({
                   type="button"
                   className="search-clear"
                   aria-label={t.searchClear}
-                  onClick={() => setQuery("")}
+                  onClick={() => {
+                    setQuery("");
+                    inputRef.current?.focus();
+                  }}
                 >
                   <X size={16} />
                 </button>
@@ -1161,10 +1164,14 @@ function Detail({
   onToast: (msg: string, icon?: "check" | "lock") => void;
 }) {
   const { lang, t } = useL();
-  const [selectedOs, setSelectedOs] = useState<OS>(app.os[0]);
+  const defaultOs = (): OS => {
+    const own = visitorOs && (app.os.includes(visitorOs) || (visitorOs === "linux" && app.os.includes("openwrt"))) ? visitorOs : null;
+    return own && app.os.includes(own) ? own : app.os[0];
+  };
+  const [selectedOs, setSelectedOs] = useState<OS>(defaultOs);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
-    setSelectedOs(app.os[0]);
+    setSelectedOs(defaultOs());
     setCopied(false);
   }, [app]);
 
@@ -1541,6 +1548,7 @@ export default function App() {
   const toastTimer = useRef<number | null>(null);
   const lastProtectToast = useRef(0);
   const savedScrollY = useRef<number | null>(null);
+  const [section, setSection] = useState<"guide" | "team" | null>(null);
 
   const showToast = (msg: string, icon: "check" | "lock" = "check") => {
     setToast({ msg, icon });
@@ -1668,6 +1676,8 @@ export default function App() {
   }, [selectedApp, t, lang]);
 
   const scrollTo = (id: string) => {
+    if (id === "guide" || id === "team") setSection(id);
+    else setSection(null);
     if (slug) {
       savedScrollY.current = null;
       window.location.hash = "#/";
@@ -1702,7 +1712,7 @@ export default function App() {
           {t.skip}
         </a>
         <Header
-          isDetail={Boolean(slug)}
+          section={slug ? null : section}
           scrolled={scrolled}
           onCatalog={() => scrollTo("catalog")}
           onGuide={() => scrollTo("guide")}
