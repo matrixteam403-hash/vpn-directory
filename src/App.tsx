@@ -126,6 +126,43 @@ function normalize(value: string) {
     .replace(/\s+/g, " ")
     .trim();
 }
+// Score a match so the best result comes first: name > alias > category/core > description.
+function searchScore(app: ClientApp, term: string) {
+  if (!term) return 0;
+  const flat = term.replace(/ /g, "");
+  const name = normalize(app.name);
+  const tests: [number, string][] = [
+    [100, name],
+    [80, normalize(app.fa)],
+    [70, normalize(app.alias || "")],
+    [50, normalize(`${app.core} ${app.coreEn}`)],
+    [30, normalize(`${app.desc} ${app.descEn}`)],
+  ];
+  for (const [points, value] of tests) {
+    if (!value) continue;
+    const flatValue = value.replace(/ /g, "");
+    if (flatValue === flat) return points + 20;
+    if (flatValue.includes(flat)) return points + (flatValue.startsWith(flat) ? 10 : 0);
+  }
+  return 1;
+}
+
+function Highlight({ text, term }: { text: string; term: string }) {
+  const needle = normalize(term);
+  if (!needle) return <>{text}</>;
+  // Match on a normalized copy but cut the original text, so the shown text keeps its case and accents.
+  const hay = normalize(text);
+  const at = hay.indexOf(needle);
+  if (at === -1 || hay.length !== text.length) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark>{text.slice(at, at + needle.length)}</mark>
+      {text.slice(at + needle.length)}
+    </>
+  );
+}
+
 function decodeSlug(raw: string) {
   try {
     return decodeURIComponent(raw);
@@ -286,10 +323,12 @@ function onCardPointerMove(e: PointerEvent<HTMLElement>) {
 function AppCard({
   app,
   index = 0,
+  term = "",
   onBeforeOpen,
 }: {
   app: ClientApp;
   index?: number;
+  term?: string;
   onBeforeOpen?: () => void;
 }) {
   const { lang, t } = useL();
@@ -313,7 +352,9 @@ function AppCard({
       <div className="card-top">
         <AppIcon app={app} />
         <div className="card-title">
-          <strong dir="ltr">{app.name}</strong>
+          <strong dir="ltr">
+            <Highlight text={app.name} term={term} />
+          </strong>
           <span dir={lang === "fa" ? undefined : "ltr"}>{appSubtitle(app, lang)}</span>
         </div>
         <span className="card-category">{catName(lang, app.cat).split(" /")[0]}</span>
@@ -521,6 +562,10 @@ function Home({
       const tokens = term.split(" ").filter((token) => token.length >= 3);
       return tokens.length > 0 && tokens.every((token) => haystack.includes(token));
     });
+    if (term && (sort === "default" || sort === "name")) {
+      // With a search term, rank by match quality first so the closest app is on top.
+      return [...matches].sort((a, b) => searchScore(b, term) - searchScore(a, term) || a.name.localeCompare(b.name));
+    }
     if (sort === "name") return [...matches].sort((a, b) => a.name.localeCompare(b.name));
     if (sort === "platforms") return [...matches].sort((a, b) => b.os.length - a.os.length);
     if (sort === "direct") {
@@ -844,7 +889,7 @@ function Home({
           {results.length ? (
             <div className="app-grid">
               {results.map((app, index) => (
-                <AppCard key={app.name} app={app} index={index} onBeforeOpen={onBeforeOpenApp} />
+                <AppCard key={app.name} app={app} index={index} term={query.trim()} onBeforeOpen={onBeforeOpenApp} />
               ))}
             </div>
           ) : (
@@ -1609,6 +1654,22 @@ export default function App() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Global shortcuts: Alt+L switches the language, Alt+H goes to the top. event.code is layout independent.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.code === "KeyL") {
+        event.preventDefault();
+        setLang((l) => (l === "fa" ? "en" : "fa"));
+      } else if (event.code === "KeyH") {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   // Refined copy/context protection
