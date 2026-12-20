@@ -29,7 +29,8 @@
           "name": "v2rayNG_2.3.15_x86.apk",
           "url": "https://github.com/2dust/v2rayNG/releases/download/2.3.15/v2rayNG_2.3.15_x86.apk"
         }
-      ]
+      ],
+      "publishedAt": "2026-11-01T06:59:32Z"
     }
   ],
   "FlClash": [
@@ -205,7 +206,8 @@
           "name": "Hiddify-rpm-arm64.rpm",
           "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-rpm-arm64.rpm"
         }
-      ]
+      ],
+      "publishedAt": "2026-11-19T07:44:59Z"
     }
   ],
   "Clash Meta for Android": [
@@ -238,7 +240,8 @@
           "name": "cmfa-2.11.38-meta-x86-release.apk",
           "url": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/download/v2.11.38/cmfa-2.11.38-meta-x86-release.apk"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-12T09:38:44Z"
     }
   ],
   "v2rayN": [
@@ -341,7 +344,8 @@
           "name": "v2rayN-linux-rhel-riscv64.rpm",
           "url": "https://github.com/2dust/v2rayN/releases/download/7.25.6/v2rayN-linux-rhel-riscv64.rpm"
         }
-      ]
+      ],
+      "publishedAt": "2026-10-11T05:59:58Z"
     }
   ],
   "NekoBox for Android": [
@@ -369,7 +373,8 @@
           "name": "NekoBox-1.4.2-x86.apk",
           "url": "https://github.com/MatsuriDayo/NekoBoxForAndroid/releases/download/1.4.2/NekoBox-1.4.2-x86.apk"
         }
-      ]
+      ],
+      "publishedAt": "2026-02-09T03:55:00Z"
     }
   ],
   "sing-box": [
@@ -615,7 +620,8 @@
           "name": "Clash.Verge_2.6.0_armhf.deb",
           "url": "https://github.com/clash-verge-rev/clash-verge-rev/releases/download/v2.6.0/Clash.Verge_2.6.0_armhf.deb"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-15T10:03:04Z"
     }
   ],
   "Karing": [
@@ -673,7 +679,8 @@
           "name": "karing_1.2.28.3100_linux_amd64.rpm",
           "url": "https://github.com/KaringX/karing/releases/download/v1.2.28.3100/karing_1.2.28.3100_linux_amd64.rpm"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-13T10:06:37Z"
     }
   ],
   "Clash Nyanpasu": [
@@ -756,7 +763,8 @@
           "name": "Clash.Nyanpasu_2.0.1_arm64.deb",
           "url": "https://github.com/libnyanpasu/clash-nyanpasu/releases/download/v2.0.1/Clash.Nyanpasu_2.0.1_arm64.deb"
         }
-      ]
+      ],
+      "publishedAt": "2026-10-31T07:45:15Z"
     }
   ],
   "Clash Mi": [
@@ -814,7 +822,8 @@
           "name": "clashmi_1.0.34.2003_linux_amd64.rpm",
           "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.34.2003/clashmi_1.0.34.2003_linux_amd64.rpm"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-07T05:34:48Z"
     }
   ],
   "Happ Proxy": [
@@ -867,7 +876,8 @@
           "name": "Happ.linux.arm64.rpm",
           "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.linux.arm64.rpm"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-04T22:24:57Z"
     },
     {
       "tag": "4.13.0",
@@ -883,7 +893,8 @@
           "name": "Happ_beta.apk",
           "url": "https://github.com/Happ-proxy/happ-android/releases/download/4.13.0/Happ_beta.apk"
         }
-      ]
+      ],
+      "publishedAt": "2026-11-27T06:30:10Z"
     }
   ],
   "Clash Party": [
@@ -1152,7 +1163,8 @@
           "name": "GUI.for.SingBox-linux-arm64.zip",
           "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.29.0/GUI.for.SingBox-linux-arm64.zip"
         }
-      ]
+      ],
+      "publishedAt": "2026-11-10T14:28:10Z"
     }
   ],
   "Sparkle": [
@@ -1235,7 +1247,8 @@
           "name": "sparkle-linux-1.26.11-loongarch64.rpm",
           "url": "https://github.com/xishang0128/sparkle/releases/download/1.26.11/sparkle-linux-1.26.11-loongarch64.rpm"
         }
-      ]
+      ],
+      "publishedAt": "2026-11-30T16:56:48Z"
     }
   ],
   "GUI.for.Clash": [
@@ -1278,7 +1291,8 @@
           "name": "GUI.for.Clash-linux-arm64.zip",
           "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.29.0/GUI.for.Clash-linux-arm64.zip"
         }
-      ]
+      ],
+      "publishedAt": "2026-11-10T14:13:07Z"
     }
   ],
   "V2rayU": [
@@ -1296,7 +1310,8 @@
           "name": "V2rayU-64.dmg",
           "url": "https://github.com/yanue/V2rayU/releases/download/v5.4.1/V2rayU-64.dmg"
         }
-      ]
+      ],
+      "publishedAt": "2026-11-08T13:26:18Z"
     }
   ],
   "Nekoray": [
@@ -1324,7 +1339,8 @@
           "name": "nekoray-4.0.1-2024-12-12-linux64.zip",
           "url": "https://github.com/MatsuriDayo/nekoray/releases/download/4.0.1/nekoray-4.0.1-2024-12-12-linux64.zip"
         }
-      ]
+      ],
+      "publishedAt": "2024-12-12T08:19:14Z"
     }
   ],
   "Netch": [
@@ -1342,7 +1358,8 @@
           "name": "Netch-2.2.0-winui-x64-self-contained.7z",
           "url": "https://github.com/netchx/netch/releases/download/2.2.0/Netch-2.2.0-winui-x64-self-contained.7z"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-15T10:05:49Z"
     }
   ],
   "v2rayA": [
@@ -1443,7 +1460,8 @@
           "name": "shadowsocks-tv-5.3.5-nightly.apk",
           "url": "https://github.com/shadowsocks/shadowsocks-android/releases/download/v5.3.5-nightly/shadowsocks-tv-5.3.5-nightly.apk"
         }
-      ]
+      ],
+      "publishedAt": "2026-02-10T06:47:17Z"
     }
   ],
   "ShadowsocksX-NG": [
@@ -1456,7 +1474,8 @@
           "name": "ShadowsocksX-NG2-2.0.0-rc.1-4-arm64.dmg",
           "url": "https://github.com/shadowsocks/ShadowsocksX-NG/releases/download/v2.0.0-rc.1/ShadowsocksX-NG2-2.0.0-rc.1-4-arm64.dmg"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-05T21:02:17Z"
     }
   ],
   "Shadowsocks Windows": [
@@ -1469,7 +1488,8 @@
           "name": "Shadowsocks-4.4.1.0.zip",
           "url": "https://github.com/shadowsocks/shadowsocks-windows/releases/download/4.4.1.0/Shadowsocks-4.4.1.0.zip"
         }
-      ]
+      ],
+      "publishedAt": "2022-02-08T11:03:16Z"
     }
   ],
   "Orbot": [
@@ -1487,7 +1507,8 @@
           "name": "Orbot-17.9.9-RC-2-tor-0.4.9.18.1-fullperm-play-armeabi-v7a-release.apk",
           "url": "https://github.com/guardianproject/orbot-android/releases/download/17.9.9-RC-2-tor-0.4.9.18.1/Orbot-17.9.9-RC-2-tor-0.4.9.18.1-fullperm-play-armeabi-v7a-release.apk"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-04T19:41:13Z"
     }
   ],
   "Lantern": [
@@ -1578,7 +1599,8 @@
           "name": "mobile-x86-release.apk",
           "url": "https://github.com/getsurfboard/surfboard/releases/download/mobile-2.37.0/mobile-x86-release.apk"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-09T02:19:43Z"
     }
   ],
   "Bettbox": [
@@ -1744,7 +1766,8 @@
           "name": "ClashBox_LTS_V1_unsigned.hap",
           "url": "https://github.com/xiaobaigroup/ClashBox/releases/download/1.7.4/ClashBox_LTS_V1_unsigned.hap"
         }
-      ]
+      ],
+      "publishedAt": "2026-04-02T14:50:20Z"
     }
   ],
   "Diodos Android": [
@@ -1777,7 +1800,8 @@
           "name": "diodos-0.2.3.0-pbMeta-x86-release.apk",
           "url": "https://github.com/Devi766/Diodos-Android/releases/download/v0.2.3.0-Alpha/diodos-0.2.3.0-pbMeta-x86-release.apk"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-08T08:23:43Z"
     }
   ],
   "Matsuri": [
@@ -1805,7 +1829,8 @@
           "name": "Matsuri-0.6.5-x86.apk",
           "url": "https://github.com/MatsuriDayo/Matsuri/releases/download/0.6.5/Matsuri-0.6.5-x86.apk"
         }
-      ]
+      ],
+      "publishedAt": "2023-06-30T09:15:30Z"
     }
   ],
   "Husi": [
@@ -1861,7 +1886,8 @@
           "name": "Exclave-0.17.85-x86.apk",
           "url": "https://github.com/ExclaveNetwork/Exclave/releases/download/0.17.85/Exclave-0.17.85-x86.apk"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-15T07:30:28Z"
     }
   ],
   "SagerNet": [
@@ -1889,7 +1915,8 @@
           "name": "SN-0.8.1-rc03-x86.apk",
           "url": "https://github.com/SagerNet/SagerNet/releases/download/0.8.1-rc03/SN-0.8.1-rc03-x86.apk"
         }
-      ]
+      ],
+      "publishedAt": "2022-11-05T02:27:58Z"
     }
   ],
   "Mahsa NG": [
@@ -1922,7 +1949,8 @@
           "name": "MahsaNG_19_x86.apk",
           "url": "https://github.com/GFW-knocker/MahsaNG/releases/download/v19-(1405-9-7)/MahsaNG_19_x86.apk"
         }
-      ]
+      ],
+      "publishedAt": "2026-11-29T07:24:59Z"
     }
   ],
   "OpenClash": [
@@ -1940,7 +1968,8 @@
           "name": "luci-app-openclash_0.48.002_all.ipk",
           "url": "https://github.com/vernesong/OpenClash/releases/download/v0.48.002/luci-app-openclash_0.48.002_all.ipk"
         }
-      ]
+      ],
+      "publishedAt": "2026-10-12T03:40:07Z"
     }
   ],
   "Xray-core": [
@@ -2028,7 +2057,8 @@
           "name": "Xray-linux-mips32le.zip",
           "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-mips32le.zip"
         }
-      ]
+      ],
+      "publishedAt": "2026-11-09T05:31:16Z"
     }
   ],
   "Hysteria": [
@@ -2094,7 +2124,8 @@
           "name": "25.12+_luci-i18n-passwall-zh-cn-26.12.13.apk",
           "url": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.13-1/25.12+_luci-i18n-passwall-zh-cn-26.12.13.apk"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-13T15:22:28Z"
     }
   ],
   "Mihomo": [
@@ -2192,7 +2223,8 @@
           "name": "mihomo-linux-amd64-v2-v1.19.35.rpm",
           "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-v2-v1.19.35.rpm"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-12T09:47:27Z"
     }
   ],
   "Open-Box": [
@@ -2233,7 +2265,8 @@
           "name": "goodbyedpi-0.2.2.zip",
           "url": "https://github.com/ValdikSS/GoodbyeDPI/releases/download/0.2.2/goodbyedpi-0.2.2.zip"
         }
-      ]
+      ],
+      "publishedAt": "2022-03-21T11:19:44Z"
     }
   ]
 }

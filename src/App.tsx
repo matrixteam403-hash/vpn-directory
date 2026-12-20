@@ -78,15 +78,41 @@ const quickSearchTerms: Record<Lang, string[]> = {
 type Release = {
   tag: string;
   releaseUrl: string;
+  // From the GitHub API. It is missing when the API had no answer, so never assume it exists.
+  publishedAt?: string;
   assets: { platform: OS; name: string; url: string }[];
 };
+const FRESH_DAYS = 30;
+// The newest release date of an app, or null when no release has a date.
+function latestRelease(appName: string) {
+  const dates = (releases[appName] || [])
+    .map((release) => release.publishedAt)
+    .filter((date): date is string => Boolean(date))
+    .map((date) => ({ date, time: Date.parse(date) }))
+    .filter((item) => Number.isFinite(item.time))
+    .sort((a, b) => b.time - a.time);
+  return dates[0] || null;
+}
+function isFresh(appName: string, now = Date.now()) {
+  const latest = latestRelease(appName);
+  return Boolean(latest) && now - latest!.time <= FRESH_DAYS * 864e5;
+}
+// "8 days ago" in both languages, with Persian digits on the Persian page.
+function agoLabel(date: string, lang: Lang) {
+  const days = Math.max(0, Math.floor((Date.now() - Date.parse(date)) / 864e5));
+  if (lang === "en") return days === 0 ? "today" : days === 1 ? "1 day ago" : `${days} days ago`;
+  if (days === 0) return "امروز";
+  if (days === 1) return "۱ روز پیش";
+  return `${days.toLocaleString("fa-IR")} روز پیش`;
+}
 type FileAsset = Release["assets"][number] & { tag: string };
-type SourceFilter = "all" | "play" | "appstore" | "github-files" | "favorites";
+type SourceFilter = "all" | "play" | "appstore" | "github-files" | "favorites" | "fresh";
 function sourceFilterLabel(filter: SourceFilter, t: Strings) {
   if (filter === "github-files") return t.sourceGithub;
   if (filter === "play") return "Google Play";
   if (filter === "appstore") return "App Store";
   if (filter === "favorites") return t.sourceFavorites;
+  if (filter === "fresh") return t.sourceFresh;
   return t.allSources;
 }
 type SortMode = "default" | "name" | "platforms" | "direct" | "starred";
@@ -481,6 +507,12 @@ function AppCard({
           ) : (
             <span className="source-caption">{sourceKinds.length ? t.sourcePaths : t.appInfo}</span>
           )}
+          {latestRelease(app.name) && (
+            <span className="card-updated" title={t.releaseDateTitle}>
+              <Clock size={11} aria-hidden="true" />
+              {agoLabel(latestRelease(app.name)!.date, lang)}
+            </span>
+          )}
         </span>
         <span className="card-more" aria-hidden="true">
           {t.cardMore} <ArrowLeft size={14} className="dir-flip" />
@@ -644,6 +676,7 @@ function Home({
       if (sourceFilter === "play" && !app.links.some((l) => l.kind === "play")) return false;
       if (sourceFilter === "appstore" && !app.links.some((l) => l.kind === "appstore")) return false;
       if (sourceFilter === "github-files" && !hasReleaseFiles(app.name)) return false;
+      if (sourceFilter === "fresh" && !isFresh(app.name)) return false;
       if (!term) return true;
       const haystack = normalize(
         [
@@ -711,6 +744,7 @@ function Home({
   const playTotal = useMemo(() => apps.filter((a) => a.links.some((l) => l.kind === "play")).length, []);
   const appStoreTotal = useMemo(() => apps.filter((a) => a.links.some((l) => l.kind === "appstore")).length, []);
   const directTotal = useMemo(() => apps.filter((a) => hasReleaseFiles(a.name)).length, []);
+  const freshTotal = useMemo(() => apps.filter((a) => isFresh(a.name)).length, []);
   const heroStats = useMemo(() => {
     const platformSet = new Set<OS>();
     apps.forEach((app) => app.os.forEach((item) => platformSet.add(item)));
@@ -974,6 +1008,16 @@ function Home({
                 >
                   <Star size={13} aria-hidden="true" /> {t.sourceFavorites} <small>{num(favorites.length, lang)}</small>
                 </button>
+                {freshTotal > 0 && (
+                  <button
+                    type="button"
+                    className={sourceFilter === "fresh" ? "active" : ""}
+                    aria-pressed={sourceFilter === "fresh"}
+                    onClick={() => setSourceFilter(sourceFilter === "fresh" ? "all" : "fresh")}
+                  >
+                    <Clock size={13} aria-hidden="true" /> {t.sourceFresh} <small>{num(freshTotal, lang)}</small>
+                  </button>
+                )}
               </div>
             </div>
             {lastVisit && apps.some((app) => app.name === lastVisit.name) && (
@@ -1457,18 +1501,24 @@ function Detail({
   const [selectedOs, setSelectedOs] = useState<OS>(defaultOs);
   const [copied, setCopied] = useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
+  const syncTabFade = (strip: HTMLElement) => {
+    const max = strip.scrollWidth - strip.clientWidth;
+    strip.style.setProperty("--fade-start", max > 1 && strip.scrollLeft > 8 ? "28px" : "0px");
+    strip.style.setProperty("--fade-end", max > 1 && strip.scrollLeft < max - 8 ? "28px" : "0px");
+  };
   useEffect(() => {
     setSelectedOs(defaultOs());
     setCopied(false);
     setFileQuery("");
   }, [app]);
-  // On phones the OS tabs scroll sideways. Bring the selected tab into view so the user sees it.
+  // On phones the OS tabs scroll sideways. Bring the selected tab into view so the user sees it,
+  // then update the edge fade: each side fades only when something is hidden there.
   useEffect(() => {
     const strip = tabsRef.current;
     const tab = strip?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     if (!strip || !tab) return;
-    if (strip.scrollWidth <= strip.clientWidth + 1) return;
-    tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (strip.scrollWidth > strip.clientWidth + 1) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+    syncTabFade(strip);
   }, [selectedOs, app]);
 
   const appReleases = releases[app.name] || [];
@@ -1583,6 +1633,11 @@ function Detail({
                 <span>
                   <Layers3 size={14} /> {t.core} <b dir="ltr">{lang === "fa" ? app.core : app.coreEn}</b>
                 </span>
+                {latestRelease(app.name) && (
+                  <span title={t.releaseDateTitle}>
+                    <Clock size={14} /> {t.updated} <b>{agoLabel(latestRelease(app.name)!.date, lang)}</b>
+                  </span>
+                )}
               </div>
               {starred && (
                 <div className="star-order" role="group" aria-label={t.starOrderAria}>
@@ -1647,7 +1702,7 @@ function Detail({
                   <ArrowDownToLine size={21} />
                 </span>
               </div>
-              <div className="detail-tabs" role="tablist" aria-label={t.dlTabsAria} ref={tabsRef}>
+              <div className="detail-tabs" role="tablist" aria-label={t.dlTabsAria} ref={tabsRef} onScroll={(event) => syncTabFade(event.currentTarget)}>
                 {osList.map((os, index) => {
                   const Icon = OsIcon[os];
                   const pathCount = countPathsForOs(os);

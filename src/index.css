@@ -572,13 +572,18 @@ html[dir="ltr"] .back-link:hover{transform:translateX(-2px)}
 .panel-heading h2{font-size:20px;letter-spacing:-.4px;margin:8px 0 4px;color:#f3f3f3}
 .panel-heading p{font-size:12.5px;line-height:1.85;color:var(--ink-muted);margin:0}
 .download-heading-icon{height:44px;width:44px;border-radius:11px;background:#27292c;color:#4ade80;border:1px solid #464950;display:grid;place-items:center;flex-shrink:0}
-/* The strip scrolls sideways on phones. The fade on the inline end shows there are more tabs. */
+/* The strip scrolls sideways on phones. The fade on the inline end shows there are more tabs,
+   and it only fades when the strip really has a hidden side, so the edge eases in and out. */
 .detail-tabs{
+  --fade-start:0px;--fade-end:0px;
   display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;border-block:1px solid #2b2d31;padding:0 18px;
-  mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);
-  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);
+  mask-image:linear-gradient(to right,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent);
+  -webkit-mask-image:linear-gradient(to right,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent);
+  transition:--fade-start .3s var(--ease-out),--fade-end .3s var(--ease-out);
 }
-html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent)}
+html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent);-webkit-mask-image:linear-gradient(to left,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent)}
+@property --fade-start{syntax:"<length>";inherits:false;initial-value:0px}
+@property --fade-end{syntax:"<length>";inherits:false;initial-value:0px}
 .detail-tabs::-webkit-scrollbar{display:none}
 .detail-tabs button{
   position:relative;display:flex;align-items:center;gap:7px;padding:14px 12px 13px;min-height:46px;
@@ -694,6 +699,8 @@ html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 calc(100% -
 }
 .file-copy small{font:11px Arial,sans-serif;color:#8da696;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;direction:ltr}
 .file-version{font:11px Arial,sans-serif;color:#8ba695;margin-right:auto;white-space:nowrap}
+.card-updated{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#8f9399;white-space:nowrap;margin-inline-start:6px}
+.card-updated svg{color:#5fb07f;flex-shrink:0}
 .file-copy-btn{width:36px;height:36px;display:grid;place-items:center;border:1px solid #43474e;background:#242629;color:#9da0a6;border-radius:9px;flex-shrink:0;transition:color,border-color,background var(--dur-fast) var(--ease-out)}
 .file-copy-btn:hover{color:#4ade80;border-color:#28ab58;background:#1d2a22}
 .file-copy-btn:active{transform:scale(.94)}

@@ -77,7 +77,23 @@ def scrape(task):
         chosen.extend(matches[:9])
     if not chosen:
         return name, None, 'no usable install assets'
-    return name, {'tag': tag, 'releaseUrl': latest.url, 'assets': chosen}, f'{tag}: {len(chosen)} files'
+    # The release date comes from the GitHub API, never from a guess. If the API fails,
+    # the field is left out and the interface hides the date.
+    published = None
+    try:
+        repo_path = '/'.join(repo_url.split('/releases')[0].split('github.com/', 1)[1].split('/')[:2])
+        api = requests.get(f'https://api.github.com/repos/{repo_path}/releases/latest',
+                           headers={**HEADERS, 'Accept': 'application/vnd.github+json'}, timeout=30)
+        if api.ok:
+            data = api.json()
+            if data.get('tag_name') in (tag, 'v' + tag) or tag in (data.get('tag_name') or ''):
+                published = data.get('published_at')
+    except Exception:
+        published = None
+    release = {'tag': tag, 'releaseUrl': latest.url, 'assets': chosen}
+    if published:
+        release['publishedAt'] = published
+    return name, release, f'{tag}: {len(chosen)} files' + ('' if published else ' (no date)')
 
 
 tasks = []
