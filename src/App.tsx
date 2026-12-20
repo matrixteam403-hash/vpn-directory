@@ -794,7 +794,7 @@ function Home({
               <span>
                 <b>{num(results.length, lang)}</b> {lang === "en" && results.length === 1 ? "app found" : t.foundPrefix}
                 <small className="results-total">
-                  {t.ofTotal} {num(apps.length, lang)}
+                  {` ${t.ofTotal} ${num(apps.length, lang)}`}
                 </small>
               </span>
               {active && (
