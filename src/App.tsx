@@ -930,7 +930,10 @@ function TeamBanner() {
         </div>
       </div>
       <div className="team-visual">
-        <img src={`${import.meta.env.BASE_URL}team-matrix.png`} alt={t.teamImgAlt} loading="lazy" decoding="async" />
+        <picture>
+          <source srcSet={`${import.meta.env.BASE_URL}team-matrix.webp`} type="image/webp" />
+          <img src={`${import.meta.env.BASE_URL}team-matrix.png`} alt={t.teamImgAlt} loading="lazy" decoding="async" width={1696} height={624} />
+        </picture>
         <span className="team-badge">
           <MatrixMark />
           <span>MATRIX · OPEN SOURCE · 2026</span>
@@ -1558,7 +1561,8 @@ export default function App() {
 
   useEffect(() => {
     const onHash = () => {
-      const nextHash = window.location.hash;
+      // An empty hash is the home page too: browser Back can return there.
+      const nextHash = window.location.hash || "#/";
       if (!nextHash.startsWith("#/")) return;
       setHash(nextHash);
       setTransitionKey((k) => k + 1);
