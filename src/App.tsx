@@ -574,6 +574,18 @@ function Home({
     return matches;
   }, [query, os, cat, sourceFilter, sort]);
 
+  // When nothing matches, suggest real app names that share a prefix with the typed text.
+  const nearbyTerms = useMemo(() => {
+    const term = normalize(query);
+    if (!term || results.length) return [];
+    const prefix = term.slice(0, Math.max(2, Math.min(term.length, 4)));
+    const names = apps
+      .map((app) => app.name)
+      .filter((name) => normalize(name).includes(prefix))
+      .sort((a, b) => a.length - b.length);
+    return [...new Set(names)].slice(0, 3);
+  }, [query, results]);
+
   const counts = useMemo(
     () =>
       Object.fromEntries(osOrder.map((item) => [item, apps.filter((app) => app.os.includes(item)).length])) as Record<
@@ -897,6 +909,31 @@ function Home({
               <Search size={26} />
               <h3>{t.emptyTitle}</h3>
               <p>{t.emptyP}</p>
+              {query.trim() && (
+                <p className="empty-query" dir="auto">
+                  {t.emptyFor} <strong>«{query.trim()}»</strong>
+                </p>
+              )}
+              {nearbyTerms.length > 0 && (
+                <div className="empty-suggestions empty-suggestions--near">
+                  <span className="empty-suggestions-label">{t.emptyNear}</span>
+                  {nearbyTerms.map((term) => (
+                    <button
+                      type="button"
+                      key={term}
+                      className="empty-chip"
+                      onClick={() => {
+                        setOs("all");
+                        setCat("all");
+                        setSourceFilter("all");
+                        setQuery(term);
+                      }}
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="empty-suggestions">
                 {quickSearchTerms[lang].map((term) => (
                   <button
