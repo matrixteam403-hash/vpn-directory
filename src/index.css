@@ -360,15 +360,26 @@ html[dir="ltr"] .promo-sub-link:hover{transform:translateX(2px)}
 /* The whole card opens the app, but the star button must be a separate control, not inside a link. */
 .card-link{display:flex;flex-direction:column;flex:1;min-width:0;color:inherit}
 .card-star{
-  position:absolute;top:13px;left:13px;z-index:2;display:grid;place-items:center;width:28px;height:28px;
+  position:absolute;top:12px;inset-inline-end:12px;z-index:2;display:grid;place-items:center;width:26px;height:26px;
   padding:0;border-radius:8px;border:1px solid #33363b;background:#1b1d20;color:#8f9399;
   transition:color var(--dur-fast),border-color var(--dur-fast),background var(--dur-fast),transform var(--dur-fast);
 }
-[dir="rtl"] .card-star{left:auto;right:13px}
+.card-star svg{transition:transform .3s var(--ease-out)}
 .card-star:hover{color:#f0c05a;border-color:#6b5320;background:#262016}
 .card-star:active{transform:scale(.92)}
 .card-star[aria-pressed="true"]{color:#f0c05a;border-color:#6b5320;background:#262016}
+.card-star[aria-pressed="true"] svg{transform:scale(1.15)}
 .app-card--starred{border-color:#3d3a2c}
+.last-visit{
+  display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:5px 10px;border-radius:8px;
+  border:1px dashed #3a3d43;background:#191b1e;color:var(--ink-soft);font-size:11.5px;
+  transition:color var(--dur-fast),border-color var(--dur-fast),background var(--dur-fast);
+}
+.last-visit b{color:var(--ink);font-weight:600}
+.last-visit:hover{color:var(--ink);border-color:#4a4e55;background:#1f2225}
+.last-visit__go{opacity:.7}
+[dir="rtl"] .last-visit__go{transform:scaleX(-1)}
+/* Keep the category chip clear of the star in the corner. */
 .card-top{display:flex;align-items:center;gap:12px;min-width:0;padding-top:12px}
 .app-icon{
   flex-shrink:0;display:inline-grid;place-items:center;overflow:hidden;
@@ -395,6 +406,8 @@ html[dir="ltr"] .promo-sub-link:hover{transform:translateX(2px)}
 .card-category{
   flex-shrink:0;align-self:flex-start;color:#4ade80;border:1px solid #3a3d43;border-radius:7px;
   padding:4px 8px;background:#212326;font-size:10.5px;white-space:nowrap;
+  /* Keep the chip clear of the star in the top corner. */
+  margin-inline-end:33px;
 }
 .card-description{
   font-size:12.5px;line-height:1.85;color:var(--ink-soft);margin:14px 0 14px;min-height:46px;

@@ -3,12 +3,14 @@ import {
   ArrowDown,
   ArrowDownToLine,
   ArrowLeft,
+  ArrowRight,
   ArrowUp,
   ArrowUpRight,
   BadgeInfo,
   BookOpen,
   Check,
   ChevronDown,
+  Clock,
   ChevronLeft,
   CircleHelp,
   ListChecks,
@@ -120,6 +122,25 @@ function writeFavorites(names: string[]) {
   }
 }
 
+const LAST_VISIT_KEY = "matrix-vpn-last-app";
+type LastVisit = { name: string; at: number };
+function readLastVisit(): LastVisit | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LAST_VISIT_KEY) || "null");
+    if (raw && typeof raw.name === "string" && typeof raw.at === "number") return raw;
+  } catch {
+    /* bad value */
+  }
+  return null;
+}
+function writeLastVisit(value: LastVisit) {
+  try {
+    localStorage.setItem(LAST_VISIT_KEY, JSON.stringify(value));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 function appSubtitle(app: ClientApp, lang: Lang) {
   if (lang === "fa") return app.fa;
   if (app.aliasEn) return app.aliasEn;
@@ -150,6 +171,32 @@ function normalize(value: string) {
     .replace(/[\u066B\u066C\u060C,]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+// Edit distance (Damerau, adjacent swap counts once) with rolling rows. "v2ryang" is one swap from "v2rayng".
+function editDistance(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  let prevPrev: number[] = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      let best = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) best = Math.min(best, prevPrev[j - 2] + 1);
+      row[j] = best;
+    }
+    prevPrev = prev;
+    prev = row;
+  }
+  return prev[b.length];
+}
+// A typo fallback: "v2ryang" or "hidify" still finds v2rayNG or Hiddify. A word of 4+ letters may be
+// off by one letter, a longer word by two. Words shorter than 4 letters must match exactly.
+function isNearToken(token: string, haystack: string) {
+  if (token.length < 4) return haystack.includes(token);
+  const limit = token.length >= 8 ? 2 : 1;
+  return haystack
+    .split(/[^a-z0-9+]+/)
+    .some((word) => word && editDistance(token, word) <= limit);
 }
 // Score a match so the best result comes first: name > alias > category/core > description.
 function searchScore(app: ClientApp, term: string) {
@@ -526,12 +573,14 @@ function Home({
   onBeforeOpenApp,
   favorites,
   onStar,
+  lastVisit,
 }: {
   filters: CatalogFilters;
   setFilters: Dispatch<SetStateAction<CatalogFilters>>;
   onBeforeOpenApp: () => void;
   favorites: string[];
   onStar: (name: string) => void;
+  lastVisit: LastVisit | null;
 }) {
   const { lang, t } = useL();
   const { query, os, cat, sourceFilter, sort } = filters;
@@ -615,7 +664,7 @@ function Home({
       );
       if (haystack.replace(/ /g, "").includes(term.replace(/ /g, ""))) return true;
       const tokens = term.split(" ").filter((token) => token.length >= 3);
-      return tokens.length > 0 && tokens.every((token) => haystack.includes(token));
+      return tokens.length > 0 && tokens.every((token) => isNearToken(token, haystack));
     });
     if (term && (sort === "default" || sort === "name")) {
       // With a search term, rank by match quality first so the closest app is on top.
@@ -915,6 +964,13 @@ function Home({
                 </button>
               </div>
             </div>
+            {lastVisit && apps.some((app) => app.name === lastVisit.name) && (
+              <a className="last-visit" href={appHref(apps.find((app) => app.name === lastVisit.name)!)}>
+                <Clock size={13} aria-hidden="true" />
+                {t.lastVisited} <b>{lastVisit.name}</b>
+                <ArrowRight size={13} aria-hidden="true" className="last-visit__go" />
+              </a>
+            )}
             <div className="results-count" role="status" aria-live="polite" aria-atomic="true">
               <span>
                 <b>{num(results.length, lang)}</b> {lang === "en" && results.length === 1 ? "app found" : t.foundPrefix}
@@ -1731,6 +1787,7 @@ export default function App() {
   const savedScrollY = useRef<number | null>(null);
   const [section, setSection] = useState<"guide" | "team" | null>(null);
   const [favorites, setFavorites] = useState<string[]>(readFavorites);
+  const [lastVisit, setLastVisit] = useState<LastVisit | null>(readLastVisit);
   const toggleFavorite = (name: string) =>
     setFavorites((list) => {
       const next = list.includes(name) ? list.filter((item) => item !== name) : [...list, name];
@@ -1797,7 +1854,8 @@ export default function App() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Global shortcuts: Alt+L switches the language, Alt+H goes to the top. event.code is layout independent.
+  // Global shortcuts: Alt+L switches the language, Alt+H goes to the top, Alt+S opens the starred
+  // apps. event.code is layout independent, so a Persian keyboard layout works too.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!event.altKey || event.ctrlKey || event.metaKey) return;
@@ -1807,6 +1865,10 @@ export default function App() {
       } else if (event.code === "KeyH") {
         event.preventDefault();
         window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (event.code === "KeyS") {
+        event.preventDefault();
+        setFilters((f) => ({ ...f, sourceFilter: f.sourceFilter === "favorites" ? "all" : "favorites" }));
+        document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
       }
     };
     window.addEventListener("keydown", onKey);
@@ -1855,6 +1917,14 @@ export default function App() {
 
   const slug = hash.startsWith("#/apps/") ? decodeSlug(hash.slice("#/apps/".length)) : "";
   const selectedApp = slug ? apps.find((app) => slugify(app.name) === slug) : undefined;
+
+  // Remember the last app page that was opened, so the list can offer a way back to it.
+  useEffect(() => {
+    if (!selectedApp) return;
+    const value = { name: selectedApp.name, at: Date.now() };
+    setLastVisit(value);
+    writeLastVisit(value);
+  }, [selectedApp]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -1958,6 +2028,7 @@ export default function App() {
               onBeforeOpenApp={rememberHomeScroll}
               favorites={favorites}
               onStar={toggleFavorite}
+              lastVisit={lastVisit}
             />
           </div>
         )}
