@@ -360,7 +360,7 @@ function AppCard({
         <span className="card-category">{catName(lang, app.cat).split(" /")[0]}</span>
       </div>
       <p className="card-description">{lang === "fa" ? app.desc : app.descEn}</p>
-      <div className="card-platforms" aria-label={t.cardPlatformsAria}>
+      <div className="card-platforms" role="group" aria-label={t.cardPlatformsAria}>
         {displayOs.map((os) => {
           const Icon = OsIcon[os];
           return (
@@ -443,18 +443,28 @@ function Promo({ compact = false }: { compact?: boolean }) {
   );
 }
 
+function HeroTile({ app }: { app: ClientApp }) {
+  const file = icons[app.name];
+  const [broken, setBroken] = useState(false);
+  if (!file || broken) return <span>{app.name.slice(0, 1)}</span>;
+  return (
+    <img
+      src={`${import.meta.env.BASE_URL}app-icons/${file}`}
+      alt=""
+      onError={() => setBroken(true)}
+    />
+  );
+}
+
 function HeroArt() {
   const names = ["v2rayNG", "Hiddify", "sing-box", "Shadowrocket", "Clash Verge Rev"];
   const picks = names.map((n) => apps.find((a) => a.name === n)).filter(Boolean) as ClientApp[];
   if (picks.length < 5) return null;
-  const tile = (app: ClientApp, cls: string) => {
-    const file = icons[app.name];
-    return (
-      <div className={`art-card ${cls}`} key={cls}>
-        {file ? <img src={`${import.meta.env.BASE_URL}app-icons/${file}`} alt="" /> : <span>{app.name.slice(0, 1)}</span>}
-      </div>
-    );
-  };
+  const tile = (app: ClientApp, cls: string) => (
+    <div className={`art-card ${cls}`} key={cls}>
+      <HeroTile app={app} />
+    </div>
+  );
   return (
     <div className="hero-art" aria-hidden="true">
       <div className="art-orbit outer" />
@@ -1177,8 +1187,9 @@ function FileRow({ file, recommended }: { file: FileAsset; recommended?: boolean
       <span className="file-version" dir="ltr">
         {file.tag}
       </span>
-      <span className="file-download" aria-label={t.fileDownload}>
-        <ArrowDownToLine size={17} />
+      <span className="file-download">
+        <ArrowDownToLine size={17} aria-hidden="true" />
+        <span className="sr-only">{t.fileDownload}</span>
       </span>
     </a>
   );
@@ -1257,10 +1268,19 @@ function Detail({
   };
   const [selectedOs, setSelectedOs] = useState<OS>(defaultOs);
   const [copied, setCopied] = useState(false);
+  const tabsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setSelectedOs(defaultOs());
     setCopied(false);
   }, [app]);
+  // On phones the OS tabs scroll sideways. Bring the selected tab into view so the user sees it.
+  useEffect(() => {
+    const strip = tabsRef.current;
+    const tab = strip?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (!strip || !tab) return;
+    if (strip.scrollWidth <= strip.clientWidth + 1) return;
+    tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [selectedOs, app]);
 
   const appReleases = releases[app.name] || [];
   const countPathsForOs = (targetOs: OS) => {
@@ -1406,7 +1426,7 @@ function Detail({
                   <ArrowDownToLine size={21} />
                 </span>
               </div>
-              <div className="detail-tabs" role="tablist" aria-label={t.dlTabsAria}>
+              <div className="detail-tabs" role="tablist" aria-label={t.dlTabsAria} ref={tabsRef}>
                 {osList.map((os, index) => {
                   const Icon = OsIcon[os];
                   const pathCount = countPathsForOs(os);
@@ -1436,6 +1456,7 @@ function Detail({
                 className="download-content download-content--swap"
                 role="tabpanel"
                 aria-labelledby={`os-tab-${selectedOs}`}
+                tabIndex={0}
               >
                 <div className="download-platform-title">
                   <div>
@@ -1650,6 +1671,18 @@ export default function App() {
   const lastProtectToast = useRef(0);
   const savedScrollY = useRef<number | null>(null);
   const [section, setSection] = useState<"guide" | "team" | null>(null);
+  const [offline, setOffline] = useState(() => typeof navigator !== "undefined" && navigator.onLine === false);
+
+  useEffect(() => {
+    const goOffline = () => setOffline(true);
+    const goOnline = () => setOffline(false);
+    window.addEventListener("offline", goOffline);
+    window.addEventListener("online", goOnline);
+    return () => {
+      window.removeEventListener("offline", goOffline);
+      window.removeEventListener("online", goOnline);
+    };
+  }, []);
 
   const showToast = (msg: string, icon: "check" | "lock" = "check") => {
     setToast({ msg, icon });
@@ -1831,6 +1864,12 @@ export default function App() {
         >
           {t.skip}
         </a>
+        {offline && (
+          <div className="offline-banner" role="status" aria-live="polite">
+            <BadgeInfo size={15} aria-hidden="true" />
+            <span>{t.offlineMsg}</span>
+          </div>
+        )}
         <Header
           section={slug ? null : section}
           scrolled={scrolled}

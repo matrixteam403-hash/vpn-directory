@@ -376,8 +376,8 @@ html[dir="ltr"] .promo-sub-link:hover{transform:translateX(2px)}
 }
 .card-title>span{color:#91a89d;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .card-title strong mark{background:#22c55e33;color:inherit;border-radius:3px;padding:0 1px}
-@media (max-width:380px){
-  /* Long names such as "Shadowsocks Windows" need the full card width on small phones. */
+@media (max-width:1120px){
+  /* In two-column grids the name column is narrow: "Shadowsocks Windows" gets clipped, so wrap it to two lines. */
   .card-title strong{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 }
 .card-category{
@@ -542,6 +542,13 @@ html[dir="ltr"] .back-link:hover{transform:translateX(-2px)}
 }
 
 .download-content{padding:22px 24px 25px}
+.download-content:focus-visible{outline:2px solid #4ade80;outline-offset:-3px;border-radius:10px}
+
+.offline-banner{
+  position:relative;z-index:calc(var(--z-header) + 1);display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:9px 16px;background:#3a2b10;border-bottom:1px solid #6b5320;color:#f3dcaa;font-size:11.5px;line-height:1.7;text-align:center;
+}
+.offline-banner svg{flex-shrink:0;color:#f0c05a}
 .download-content--swap{animation:tabSwapIn .24s var(--ease-out) both}
 .download-platform-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
 .download-platform-title>div{display:flex;align-items:center;gap:9px}
