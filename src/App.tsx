@@ -1247,7 +1247,31 @@ function fileFormat(filename: string) {
   if (n.endsWith(".pkg.tar.zst") || n.endsWith(".zst")) return "ZST";
   if (n.endsWith(".tar.gz")) return "TGZ";
   if (n.endsWith(".7z")) return "7Z";
+  if (n.endsWith(".app.tar.gz")) return "APP";
+  // Release files also come as signatures, checksums and updater metadata. Name them, so the
+  // badge never says FILE for a file the user can read.
+  if (n.endsWith(".sig") || n.endsWith(".asc")) return "SIG";
+  if (n.endsWith(".sha256") || n.endsWith(".sha512") || n.endsWith(".sha1") || n.endsWith(".md5")) return "SUM";
+  if (n.endsWith(".yml") || n.endsWith(".yaml")) return "YML";
+  if (n.endsWith(".json")) return "JSON";
+  if (n.endsWith(".txt")) return "TXT";
+  if (n.endsWith(".ps1")) return "PS1";
+  if (n.endsWith(".sh")) return "SH";
   return "FILE";
+}
+// The file name is long, so the row shows the build part without the app name and version:
+// "Clash.Verge_1.2.3_x64-setup.exe" becomes "x64-setup.exe".
+function fileNameFromUrl(url: string) {
+  try {
+    const name = decodeURIComponent(new URL(url).pathname.split("/").pop() || "");
+    return name || url;
+  } catch {
+    return url;
+  }
+}
+function shortFileName(filename: string) {
+  const base = filename.replace(/^[^_]+_/, "");
+  return base.length >= 6 && base.length < filename.length ? base : filename;
 }
 function isRecommendedFile(filename: string, os: OS, allFiles: FileAsset[]) {
   const n = filename.toLowerCase();
@@ -1305,7 +1329,7 @@ function FileRow({ file, recommended }: { file: FileAsset; recommended?: boolean
           {recommended && <em className="file-rec-badge">{t.recommended}</em>}
         </strong>
         <small dir="ltr" title={file.name}>
-          {file.name}
+          {shortFileName(file.name)}
         </small>
       </span>
       <span className="file-version" dir="ltr">
@@ -1404,6 +1428,7 @@ function Detail({
   useEffect(() => {
     setSelectedOs(defaultOs());
     setCopied(false);
+    setFileQuery("");
   }, [app]);
   // On phones the OS tabs scroll sideways. Bring the selected tab into view so the user sees it.
   useEffect(() => {
@@ -1427,8 +1452,16 @@ function Detail({
   const files: FileAsset[] = appReleases.flatMap((release) =>
     release.assets.filter((file) => file.platform === platform).map((file) => ({ ...file, tag: release.tag })),
   );
+  // A short search inside the download panel of this app: it narrows the files of the selected OS.
+  const [fileQuery, setFileQuery] = useState("");
+  const fileTerm = normalize(fileQuery.trim());
+  const matchesFile = (name: string, label = "") =>
+    !fileTerm || normalize(`${name} ${label} ${fileFormat(name)} ${fileDescription(name, "", t)}`).includes(fileTerm);
+  const visibleFiles = files.filter((file) => matchesFile(file.name));
   const stores = storesFor(app, selectedOs);
   const directLinks = app.links.filter((link) => link.kind === "direct" && link.platform === platform);
+  const visibleDirectLinks = directLinks.filter((link) => matchesFile(link.url, linkLabel(link, lang)));
+  const optionsTotal = stores.length + directLinks.length + files.length;
   const specificGithub = app.links.filter((link) => link.kind === "github" && link.platform === platform);
   const githubLinks = specificGithub.length ? specificGithub : app.links.filter((link) => link.kind === "github" && !link.platform);
   const sources = app.links.filter((link) => ["github", "site", "telegram", "reference"].includes(link.kind));
@@ -1619,8 +1652,32 @@ function Detail({
                     <span className="green-dot" />
                     <h3>{t.dlFor} {osName(lang, selectedOs)}</h3>
                   </div>
-                  <span>{num(stores.length + directLinks.length + files.length, lang)} {t.paths}</span>
+                  <span>
+                    {fileTerm ? num(visibleFiles.length + visibleDirectLinks.length, lang) : num(optionsTotal, lang)} {t.paths}
+                  </span>
                 </div>
+                {(files.length > 2 || directLinks.length > 2) && (
+                  <div className="download-search">
+                    <Search size={15} aria-hidden="true" />
+                    <input
+                      type="search"
+                      value={fileQuery}
+                      onChange={(event) => setFileQuery(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") setFileQuery("");
+                      }}
+                      placeholder={t.downloadSearchPlaceholder}
+                      aria-label={t.downloadSearchPlaceholder}
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                    {fileQuery && (
+                      <button type="button" onClick={() => setFileQuery("")} aria-label={t.clearSearch}>
+                        <X size={14} />
+                      </button>
+                    )}
+                  </div>
+                )}
                 {stores.length > 0 && (
                   <>
                     <div className="download-label">{t.storesLabel}</div>
@@ -1643,19 +1700,19 @@ function Detail({
                       <span>{files.length ? t.filesFromGithub : t.filesFromSource}</span>
                     </div>
                     <div className="file-list">
-                      {directLinks.map((link) => (
+                      {visibleDirectLinks.map((link) => (
                         <a className="file-row" href={link.url} target="_blank" rel="noreferrer noopener" key={link.url}>
                           <span className="file-type">{fileFormat(link.url)}</span>
                           <span className="file-copy">
                             <strong>{linkLabel(link, lang) || t.directDl}</strong>
-                            <small>{t.directFrom}</small>
+                            <small dir="ltr" title={link.url}>{fileNameFromUrl(link.url)}</small>
                           </span>
                           <span className="file-download">
                             <ArrowDownToLine size={17} />
                           </span>
                         </a>
                       ))}
-                      {files.map((file) => (
+                      {visibleFiles.map((file) => (
                         <FileRow
                           key={file.url}
                           file={file}
@@ -1663,6 +1720,15 @@ function Detail({
                         />
                       ))}
                     </div>
+                    {fileTerm && visibleFiles.length + visibleDirectLinks.length === 0 && (
+                      <div className="download-search-empty">
+                        <CircleHelp size={18} aria-hidden="true" />
+                        <span>{t.downloadSearchEmpty(fileQuery.trim())}</span>
+                        <button type="button" onClick={() => setFileQuery("")}>
+                          {t.clearSearch}
+                        </button>
+                      </div>
+                    )}
                     {files.length > 0 && (
                       <p className="pinned-note">
                         <BadgeInfo size={15} /> {t.pinnedNote}
