@@ -11,6 +11,7 @@ import {
   ChevronDown,
   ChevronLeft,
   CircleHelp,
+  ListChecks,
   Copy,
   ExternalLink,
   FolderGit2,
@@ -639,7 +640,8 @@ function Home({
           <span>{t.warn}</span>
         </div>
 
-        <section className="intro-grid shell" aria-label={t.heroGuide}>
+        <section className="intro-grid shell" aria-labelledby="how-title">
+          <h2 id="how-title" className="sr-only">{t.heroGuide}</h2>
           {t.intro.map((step) => (
             <article className="intro-card" key={step.n}>
               <span className="intro-num" dir="ltr">{step.n}</span>
@@ -1198,9 +1200,12 @@ function Detail({
   const sources = app.links.filter((link) => ["github", "site", "telegram", "reference"].includes(link.kind));
   const osList = osOrder.filter((os) => app.os.includes(os) && !(os === "router" && app.os.includes("openwrt")));
   const onTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    // Tabs read along the text direction: in LTR, ArrowRight moves to the next tab.
+    const forward = document.documentElement.dir === "ltr" ? "ArrowRight" : "ArrowLeft";
+    const backward = document.documentElement.dir === "ltr" ? "ArrowLeft" : "ArrowRight";
     let next = index;
-    if (event.key === "ArrowLeft") next = (index + 1) % osList.length;
-    else if (event.key === "ArrowRight") next = (index - 1 + osList.length) % osList.length;
+    if (event.key === forward) next = (index + 1) % osList.length;
+    else if (event.key === backward) next = (index - 1 + osList.length) % osList.length;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = osList.length - 1;
     else return;
@@ -1438,6 +1443,17 @@ function Detail({
                 )}
               </div>
             </section>
+            <section className="install-guide" aria-labelledby="install-title">
+              <div className="tips-title">
+                <ListChecks size={19} />
+                <h2 id="install-title">{t.installTitle}</h2>
+              </div>
+              <ol>
+                {t.installSteps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </section>
             <section className="tips-panel">
               <div className="tips-title">
                 <CircleHelp size={19} />
@@ -1604,10 +1620,12 @@ export default function App() {
         showToast(dict[langRef.current].toastProtected, "lock");
       }
     };
+    // Help and UI text is free to copy; app details, filters and download data stay protected.
+    const freeCopy = "input, textarea, [data-allow-copy], .intro-card, .tips-panel, .install-guide, .site-footer, .empty-state, .alert, .availability-note, .pinned-note";
     const prevent = (e: Event) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
-      if (target.closest("input, textarea, [data-allow-copy]")) return;
+      if (target.closest(freeCopy)) return;
       e.preventDefault();
       notifyProtected();
     };
