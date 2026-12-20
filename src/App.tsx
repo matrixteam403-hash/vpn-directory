@@ -115,7 +115,7 @@ function sourceFilterLabel(filter: SourceFilter, t: Strings) {
   if (filter === "fresh") return t.sourceFresh;
   return t.allSources;
 }
-type SortMode = "default" | "name" | "platforms" | "direct" | "starred";
+type SortMode = "default" | "name" | "platforms" | "direct" | "starred" | "recent";
 type CatalogFilters = {
   query: string;
   os: OS | "all";
@@ -717,6 +717,11 @@ function Home({
     if (sort === "direct") {
       return [...matches].sort((a, b) => Number(hasReleaseFiles(b.name)) - Number(hasReleaseFiles(a.name)));
     }
+    if (sort === "recent") {
+      // Newest release first. Apps without a date always go last, never as if they were old or new.
+      const time = (name: string) => latestRelease(name)?.time ?? -Infinity;
+      return [...matches].sort((a, b) => time(b.name) - time(a.name) || a.name.localeCompare(b.name));
+    }
     return matches;
   }, [query, os, cat, sourceFilter, sort, favorites]);
 
@@ -907,6 +912,7 @@ function Home({
                 <option value="platforms">{t.sortPlatforms}</option>
                 <option value="direct">{t.sortDirect}</option>
                 <option value="starred">{t.sortStarred}</option>
+                <option value="recent">{t.sortRecent}</option>
               </select>
               <ChevronDown size={14} />
             </label>
@@ -1503,8 +1509,9 @@ function Detail({
   const tabsRef = useRef<HTMLDivElement>(null);
   const syncTabFade = (strip: HTMLElement) => {
     const max = strip.scrollWidth - strip.clientWidth;
-    strip.style.setProperty("--fade-start", max > 1 && strip.scrollLeft > 8 ? "28px" : "0px");
-    strip.style.setProperty("--fade-end", max > 1 && strip.scrollLeft < max - 8 ? "28px" : "0px");
+    // The width lives in CSS (--fade-size), so a phone breakpoint can make the fade smaller.
+    strip.style.setProperty("--fade-start", max > 1 && strip.scrollLeft > 8 ? "var(--fade-size)" : "0px");
+    strip.style.setProperty("--fade-end", max > 1 && strip.scrollLeft < max - 8 ? "var(--fade-size)" : "0px");
   };
   useEffect(() => {
     setSelectedOs(defaultOs());
@@ -1633,9 +1640,13 @@ function Detail({
                 <span>
                   <Layers3 size={14} /> {t.core} <b dir="ltr">{lang === "fa" ? app.core : app.coreEn}</b>
                 </span>
-                {latestRelease(app.name) && (
+                {latestRelease(app.name) ? (
                   <span title={t.releaseDateTitle}>
                     <Clock size={14} /> {t.updated} <b>{agoLabel(latestRelease(app.name)!.date, lang)}</b>
+                  </span>
+                ) : (
+                  <span className="detail-no-date" title={t.noDateWhy}>
+                    <Clock size={14} /> {t.noDate}
                   </span>
                 )}
               </div>
