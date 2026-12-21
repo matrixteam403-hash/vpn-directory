@@ -1035,7 +1035,7 @@ function Home({
             )}
             <div className="results-count" role="status" aria-live="polite" aria-atomic="true">
               <span>
-                <b>{num(results.length, lang)}</b> {lang === "en" && results.length === 1 ? "app found" : t.foundPrefix}
+                <b key={results.length} className="count-bump">{num(results.length, lang)}</b> {lang === "en" && results.length === 1 ? "app found" : t.foundPrefix}
                 <small className="results-total">
                   {` ${t.ofTotal} ${num(apps.length, lang)}`}
                 </small>
@@ -1075,7 +1075,10 @@ function Home({
           )}
 
           {results.length ? (
-            <div className="app-grid">
+            // Remounting the grid (and only the grid) on filter or sort change re-runs the card
+            // stagger, so the new order settles in instead of snapping. Typing in the search box
+            // keeps the key stable, so a query never replays the animation on every keystroke.
+            <div className="app-grid" key={os + "|" + cat + "|" + sourceFilter + "|" + sort}>
               {results.map((app, index) => (
                 <AppCard
                   key={app.name}
