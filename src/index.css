@@ -802,6 +802,8 @@ html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 var(--fade-
 .not-found svg{margin:auto;color:#4ade80}
 .not-found h1{font-size:22px;margin:0}
 .not-found a{font-size:13px;color:#4ade80}
+.not-found .nf-suggest{font-size:13px;color:#a3a3a3;margin:0}
+.not-found .nf-suggest a{color:#4ade80;text-decoration:underline;text-underline-offset:3px;margin-inline:2px}
 
 /* Team banner */
 .team-banner{

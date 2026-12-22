@@ -889,6 +889,9 @@ function Home({
                 onKeyDown={(event) => {
                   // Enter opens the top result so a keyboard user doesn't have to find the card.
                   if (event.key !== "Enter") return;
+                  // A Persian IME confirms its composition with Enter: that press must only
+                  // commit the word, never open a result. (isComposing or keyCode 229.)
+                  if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
                   const first = results[0];
                   if (!first) return;
                   onBeforeOpenApp();
@@ -2199,6 +2202,17 @@ export default function App() {
   // must resolve the same way as the link we generate, not land on "not found".
   const slug = hash.startsWith("#/apps/") ? slugify(decodeSlug(hash.slice("#/apps/".length))) : "";
   const selectedApp = slug ? apps.find((app) => slugify(app.name) === slug) : undefined;
+  // A typo slug like #/apps/hidify is one letter off from hiddify: point the visitor to the
+  // closest real apps instead of leaving them on a dead end.
+  const nearApps = useMemo(() => {
+    if (!slug) return [];
+    return apps
+      .map((app) => ({ app, s: slugify(app.name) }))
+      .filter((item) => item.s !== slug && item.s.length >= 4 && editDistance(slug, item.s) <= 2)
+      .sort((a, b) => editDistance(slug, a.s) - editDistance(slug, b.s) || a.s.length - b.s.length)
+      .slice(0, 3)
+      .map((item) => item.app);
+  }, [slug]);
 
   // Remember the last app page that was opened, so the list can offer a way back to it.
   useEffect(() => {
@@ -2336,6 +2350,17 @@ export default function App() {
           <main id="main-content" tabIndex={-1} key={`nf-${transitionKey}`} className="shell not-found page-enter">
             <Sparkles />
             <h1>{t.notFound}</h1>
+            {nearApps.length > 0 && (
+              <p className="nf-suggest">
+                {t.notFoundNear}{" "}
+                {nearApps.map((app, index) => (
+                  <span key={app.name}>
+                    {index > 0 && ", "}
+                    <a href={appHref(app)}>{app.name}</a>
+                  </span>
+                ))}
+              </p>
+            )}
             <a href="#/">{t.notFoundBack}</a>
           </main>
         ) : null}
