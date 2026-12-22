@@ -2186,7 +2186,13 @@ export default function App() {
     const description = selectedApp
       ? t.metaDescApp(selectedApp.name, lang === "fa" ? selectedApp.desc : selectedApp.descEn)
       : t.metaDesc;
-    document.title = selectedApp ? t.titleApp(selectedApp.name) : t.titleHome;
+    // An unknown slug renders the "not found" page; the tab title must match it,
+    // not the home title, or a bookmarked dead link looks like the whole directory.
+    document.title = selectedApp
+      ? t.titleApp(selectedApp.name)
+      : slug
+        ? t.titleNotFound
+        : t.titleHome;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
     document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
@@ -2213,7 +2219,7 @@ export default function App() {
       });
       document.head.appendChild(script);
     }
-  }, [selectedApp, t, lang]);
+  }, [selectedApp, slug, t, lang]);
 
   const scrollTo = (id: string) => {
     if (id === "guide" || id === "team") setSection(id);

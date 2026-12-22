@@ -631,10 +631,15 @@ html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 var(--fade-
 .download-content{padding:22px 24px 25px}
 .download-content:focus-visible{outline:2px solid #4ade80;outline-offset:-3px;border-radius:10px}
 
+/* The banner slides down from behind the top edge instead of popping in: the layout shift is
+   unavoidable (it sits in flow), so the motion tells the content that it moved for a reason.
+   Reduced-motion users get the plain, instant version from the global block. */
 .offline-banner{
   position:relative;z-index:calc(var(--z-header) + 1);display:flex;align-items:center;justify-content:center;gap:8px;
   padding:9px 16px;background:#3a2b10;border-bottom:1px solid #6b5320;color:#f3dcaa;font-size:11.5px;line-height:1.7;text-align:center;
+  animation:offline-in .3s var(--ease-out) both;
 }
+@keyframes offline-in{from{transform:translateY(-110%);opacity:0}to{transform:translateY(0);opacity:1}}
 .offline-banner svg{flex-shrink:0;color:#f0c05a}
 .download-content--swap{animation:tabSwapIn .24s var(--ease-out) both}
 .download-platform-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
