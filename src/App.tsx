@@ -769,7 +769,11 @@ function Home({
     return { platforms: platformSet.size, directFiles: releaseFiles + directLinks };
   }, []);
 
-  const active = os !== "all" || cat !== "all" || sourceFilter !== "all" || query !== "" || sort !== "default";
+  // A space-only query is "no query": it must not count as an active filter or draw a «» chip.
+  const active = os !== "all" || cat !== "all" || sourceFilter !== "all" || query.trim() !== "" || sort !== "default";
+  // The chip row holds only one-click-removable filters. A sort-only state must not render an
+  // empty group: that leaves a phantom 16px gap and an ARIA group with nothing in it.
+  const hasFilterChips = os !== "all" || cat !== "all" || sourceFilter !== "all" || query.trim() !== "";
   const clear = () => setFilters(defaultFilters);
 
   const quickSelectOs = (targetOs: OS) => {
@@ -1064,7 +1068,7 @@ function Home({
             </div>
           </div>
 
-          {active && (
+          {hasFilterChips && (
             <div className="active-filters" role="group" aria-label={t.activeFilters}>
               {os !== "all" && (
                 <button type="button" style={{ animationDelay: "0ms" }} aria-label={t.removeFilter(osName(lang, os))} onClick={() => setOs("all")}>
@@ -1082,9 +1086,10 @@ function Home({
                   <X size={12} aria-hidden="true" />
                 </button>
               )}
-              {query && (
-                <button type="button" style={{ animationDelay: "150ms" }} aria-label={t.removeFilter(query)} onClick={() => setQuery("")}>
-                  {t.fQuery} «{query}» <X size={12} aria-hidden="true" />
+                            {query.trim() && (
+                <button type="button" style={{ animationDelay: "150ms" }} aria-label={t.removeFilter(query.trim())} onClick={() => setQuery("")}
+>
+                  {t.fQuery} «{query.trim()}» <X size={12} aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -1615,6 +1620,9 @@ function Detail({
       setCopied(true);
       onToast(t.toastCopied, "check");
       window.setTimeout(() => setCopied(false), 2200);
+    } else {
+      // A denied clipboard (or a non-secure context) used to fail silently: say what happened.
+      onToast(t.toastCopyFail, "lock");
     }
   };
 
@@ -2081,9 +2089,10 @@ export default function App() {
       if (nextHash.startsWith("#/apps/")) {
         // Move focus to the new page so keyboard and screen-reader users start at its top.
         window.requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }));
-      } else if (savedScrollY.current !== null) {
+      } else {
         // Returning from an app page drops focus onto <body>; move it back to the top of the
-        // list so a keyboard user doesn't have to tab through the whole page again.
+        // list so a keyboard user doesn't have to tab through the whole page again. This holds
+        // even without a saved scroll position (the detail page was reached by deep link).
         window.requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }));
       }
     };
@@ -2200,7 +2209,11 @@ export default function App() {
 
   // Normalize the slug (lowercase, dashes): a hand-typed or bookmarked URL like #/apps/Orbot
   // must resolve the same way as the link we generate, not land on "not found".
-  const slug = hash.startsWith("#/apps/") ? slugify(decodeSlug(hash.slice("#/apps/".length))) : "";
+  // A shared or hand-typed URL can carry a query or a second fragment inside the hash
+  // (#/apps/v2rayng?x=1): that part is not the slug, so cut it off before normalizing.
+  const slug = hash.startsWith("#/apps/")
+    ? slugify(decodeSlug(hash.slice("#/apps/".length).split(/[?#]/)[0]))
+    : "";
   const selectedApp = slug ? apps.find((app) => slugify(app.name) === slug) : undefined;
   // A typo slug like #/apps/hidify is one letter off from hiddify: point the visitor to the
   // closest real apps instead of leaving them on a dead end.
