@@ -886,6 +886,14 @@ function Home({
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  // Enter opens the top result so a keyboard user doesn't have to find the card.
+                  if (event.key !== "Enter") return;
+                  const first = results[0];
+                  if (!first) return;
+                  onBeforeOpenApp();
+                  window.location.hash = appHref(first);
+                }}
                 placeholder={t.searchPlaceholder}
               />
               {query ? (
@@ -1564,7 +1572,6 @@ function Detail({
   const stores = storesFor(app, selectedOs);
   const directLinks = app.links.filter((link) => link.kind === "direct" && link.platform === platform);
   const visibleDirectLinks = directLinks.filter((link) => matchesFile(link.url, linkLabel(link, lang)));
-  const optionsTotal = stores.length + directLinks.length + files.length;
   const specificGithub = app.links.filter((link) => link.kind === "github" && link.platform === platform);
   const githubLinks = specificGithub.length ? specificGithub : app.links.filter((link) => link.kind === "github" && !link.platform);
   const sources = app.links.filter((link) => ["github", "site", "telegram", "reference"].includes(link.kind));
@@ -1765,7 +1772,9 @@ function Detail({
                     <h3>{t.dlFor} {osName(lang, selectedOs)}</h3>
                   </div>
                   <span>
-                    {fileTerm ? num(visibleFiles.length + visibleDirectLinks.length, lang) : num(optionsTotal, lang)} {t.paths}
+                    {/* Count the rows actually shown below: a file filter keeps the store buttons visible, so
+                        counting only the filtered files made the counter disagree with the list. */}
+                    {num(stores.length + visibleFiles.length + visibleDirectLinks.length, lang)} {t.paths}
                   </span>
                 </div>
                 {(files.length > 2 || directLinks.length > 2) && (
