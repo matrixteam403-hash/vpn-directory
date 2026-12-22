@@ -320,6 +320,17 @@ html[dir="ltr"] .promo-sub-link:hover{transform:translateX(2px)}
 .source-filter button:hover{border-color:#50545d;color:#e6e6e7}
 .source-filter button.active{border-color:#22c55e;background:#212326;color:#4ade80;font-weight:700}
 .source-filter button.active svg,.source-filter button.active small{color:#4ade80}
+/* The filter strips scroll horizontally on narrow screens. A soft fade at the end edge makes a
+   clipped pill read as a scroll cue instead of a hard cut or a stray blob. The end edge is left
+   in RTL and right in LTR. */
+.platform-filter,.category-filter,.source-filter{
+  -webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 26px),transparent 100%);
+  mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 26px),transparent 100%);
+}
+[dir="rtl"] .platform-filter,[dir="rtl"] .category-filter,[dir="rtl"] .source-filter{
+  -webkit-mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 26px),transparent 100%);
+  mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 26px),transparent 100%);
+}
 
 .results-count{color:var(--ink-muted);font-size:12px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding-top:6px;flex-shrink:1;min-width:0;max-width:100%}
 .results-count>span{min-width:0}
@@ -327,6 +338,7 @@ html[dir="ltr"] .promo-sub-link:hover{transform:translateX(2px)}
 .results-count button{
   display:inline-flex;align-items:center;gap:4px;color:#f5b0a4;font-size:11px;
   border:1px solid #57322e;background:#261614;border-radius:7px;padding:6px 10px;min-height:32px;
+  animation:chip-in .2s var(--ease-out) both;
 }
 .results-count button:hover{background:#341c1a;color:#ffd0c8}
 
@@ -837,9 +849,11 @@ html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 var(--fade-
   height:46px;padding:0 16px;border-radius:99px;border:1px solid #646973;background:rgba(20,42,30,.95);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   color:#ebeced;box-shadow:0 12px 28px #0007;align-items:center;gap:7px;font-size:12px;font-weight:700;
-  animation:fabIn .28s var(--ease-out) both;transition:color,border-color,background-color,background,box-shadow,transform,opacity var(--dur-fast);
+  opacity:0;pointer-events:none;transform:translateY(12px);
+  transition:color var(--dur-fast),border-color var(--dur-fast),background-color var(--dur-fast),background var(--dur-fast),box-shadow var(--dur-fast),transform .28s var(--ease-out),opacity .28s var(--ease-out);
 }
 .float-nav:hover{background:#2d2f33;color:#f4f4f5;transform:translateY(-2px)}
+.float-nav--on{opacity:1;pointer-events:auto;transform:none}
 .scroll-top-btn{
   position:fixed;z-index:48;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);
   width:44px;height:44px;border-radius:12px;border:1px solid #45484f;background:rgba(16,30,23,.92);
@@ -937,7 +951,9 @@ html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 var(--fade-
   .filter-block{margin-top:16px}
   .platform-filter button{min-height:44px;padding:8px 12px}
   .results-bar{align-items:flex-start;flex-wrap:wrap;padding:14px 0}
-  .filter-pills-group{width:100%}
+  /* flex:1 alone means basis 0%, so the group only ever gets the line's leftover space and the
+     strip can collapse to a sliver. Take the whole first line; count + last-visit share the next. */
+  .filter-pills-group{flex:0 0 100%;width:100%}
   .category-filter,.source-filter{width:100%}
   .category-filter button,.source-filter button{min-height:40px}
   .category-filter button:first-child{padding-right:4px}
@@ -993,6 +1009,9 @@ html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 var(--fade-
   .mobile-nav button span{display:none}
   .mobile-nav button{padding:8px 10px}
   .header-link{padding:8px 10px;font-size:11px}
+  /* On phones the last-visit pill drops its "آخرین بازدید:" label and keeps icon + name + arrow,
+     so the source filter strip beside it keeps room for the second pill. */
+  .last-visit__label{display:none}
 }
 
 @media (max-width:390px){

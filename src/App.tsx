@@ -1029,7 +1029,7 @@ function Home({
             {lastVisit && apps.some((app) => app.name === lastVisit.name) && (
               <a className="last-visit" href={appHref(apps.find((app) => app.name === lastVisit.name)!)}>
                 <Clock size={13} aria-hidden="true" />
-                {t.lastVisited} <b>{lastVisit.name}</b>
+                <span className="last-visit__label">{t.lastVisited}</span> <b>{lastVisit.name}</b>
                 <ArrowRight size={13} aria-hidden="true" className="last-visit__go" />
               </a>
             )}
@@ -1051,23 +1051,23 @@ function Home({
           {active && (
             <div className="active-filters" role="group" aria-label={t.activeFilters}>
               {os !== "all" && (
-                <button type="button" aria-label={t.removeFilter(osName(lang, os))} onClick={() => setOs("all")}>
+                <button type="button" style={{ animationDelay: "0ms" }} aria-label={t.removeFilter(osName(lang, os))} onClick={() => setOs("all")}>
                   {t.fOs} {osName(lang, os)} <X size={12} aria-hidden="true" />
                 </button>
               )}
               {cat !== "all" && (
-                <button type="button" aria-label={t.removeFilter(catName(lang, cat))} onClick={() => setCat("all")}>
+                <button type="button" style={{ animationDelay: "50ms" }} aria-label={t.removeFilter(catName(lang, cat))} onClick={() => setCat("all")}>
                   {t.fCat} {catName(lang, cat)} <X size={12} aria-hidden="true" />
                 </button>
               )}
               {sourceFilter !== "all" && (
-                <button type="button" aria-label={t.removeFilter(sourceFilterLabel(sourceFilter, t))} onClick={() => setSourceFilter("all")}>
+                <button type="button" style={{ animationDelay: "100ms" }} aria-label={t.removeFilter(sourceFilterLabel(sourceFilter, t))} onClick={() => setSourceFilter("all")}>
                   {t.fSource} {sourceFilterLabel(sourceFilter, t)}{" "}
                   <X size={12} aria-hidden="true" />
                 </button>
               )}
               {query && (
-                <button type="button" aria-label={t.removeFilter(query)} onClick={() => setQuery("")}>
+                <button type="button" style={{ animationDelay: "150ms" }} aria-label={t.removeFilter(query)} onClick={() => setQuery("")}>
                   {t.fQuery} «{query}» <X size={12} aria-hidden="true" />
                 </button>
               )}
@@ -1992,6 +1992,9 @@ export default function App() {
   const [filters, setFilters] = useState<CatalogFilters>(defaultFilters);
   const [scrolled, setScrolled] = useState(false);
   const [showTop, setShowTop] = useState(false);
+  // The fixed back pill appears after a short scroll: at the top of the detail page it would
+  // cover the OS tabs strip on phones, and the back link in the hero is visible anyway.
+  const [navOn, setNavOn] = useState(false);
   const [toast, setToast] = useState<{ msg: string; icon: "check" | "lock" } | null>(null);
   const toastTimer = useRef<number | null>(null);
   const lastProtectToast = useRef(0);
@@ -2070,6 +2073,7 @@ export default function App() {
       const y = window.scrollY;
       setScrolled(y > 12);
       setShowTop(y > 480);
+      setNavOn(y > 240);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -2275,7 +2279,13 @@ export default function App() {
         ) : null}
 
         {slug && selectedApp && (
-          <button type="button" className="float-nav" onClick={onBack} aria-label={t.floatNavAria}>
+          <button
+            type="button"
+            className={navOn ? "float-nav float-nav--on" : "float-nav"}
+            onClick={onBack}
+            aria-label={t.floatNavAria}
+            tabIndex={navOn ? 0 : -1}
+          >
             <ArrowLeft size={16} className="dir-flip" />
             <span>{t.floatNav}</span>
           </button>
