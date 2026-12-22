@@ -715,6 +715,7 @@ html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 var(--fade-
 .file-row+.file-row{border-top:1px solid #2d2f33}
 .file-row:hover{background:#222326}
 .file-row--recommended{background:#18191b}
+.file-row-anchor{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none}
 .file-type{
   width:44px;height:44px;display:grid;place-items:center;border-radius:10px;
   border:1px solid #454950;background:#282a2d;color:#4ade80;font:700 10px Arial,sans-serif;flex-shrink:0;
@@ -869,16 +870,19 @@ html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 var(--fade-
   animation:fabIn .26s var(--ease-out) both;transition:color,border-color,background-color,background,box-shadow,transform,opacity var(--dur-fast);
 }
 .scroll-top-btn:hover{border-color:#63db8f;background:#26272a;transform:translateY(-2px)}
+.toast-region{
+  position:fixed;z-index:var(--z-toast);left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);
+  transform:translateX(-50%);pointer-events:none;
+}
 .toast-pill{
-  position:fixed;z-index:var(--z-toast);left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);
   display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:99px;
   border:1px solid #646974;background:rgba(15,32,23,.96);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   color:#ecedee;font-size:12px;font-weight:600;box-shadow:0 14px 36px #0008;
-  animation:toastIn .25s var(--ease-out) both;pointer-events:none;white-space:nowrap;
+  animation:toastIn .25s var(--ease-out) both;white-space:nowrap;
 }
 .toast-pill svg{color:#4ade80}
-@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 @media (max-width:1120px){
   .shell{width:min(100% - 48px,1290px)}
@@ -1020,6 +1024,10 @@ html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 var(--fade-
   /* On phones the last-visit pill drops its "آخرین بازدید:" label and keeps icon + name + arrow,
      so the source filter strip beside it keeps room for the second pill. */
   .last-visit__label{display:none}
+  /* Narrow screens: keep the toast above the floating scroll-top / back buttons, and let
+     long messages wrap instead of running under them. */
+  .toast-region{bottom:calc(env(safe-area-inset-bottom,0px) + 82px)}
+  .toast-pill{max-width:calc(100vw - 24px);white-space:normal;text-align:center;line-height:1.7}
 }
 
 @media (max-width:390px){

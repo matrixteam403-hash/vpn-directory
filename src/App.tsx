@@ -647,8 +647,9 @@ function Home({
     const onKey = (event: KeyboardEvent) => {
       const native = event as KeyboardEvent & { isComposing?: boolean; keyCode?: number };
       if (native.isComposing || native.keyCode === 229) return;
-      const target = event.target as HTMLElement | null;
-      const isTyping = Boolean(target?.closest("input, textarea, select, [contenteditable='true']"));
+      // The keydown target can be document/window when nothing focusable is active.
+      const target = event.target;
+      const isTyping = target instanceof Element && Boolean(target.closest("input, textarea, select, [contenteditable='true']"));
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -1047,7 +1048,7 @@ function Home({
               </div>
             </div>
             {lastVisit && apps.some((app) => app.name === lastVisit.name) && (
-              <a className="last-visit" href={appHref(apps.find((app) => app.name === lastVisit.name)!)}>
+              <a className="last-visit" href={appHref(apps.find((app) => app.name === lastVisit.name)!)} onClick={onBeforeOpenApp}>
                 <Clock size={13} aria-hidden="true" />
                 <span className="last-visit__label">{t.lastVisited}</span> <b>{lastVisit.name}</b>
                 <ArrowRight size={13} aria-hidden="true" className="last-visit__go" />
@@ -1418,34 +1419,32 @@ function fileDescription(filename: string, releaseTag: string, t: Strings) {
 function FileRow({ file, recommended }: { file: FileAsset; recommended?: boolean }) {
   const { t } = useL();
   return (
-    <a
-      className={`file-row ${recommended ? "file-row--recommended" : ""}`}
-      href={file.url}
-      target="_blank"
-      rel="noreferrer noopener"
-    >
-      <span className="file-type">{fileFormat(file.name)}</span>
-      <span className="file-copy">
-        <strong>
-          {fileDescription(file.name, file.tag, t)}
-          {recommended && <em className="file-rec-badge">{t.recommended}</em>}
-        </strong>
-        <small dir="ltr" title={file.name}>
-          {shortFileName(file.name)}
-        </small>
-      </span>
-      <span className="file-version" dir="ltr">
-        {file.tag}
-      </span>
-      {isChecksumFile(file.name) ? (
-        <CopyChecksumButton value={file.name} />
-      ) : (
-        <span className="file-download">
-          <ArrowDownToLine size={17} aria-hidden="true" />
-          <span className="sr-only">{t.fileDownload}</span>
+    <div className={`file-row ${recommended ? "file-row--recommended" : ""}`}>
+      <a className="file-row-anchor" href={file.url} target="_blank" rel="noreferrer noopener">
+        <span className="file-type">{fileFormat(file.name)}</span>
+        <span className="file-copy">
+          <strong>
+            {fileDescription(file.name, file.tag, t)}
+            {recommended && <em className="file-rec-badge">{t.recommended}</em>}
+          </strong>
+          <small dir="ltr" title={file.name}>
+            {shortFileName(file.name)}
+          </small>
         </span>
-      )}
-    </a>
+        <span className="file-version" dir="ltr">
+          {file.tag}
+        </span>
+        {!isChecksumFile(file.name) && (
+          <span className="file-download">
+            <ArrowDownToLine size={17} aria-hidden="true" />
+            <span className="sr-only">{t.fileDownload}</span>
+          </span>
+        )}
+      </a>
+      {/* The copy button stays a sibling of the row link: a <button> inside an <a> is
+          invalid nesting (extra tab stop, and the click can navigate too). */}
+      {isChecksumFile(file.name) && <CopyChecksumButton value={file.name} />}
+    </div>
   );
 }
 
@@ -2131,9 +2130,12 @@ export default function App() {
         // not-found page Escape means "back". The file search consumes its own Escape while it
         // still has text, so only an empty search (or any other focus) triggers the return.
         if (window.location.hash.startsWith("#/apps/")) {
-          const node = (event.target as HTMLElement | null)?.closest(
-            "input, textarea, select, [contenteditable='true']",
-          );
+          // The keydown target can be document/window when nothing focusable is active.
+          const keyTarget = event.target;
+          const node =
+            keyTarget instanceof Element
+              ? keyTarget.closest("input, textarea, select, [contenteditable='true']")
+              : null;
           if (!node || node.matches(".download-search input")) {
             event.preventDefault();
             window.location.hash = "#/";
@@ -2179,16 +2181,14 @@ export default function App() {
     // Help and UI text is free to copy; app details, filters and download data stay protected.
     const freeCopy = "input, textarea, [data-allow-copy], .intro-card, .tips-panel, .install-guide, .site-footer, .empty-state, .alert, .availability-note, .pinned-note";
     const prevent = (e: Event) => {
-      const target = e.target as HTMLElement | null;
-      if (!target) return;
-      if (target.closest(freeCopy)) return;
+      const target = e.target;
+      if (target instanceof Element && target.closest(freeCopy)) return;
       e.preventDefault();
       notifyProtected();
     };
     const onContext = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (!target) return;
-      if (target.closest("input, textarea, a[href], button, [data-allow-copy]")) return;
+      const target = e.target;
+      if (target instanceof Element && target.closest("input, textarea, a[href], button, [data-allow-copy]")) return;
       e.preventDefault();
     };
     const onDragStart = (e: DragEvent) => {
@@ -2403,12 +2403,17 @@ export default function App() {
           </button>
         )}
 
-        {toast && (
-          <div className="toast-pill" role="status" aria-live="polite">
-            {toast.icon === "check" ? <Check size={14} /> : <Lock size={14} />}
-            <span>{toast.msg}</span>
-          </div>
-        )}
+        {/* The live region stays mounted so screen readers announce every toast, including
+            the first one (a role=status element created together with its text is often
+            skipped). The animated pill lives inside it. */}
+        <div className="toast-region" role="status" aria-live="polite">
+          {toast && (
+            <div className="toast-pill" key={toast.msg}>
+              {toast.icon === "check" ? <Check size={14} /> : <Lock size={14} />}
+              <span>{toast.msg}</span>
+            </div>
+          )}
+        </div>
       </div>
     </LangCtx.Provider>
   );
