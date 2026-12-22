@@ -2069,6 +2069,10 @@ export default function App() {
       if (nextHash.startsWith("#/apps/")) {
         // Move focus to the new page so keyboard and screen-reader users start at its top.
         window.requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }));
+      } else if (savedScrollY.current !== null) {
+        // Returning from an app page drops focus onto <body>; move it back to the top of the
+        // list so a keyboard user doesn't have to tab through the whole page again.
+        window.requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }));
       }
     };
     window.addEventListener("hashchange", onHash);
@@ -2182,7 +2186,9 @@ export default function App() {
     };
   }, []);
 
-  const slug = hash.startsWith("#/apps/") ? decodeSlug(hash.slice("#/apps/".length)) : "";
+  // Normalize the slug (lowercase, dashes): a hand-typed or bookmarked URL like #/apps/Orbot
+  // must resolve the same way as the link we generate, not land on "not found".
+  const slug = hash.startsWith("#/apps/") ? slugify(decodeSlug(hash.slice("#/apps/".length))) : "";
   const selectedApp = slug ? apps.find((app) => slugify(app.name) === slug) : undefined;
 
   // Remember the last app page that was opened, so the list can offer a way back to it.
