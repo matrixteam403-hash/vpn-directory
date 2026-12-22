@@ -949,8 +949,9 @@ html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 var(--fade-
   .heading-counter b{font-size:13px}
   .search-row{grid-template-columns:1fr;gap:8px}
   .search-box{height:50px}
-  /* 16px stops iOS from zooming the page when the field gets focus. */
+  /* 16px stops iOS from zooming the page when a form control gets focus. */
   .search-box input{font-size:16px;min-height:44px}
+  .sort-box select,.download-search input{font-size:16px}
   .search-box kbd{display:none}
   .sort-box{height:46px}
   .filter-block{margin-top:16px}

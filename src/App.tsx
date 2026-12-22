@@ -1776,7 +1776,13 @@ function Detail({
                       value={fileQuery}
                       onChange={(event) => setFileQuery(event.target.value)}
                       onKeyDown={(event) => {
-                        if (event.key === "Escape") setFileQuery("");
+                        if (event.key !== "Escape") return;
+                        if (fileQuery) {
+                          // First press clears; don't let the app-level "back" fire on the same
+                          // press. With an empty search the event bubbles and Escape goes back.
+                          event.stopPropagation();
+                          setFileQuery("");
+                        }
                       }}
                       placeholder={t.downloadSearchPlaceholder}
                       aria-label={t.downloadSearchPlaceholder}
@@ -2095,6 +2101,21 @@ export default function App() {
   // apps. event.code is layout independent, so a Persian keyboard layout works too.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.altKey && !event.ctrlKey && !event.metaKey) {
+        // The catalog's own Escape handler is gone here (Home is unmounted), so on an app or
+        // not-found page Escape means "back". The file search consumes its own Escape while it
+        // still has text, so only an empty search (or any other focus) triggers the return.
+        if (window.location.hash.startsWith("#/apps/")) {
+          const node = (event.target as HTMLElement | null)?.closest(
+            "input, textarea, select, [contenteditable='true']",
+          );
+          if (!node || node.matches(".download-search input")) {
+            event.preventDefault();
+            window.location.hash = "#/";
+          }
+        }
+        return;
+      }
       if (!event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.code === "KeyL") {
         event.preventDefault();
