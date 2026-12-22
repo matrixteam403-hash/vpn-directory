@@ -97,6 +97,11 @@ function isFresh(appName: string, now = Date.now()) {
   const latest = latestRelease(appName);
   return Boolean(latest) && now - latest!.time <= FRESH_DAYS * 864e5;
 }
+// CSS `scroll-behavior` cannot stop smooth scrolling driven from JavaScript (scrollTo and
+// scrollIntoView take their behavior explicitly), so when the user prefers reduced motion
+// every programmatic smooth scroll falls back to an instant jump.
+const scrollFx = (): ScrollBehavior =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 // "8 days ago" in both languages, with Persian digits on the Persian page.
 function agoLabel(date: string, lang: Lang) {
   const days = Math.max(0, Math.floor((Date.now() - Date.parse(date)) / 864e5));
@@ -647,11 +652,11 @@ function Home({
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+        document.getElementById("catalog")?.scrollIntoView({ behavior: scrollFx() });
         inputRef.current?.focus();
       } else if (event.key === "/" && !isTyping) {
         event.preventDefault();
-        document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+        document.getElementById("catalog")?.scrollIntoView({ behavior: scrollFx() });
         inputRef.current?.focus();
       } else if (event.key === "Escape" && (document.activeElement === inputRef.current || query)) {
         // Escape clears the search from anywhere, so a keyboard user is never stuck with a hidden filter.
@@ -769,7 +774,7 @@ function Home({
 
   const quickSelectOs = (targetOs: OS) => {
     setOs(targetOs);
-    document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("catalog")?.scrollIntoView({ behavior: scrollFx() });
   };
 
   return (
@@ -795,14 +800,14 @@ function Home({
               <button
                 type="button"
                 className="hero-action primary"
-                onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}
+                onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: scrollFx() })}
               >
                 {t.heroBrowse} <ArrowDown size={15} />
               </button>
               <button
                 type="button"
                 className="hero-action secondary"
-                onClick={() => document.getElementById("guide")?.scrollIntoView({ behavior: "smooth" })}
+                onClick={() => document.getElementById("guide")?.scrollIntoView({ behavior: scrollFx() })}
               >
                 {t.heroGuide}
               </button>
@@ -1546,6 +1551,12 @@ function Detail({
   );
   // A short search inside the download panel of this app: it narrows the files of the selected OS.
   const [fileQuery, setFileQuery] = useState("");
+  // The file filter belongs to the OS tab it was typed in. Clearing it on tab switch stops a
+  // stale query from filtering (or emptying) the new tab's list while its search box may not
+  // even be rendered there (tabs with two or fewer options hide the box).
+  useEffect(() => {
+    setFileQuery("");
+  }, [selectedOs]);
   const fileTerm = normalize(fileQuery.trim());
   const matchesFile = (name: string, label = "") =>
     !fileTerm || normalize(`${name} ${label} ${fileFormat(name)} ${fileDescription(name, "", t)}`).includes(fileTerm);
@@ -2090,11 +2101,20 @@ export default function App() {
         setLang((l) => (l === "fa" ? "en" : "fa"));
       } else if (event.code === "KeyH") {
         event.preventDefault();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: scrollFx() });
       } else if (event.code === "KeyS") {
         event.preventDefault();
+        const onDetailPage = window.location.hash.startsWith("#/apps/");
         setFilters((f) => ({ ...f, sourceFilter: f.sourceFilter === "favorites" ? "all" : "favorites" }));
-        document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+        if (onDetailPage) {
+          // The catalog lives on the list page: going straight to it would scroll nowhere, so
+          // the shortcut returns to the list first and then lands on the results.
+          window.location.hash = "#/";
+        }
+        window.setTimeout(
+          () => document.getElementById("catalog")?.scrollIntoView({ behavior: scrollFx() }),
+          onDetailPage ? 120 : 0,
+        );
       }
     };
     window.addEventListener("keydown", onKey);
@@ -2201,9 +2221,9 @@ export default function App() {
     if (slug) {
       savedScrollY.current = null;
       window.location.hash = "#/";
-      window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 120);
+      window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: scrollFx() }), 120);
     } else {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById(id)?.scrollIntoView({ behavior: scrollFx() });
     }
   };
 
@@ -2295,7 +2315,7 @@ export default function App() {
           <button
             type="button"
             className="scroll-top-btn"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            onClick={() => window.scrollTo({ top: 0, behavior: scrollFx() })}
             aria-label={t.backTop}
             title={t.backTop}
           >

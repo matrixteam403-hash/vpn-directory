@@ -1233,8 +1233,6 @@ html[dir="ltr"] .guide-strip>a{margin-left:auto}
   .team-banner{border-radius:20px}
   .site-footer{margin-top:32px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-
 
 /* Final polish: hero trust points, OS counts, guide hint, mobile guide */
 .hero-points{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 0 0;padding:0;color:rgba(255,255,255,.88);font-size:12px;font-weight:500}
