@@ -1525,6 +1525,7 @@ function Detail({
   starRank,
   starCount,
   onMoveStar,
+  onStar,
 }: {
   app: ClientApp;
   initialOs?: string;
@@ -1534,6 +1535,7 @@ function Detail({
   starRank: number;
   starCount: number;
   onMoveStar: (direction: -1 | 1) => void;
+  onStar: (name: string) => void;
 }) {
   const { lang, t } = useL();
   const defaultOs = (): OS => {
@@ -1759,10 +1761,25 @@ function Detail({
                 );
               })}
             </div>
-            <button className="copy-link" type="button" onClick={onCopy} data-allow-copy>
-              {copied ? <Check size={15} /> : <Copy size={15} />}
-              {copied ? t.copied : t.copyLink}
-            </button>
+            <div className="detail-hero-actions">
+              {/* The detail page used to be the only place with no way to star an app: users
+                  had to go back to the list to star a client they were reading about. */}
+              <button
+                className={starred ? "star-toggle star-toggle--on" : "star-toggle"}
+                type="button"
+                aria-pressed={starred}
+                aria-label={starred ? t.unstarApp(app.name) : t.starApp(app.name)}
+                title={starred ? t.unstarApp(app.name) : t.starApp(app.name)}
+                onClick={() => onStar(app.name)}
+              >
+                <Star size={15} aria-hidden="true" fill={starred ? "currentColor" : "none"} />
+                {starred ? t.unstarApp(app.name) : t.starApp(app.name)}
+              </button>
+              <button className="copy-link" type="button" onClick={onCopy} data-allow-copy>
+                {copied ? <Check size={15} /> : <Copy size={15} />}
+                {copied ? t.copied : t.copyLink}
+              </button>
+            </div>
           </div>
         </section>
 
@@ -2006,7 +2023,7 @@ function Detail({
               </div>
               <div>
                 <span>{t.rowPlatforms}</span>
-                <b>{t.items(app.os.length)}</b>
+                <b>{t.items(osList.length)}</b>
               </div>
               <p>
                 <ShieldCheck size={16} /> {t.infoNote}
@@ -2417,6 +2434,7 @@ export default function App() {
               starRank={favorites.indexOf(selectedApp.name)}
               starCount={favorites.length}
               onMoveStar={(direction) => moveFavorite(selectedApp.name, direction)}
+              onStar={toggleFavorite}
             />
           </div>
         ) : slug ? (

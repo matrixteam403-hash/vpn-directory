@@ -463,7 +463,7 @@ const en: Strings = {
   rowCore: "Core",
   rowPrice: "Price",
   rowPlatforms: "Platforms",
-  items: (n: number) => `${num(n, "en")} items`,
+  items: (n: number) => (n === 1 ? "1 item" : `${num(n, "en")} items`),
   infoNote: "Check the final details and license of each app at the project source.",
   sourcesTitle: "App sources",
   safetyNote: "Download from trusted sources. Public servers and configs belong to third parties.",
