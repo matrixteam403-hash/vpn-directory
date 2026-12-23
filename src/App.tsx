@@ -114,8 +114,8 @@ type FileAsset = Release["assets"][number] & { tag: string };
 type SourceFilter = "all" | "play" | "appstore" | "github-files" | "favorites" | "fresh";
 function sourceFilterLabel(filter: SourceFilter, t: Strings) {
   if (filter === "github-files") return t.sourceGithub;
-  if (filter === "play") return "Google Play";
-  if (filter === "appstore") return "App Store";
+  if (filter === "play") return t.sourcePlay;
+  if (filter === "appstore") return t.sourceAppstore;
   if (filter === "favorites") return t.sourceFavorites;
   if (filter === "fresh") return t.sourceFresh;
   return t.allSources;
@@ -1009,7 +1009,7 @@ function Home({
                   aria-pressed={sourceFilter === "play"}
                   onClick={() => setSourceFilter(sourceFilter === "play" ? "all" : "play")}
                 >
-                  <PlayIcon /> Google Play <small>{num(playTotal, lang)}</small>
+                  <PlayIcon /> {t.sourcePlay} <small>{num(playTotal, lang)}</small>
                 </button>
                 <button
                   type="button"
@@ -1017,7 +1017,7 @@ function Home({
                   aria-pressed={sourceFilter === "appstore"}
                   onClick={() => setSourceFilter(sourceFilter === "appstore" ? "all" : "appstore")}
                 >
-                  <AppleStoreIcon /> App Store <small>{num(appStoreTotal, lang)}</small>
+                  <AppleStoreIcon /> {t.sourceAppstore} <small>{num(appStoreTotal, lang)}</small>
                 </button>
                 <button
                   type="button"
