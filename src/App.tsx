@@ -1330,9 +1330,11 @@ function fileFormat(filename: string) {
   if (n.endsWith(".hap")) return "HAP";
   if (n.endsWith(".zip")) return "ZIP";
   if (n.endsWith(".pkg.tar.zst") || n.endsWith(".zst")) return "ZST";
+  // .app.tar.gz must be tested before .tar.gz, or the more specific branch can never match
+  // and an app bundle inside a tarball is labeled as a plain tarball.
+  if (n.endsWith(".app.tar.gz")) return "APP";
   if (n.endsWith(".tar.gz")) return "TGZ";
   if (n.endsWith(".7z")) return "7Z";
-  if (n.endsWith(".app.tar.gz")) return "APP";
   // Release files also come as signatures, checksums and updater metadata. Name them, so the
   // badge never says FILE for a file the user can read.
   if (n.endsWith(".sig") || n.endsWith(".asc")) return "SIG";
@@ -1667,8 +1669,6 @@ function Detail({
     setSelectedOs(osList[next]);
     document.getElementById(`os-tab-${osList[next]}`)?.focus();
   };
-  const firstStore = app.links.find((link) => ["play", "appstore", "microsoft"].includes(link.kind));
-
   const relatedApps = useMemo(() => {
     return apps
       .filter((other) => other.name !== app.name)
@@ -1991,7 +1991,11 @@ function Detail({
                     <BadgeInfo size={15} /> {t.androidNote}
                   </p>
                 )}
-                {firstStore && selectedOs === "ios" && (
+                {/* Same rule as the Android note above: the tip is only shown when the tab
+                    actually renders an App Store button. The previous check used the first
+                    store link of any kind (even a Play Store link of another OS), so the note
+                    could appear on tabs with no store button at all. */}
+                {selectedOs === "ios" && stores.some((store) => store.kind === "appstore") && (
                   <p className="availability-note">
                     <BadgeInfo size={15} /> {t.iosNote}
                   </p>
