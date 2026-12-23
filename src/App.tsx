@@ -1526,6 +1526,7 @@ function Detail({
   starCount,
   onMoveStar,
   onStar,
+  favorites,
 }: {
   app: ClientApp;
   initialOs?: string;
@@ -1536,6 +1537,7 @@ function Detail({
   starCount: number;
   onMoveStar: (direction: -1 | 1) => void;
   onStar: (name: string) => void;
+  favorites: string[];
 }) {
   const { lang, t } = useL();
   const defaultOs = (): OS => {
@@ -2063,7 +2065,13 @@ function Detail({
             </div>
             <div className="app-grid">
               {relatedApps.map((item, index) => (
-                <AppCard key={item.name} app={item} index={index} />
+                <AppCard
+                  key={item.name}
+                  app={item}
+                  index={index}
+                  starred={favorites.includes(item.name)}
+                  onStar={onStar}
+                />
               ))}
             </div>
           </section>
@@ -2244,7 +2252,9 @@ export default function App() {
       }
     };
     // Help and UI text is free to copy; app details, filters and download data stay protected.
-    const freeCopy = "input, textarea, [data-allow-copy], .intro-card, .tips-panel, .install-guide, .site-footer, .empty-state, .alert, .availability-note, .pinned-note";
+    // select is exempt too: it is a form control, and blocking its context menu also broke the
+    // touch long-press that opens the option list.
+    const freeCopy = "input, textarea, select, [data-allow-copy], .intro-card, .tips-panel, .install-guide, .site-footer, .empty-state, .alert, .availability-note, .pinned-note";
     const prevent = (e: Event) => {
       const target = e.target;
       if (target instanceof Element && target.closest(freeCopy)) return;
@@ -2253,7 +2263,7 @@ export default function App() {
     };
     const onContext = (e: MouseEvent) => {
       const target = e.target;
-      if (target instanceof Element && target.closest("input, textarea, a[href], button, [data-allow-copy]")) return;
+      if (target instanceof Element && target.closest("input, textarea, select, a[href], button, [data-allow-copy]")) return;
       e.preventDefault();
     };
     const onDragStart = (e: DragEvent) => {
@@ -2435,6 +2445,7 @@ export default function App() {
               starCount={favorites.length}
               onMoveStar={(direction) => moveFavorite(selectedApp.name, direction)}
               onStar={toggleFavorite}
+              favorites={favorites}
             />
           </div>
         ) : slug ? (
