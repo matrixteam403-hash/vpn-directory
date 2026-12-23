@@ -897,6 +897,9 @@ function Home({
                   // A Persian IME confirms its composition with Enter: that press must only
                   // commit the word, never open a result. (isComposing or keyCode 229.)
                   if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+                  // With an empty search there is no query to resolve: Enter must not jump to
+                  // the first app of the whole list (a focused box plus Enter is not a search).
+                  if (!query.trim()) return;
                   const first = results[0];
                   if (!first) return;
                   onBeforeOpenApp();
