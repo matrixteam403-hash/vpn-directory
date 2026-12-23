@@ -905,8 +905,10 @@ function Home({
                   onBeforeOpenApp();
                   window.location.hash = appHref(first);
                 }}
-                placeholder={t.searchPlaceholder}
-              />
+                                  placeholder={t.searchPlaceholder}
+                  autoComplete="off"
+                  spellCheck={false}
+                />
               {query ? (
                 <button
                   type="button"
@@ -1401,7 +1403,16 @@ function isRecommendedFile(filename: string, os: OS, allFiles: FileAsset[]) {
     );
   }
   if (os === "macos") {
-    return n.includes("universal") || n.includes("arm64") || n.includes("aarch64");
+    // When the release names an architecture, recommend that build. When it does not (an
+    // installer-only release like Hiddify-MacOS-Installer.pkg), fall back to the native .pkg
+    // so the macOS panel is not left with no recommended row at all (before this, the .pkg
+    // never matched and the whole panel showed no «recommended» badge).
+    const hasExplicitArch = allFiles.some((f) => {
+      const m = f.name.toLowerCase();
+      return m.includes("universal") || m.includes("arm64") || m.includes("aarch64");
+    });
+    if (hasExplicitArch) return n.includes("universal") || n.includes("arm64") || n.includes("aarch64");
+    return n.endsWith(".pkg");
   }
   return false;
 }
