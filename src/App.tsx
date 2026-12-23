@@ -1540,15 +1540,22 @@ function Detail({
   favorites: string[];
 }) {
   const { lang, t } = useL();
+  // The tabs actually rendered: a merged app (openwrt + router) shows a single OpenWrt tab.
+  const osList = osOrder.filter((os) => app.os.includes(os) && !(os === "router" && app.os.includes("openwrt")));
   const defaultOs = (): OS => {
-    const own = visitorOs && (app.os.includes(visitorOs) || (visitorOs === "linux" && app.os.includes("openwrt"))) ? visitorOs : null;
-    return own && app.os.includes(own) ? own : app.os[0];
+    // A Linux visitor to an app without a native Linux tab is best served by the OpenWrt tab:
+    // OpenWrt packages are built and flashed from a Linux desktop. (The old formulation set
+    // own to "linux" and then re-checked app.os.includes(own), so the clause was dead code.)
+    if (visitorOs && app.os.includes(visitorOs)) return visitorOs;
+    if (visitorOs === "linux" && app.os.includes("openwrt")) return "openwrt";
+    return app.os[0];
   };
   // A shared or bookmarked link can carry the OS tab (#/apps/hiddify?os=ios): open that tab
-  // instead of guessing. An unknown value (or one the app does not support) falls back.
+  // instead of guessing. Validate against the rendered tabs, not app.os: a merged app has no
+  // router tab, so ?os=router must fall back, not leave every tab unselected with an empty list.
   const selectOs = (): OS => {
     const own = defaultOs();
-    return initialOs && app.os.includes(initialOs as OS) ? (initialOs as OS) : own;
+    return initialOs && osList.includes(initialOs as OS) ? (initialOs as OS) : own;
   };
   const [selectedOs, setSelectedOs] = useState<OS>(selectOs);
   const [copied, setCopied] = useState(false);
@@ -1623,7 +1630,6 @@ function Detail({
   const specificGithub = app.links.filter((link) => link.kind === "github" && link.platform === platform);
   const githubLinks = specificGithub.length ? specificGithub : app.links.filter((link) => link.kind === "github" && !link.platform);
   const sources = app.links.filter((link) => ["github", "site", "telegram", "reference"].includes(link.kind));
-  const osList = osOrder.filter((os) => app.os.includes(os) && !(os === "router" && app.os.includes("openwrt")));
   const onTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
     // Tabs read along the text direction: in LTR, ArrowRight moves to the next tab.
     const forward = document.documentElement.dir === "ltr" ? "ArrowRight" : "ArrowLeft";
