@@ -1507,6 +1507,7 @@ async function copyText(value: string) {
 
 function Detail({
   app,
+  initialOs = "",
   onBack,
   onToast,
   starred,
@@ -1515,6 +1516,7 @@ function Detail({
   onMoveStar,
 }: {
   app: ClientApp;
+  initialOs?: string;
   onBack: () => void;
   onToast: (msg: string, icon?: "check" | "lock") => void;
   starred: boolean;
@@ -1527,20 +1529,44 @@ function Detail({
     const own = visitorOs && (app.os.includes(visitorOs) || (visitorOs === "linux" && app.os.includes("openwrt"))) ? visitorOs : null;
     return own && app.os.includes(own) ? own : app.os[0];
   };
-  const [selectedOs, setSelectedOs] = useState<OS>(defaultOs);
+  // A shared or bookmarked link can carry the OS tab (#/apps/hiddify?os=ios): open that tab
+  // instead of guessing. An unknown value (or one the app does not support) falls back.
+  const selectOs = (): OS => {
+    const own = defaultOs();
+    return initialOs && app.os.includes(initialOs as OS) ? (initialOs as OS) : own;
+  };
+  const [selectedOs, setSelectedOs] = useState<OS>(selectOs);
   const [copied, setCopied] = useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
   const syncTabFade = (strip: HTMLElement) => {
     const max = strip.scrollWidth - strip.clientWidth;
+    if (max <= 1) {
+      // No hidden side: the fade must not linger on either edge.
+      strip.style.setProperty("--fade-start", "0px");
+      strip.style.setProperty("--fade-end", "0px");
+      return;
+    }
+    // In RTL, Chrome and Firefox report a negative scrollLeft (0 at the start edge, -max at the
+    // end); Safari keeps it positive. Measure the distance from the start edge in pixels, so the
+    // fades work in both directions and with both conventions (before this, in the Persian/RTL
+    // page the start-edge fade never appeared and the end-edge fade never went away).
+    const rtl = getComputedStyle(strip).direction === "rtl";
+    const scrolled = rtl ? Math.abs(strip.scrollLeft) : strip.scrollLeft;
     // The width lives in CSS (--fade-size), so a phone breakpoint can make the fade smaller.
-    strip.style.setProperty("--fade-start", max > 1 && strip.scrollLeft > 8 ? "var(--fade-size)" : "0px");
-    strip.style.setProperty("--fade-end", max > 1 && strip.scrollLeft < max - 8 ? "var(--fade-size)" : "0px");
+    strip.style.setProperty("--fade-start", scrolled > 8 ? "var(--fade-size)" : "0px");
+    strip.style.setProperty("--fade-end", max - scrolled > 8 ? "var(--fade-size)" : "0px");
   };
   useEffect(() => {
-    setSelectedOs(defaultOs());
+    setSelectedOs(selectOs);
     setCopied(false);
     setFileQuery("");
   }, [app]);
+  // Keep the address bar on the shared tab, so reopening the link (or a bookmark) lands on this
+  // OS again. replaceState fires no hashchange, so the page does not remount and does not jump.
+  useEffect(() => {
+    const url = `${window.location.pathname}${window.location.search}#/apps/${slugify(app.name)}?os=${selectedOs}`;
+    if (window.location.href !== url) window.history.replaceState(null, "", url);
+  }, [selectedOs, app]);
   // On phones the OS tabs scroll sideways. Bring the selected tab into view so the user sees it,
   // then update the edge fade: each side fades only when something is hidden there.
   useEffect(() => {
@@ -2215,6 +2241,17 @@ export default function App() {
     ? slugify(decodeSlug(hash.slice("#/apps/".length).split(/[?#]/)[0]))
     : "";
   const selectedApp = slug ? apps.find((app) => slugify(app.name) === slug) : undefined;
+  // The query part can carry the OS tab of a shared detail link (#/apps/hiddify?os=ios):
+  // hand it to the detail page, which validates it against the app's own platforms.
+  let hashOs = "";
+  if (selectedApp) {
+    const query = hash.slice("#/apps/".length).split(/[?#]/)[1] || "";
+    try {
+      hashOs = new URLSearchParams(query).get("os") || "";
+    } catch {
+      /* unreadable query */
+    }
+  }
   // A typo slug like #/apps/hidify is one letter off from hiddify: point the visitor to the
   // closest real apps instead of leaving them on a dead end.
   const nearApps = useMemo(() => {
@@ -2351,6 +2388,7 @@ export default function App() {
           <div key={`detail-${selectedApp.name}-${transitionKey}`} className="page-enter--detail">
             <Detail
               app={selectedApp}
+              initialOs={hashOs}
               onBack={onBack}
               onToast={showToast}
               starred={favorites.includes(selectedApp.name)}
