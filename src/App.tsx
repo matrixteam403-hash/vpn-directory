@@ -20,6 +20,7 @@ import {
   Globe,
   Layers3,
   ListFilter,
+  Users,
   Lock,
   Star,
   Search,
@@ -372,6 +373,10 @@ function Header({
           <button type="button" onClick={onGuide} aria-label={t.navGuide} title={t.navGuide}>
             <BookOpen size={14} />
             <span>{t.navGuide}</span>
+          </button>
+          <button type="button" onClick={onTeam} aria-label={t.navTeam} title={t.navTeam}>
+            <Users size={14} />
+            <span>{t.navTeam}</span>
           </button>
         </nav>
         <span className="header-spacer" />
@@ -1604,14 +1609,18 @@ function Detail({
     if (window.location.href !== url) window.history.replaceState(null, "", url);
   }, [selectedOs, app]);
   // On phones the OS tabs scroll sideways. Bring the selected tab into view so the user sees it,
-  // then update the edge fade: each side fades only when something is hidden there.
+  // then update the edge fade: each side fades only when something is hidden there. Re-running on
+  // a language switch is needed: flipping fa/en flips the strip from RTL to LTR (and back), the
+  // mask direction changes but the stored --fade-start/--fade-end values were computed for the
+  // old direction, so a scrolled strip would fade the wrong edge until the next scroll or tab
+  // change. The re-run also re-checks the selected tab after labels re-lay out.
   useEffect(() => {
     const strip = tabsRef.current;
     const tab = strip?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     if (!strip || !tab) return;
     if (strip.scrollWidth > strip.clientWidth + 1) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
     syncTabFade(strip);
-  }, [selectedOs, app]);
+  }, [selectedOs, app, lang]);
 
   const appReleases = releases[app.name] || [];
   const countPathsForOs = (targetOs: OS) => {
