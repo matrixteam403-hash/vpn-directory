@@ -1874,17 +1874,25 @@ function Detail({
                       <span>{files.length ? t.filesFromGithub : t.filesFromSource}</span>
                     </div>
                     <div className="file-list">
+                      {/* Direct downloads get the same treatment as release files: the anchor
+                          wraps the row, the copy button stays a sibling (a <button> inside an <a>
+                          is invalid nesting), and the long file name is shortened when it carries
+                          an app-name and version segment. */}
                       {visibleDirectLinks.map((link) => (
-                        <a className="file-row" href={link.url} target="_blank" rel="noreferrer noopener" key={link.url}>
-                          <span className="file-type">{fileFormat(link.url)}</span>
-                          <span className="file-copy">
-                            <strong>{linkLabel(link, lang) || t.directDl}</strong>
-                            <small dir="ltr" title={link.url}>{fileNameFromUrl(link.url)}</small>
-                          </span>
-                          <span className="file-download">
-                            <ArrowDownToLine size={17} />
-                          </span>
-                        </a>
+                        <div className="file-row" key={link.url}>
+                          <a className="file-row-anchor" href={link.url} target="_blank" rel="noreferrer noopener">
+                            <span className="file-type">{fileFormat(link.url)}</span>
+                            <span className="file-copy">
+                              <strong>{linkLabel(link, lang) || t.directDl}</strong>
+                              <small dir="ltr" title={link.url}>{shortFileName(fileNameFromUrl(link.url))}</small>
+                            </span>
+                            <span className="file-download">
+                              <ArrowDownToLine size={17} aria-hidden="true" />
+                              <span className="sr-only">{t.fileDownload}</span>
+                            </span>
+                          </a>
+                          <RowCopyButton value={link.url} label={t.copyFileLink} />
+                        </div>
                       ))}
                       {visibleFiles.map((file) => (
                         <FileRow
