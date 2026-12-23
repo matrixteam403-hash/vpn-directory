@@ -1339,7 +1339,10 @@ function fileFormat(filename: string) {
 function isChecksumFile(filename: string) {
   return /(?:sha(?:1|256|512)|md5|checksums?|sig|asc)(?:\.(?:txt|sum|json))?$/i.test(filename.trim());
 }
-function CopyChecksumButton({ value }: { value: string }) {
+// Row-level copy button: for a checksum or signature file it copies the file NAME, so the user
+// can compare it with the downloaded file; for every other file it copies the download URL, so
+// a specific build (e.g. the arm64 APK) can be shared without opening the link.
+function RowCopyButton({ value, label }: { value: string; label: string }) {
   const { t } = useL();
   const [done, setDone] = useState(false);
   const copy = async (event: ReactMouseEvent<HTMLButtonElement>) => {
@@ -1354,8 +1357,8 @@ function CopyChecksumButton({ value }: { value: string }) {
       className="file-copy-btn"
       onClick={copy}
       data-allow-copy
-      aria-label={t.copyChecksum(value)}
-      title={t.copyChecksum(value)}
+      aria-label={label}
+      title={label}
     >
       {done ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
       <span className="sr-only" aria-live="polite">{done ? t.checksumCopied : ""}</span>
@@ -1373,7 +1376,11 @@ function fileNameFromUrl(url: string) {
   }
 }
 function shortFileName(filename: string) {
-  const base = filename.replace(/^[^_]+_/, "");
+  // "Clash.Verge_1.2.3_x64-setup.exe" → "x64-setup.exe": drop the app-name and the version
+  // segment. The version already has its own column on the row, so repeating it in the name
+  // only added noise (before this fix only the app-name segment was removed, and the row
+  // showed the version twice).
+  const base = filename.replace(/^[^_]+_/, "").replace(/^\d+(?:\.\d+)*_/, "");
   return base.length >= 6 && base.length < filename.length ? base : filename;
 }
 function isRecommendedFile(filename: string, os: OS, allFiles: FileAsset[]) {
@@ -1443,7 +1450,11 @@ function FileRow({ file, recommended }: { file: FileAsset; recommended?: boolean
       </a>
       {/* The copy button stays a sibling of the row link: a <button> inside an <a> is
           invalid nesting (extra tab stop, and the click can navigate too). */}
-      {isChecksumFile(file.name) && <CopyChecksumButton value={file.name} />}
+      {isChecksumFile(file.name) ? (
+        <RowCopyButton value={file.name} label={t.copyChecksum(file.name)} />
+      ) : (
+        <RowCopyButton value={file.url} label={t.copyFileLink} />
+      )}
     </div>
   );
 }
