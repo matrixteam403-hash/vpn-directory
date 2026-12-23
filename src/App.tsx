@@ -376,10 +376,10 @@ function Header({
         </nav>
         <span className="header-spacer" />
         <div className="lang-switch" role="group" aria-label={t.langLabel}>
-          <button type="button" className={lang === "fa" ? "on" : ""} aria-pressed={lang === "fa"} onClick={() => onLang("fa")} lang="fa">
+          <button type="button" className={lang === "fa" ? "on" : ""} aria-pressed={lang === "fa"} onClick={() => onLang("fa")} lang="fa" title={t.langSwitchHint}>
             فا
           </button>
-          <button type="button" className={lang === "en" ? "on" : ""} aria-pressed={lang === "en"} onClick={() => onLang("en")} lang="en">
+          <button type="button" className={lang === "en" ? "on" : ""} aria-pressed={lang === "en"} onClick={() => onLang("en")} lang="en" title={t.langSwitchHint}>
             EN
           </button>
         </div>
@@ -2189,13 +2189,16 @@ export default function App() {
         return;
       }
       if (!event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.code === "KeyL") {
+      // Some input sources (virtual keyboards, remote sessions, automation) report the key
+      // without a layout-independent code. Fall back to key so the shortcuts still work there.
+      const code = event.code || (event.key.length === 1 ? `Key${event.key.toUpperCase()}` : event.key);
+      if (code === "KeyL") {
         event.preventDefault();
         setLang((l) => (l === "fa" ? "en" : "fa"));
-      } else if (event.code === "KeyH") {
+      } else if (code === "KeyH") {
         event.preventDefault();
         window.scrollTo({ top: 0, behavior: scrollFx() });
-      } else if (event.code === "KeyS") {
+      } else if (code === "KeyS") {
         event.preventDefault();
         const onDetailPage = window.location.hash.startsWith("#/apps/");
         setFilters((f) => ({ ...f, sourceFilter: f.sourceFilter === "favorites" ? "all" : "favorites" }));

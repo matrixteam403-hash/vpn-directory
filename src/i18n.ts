@@ -34,6 +34,7 @@ const fa = {
   freeConfig: "کانفیگ رایگان",
   skip: "پرش به محتوای اصلی",
   langLabel: "انتخاب زبان",
+  langSwitchHint: "تغییر زبان (Alt+L)",
   heroH1a: "کلاینت درست برای",
   heroH1b: "یک اتصال امن.",
   heroP:
@@ -273,6 +274,7 @@ const en: Strings = {
   freeConfig: "Free configs",
   skip: "Skip to main content",
   langLabel: "Choose language",
+  langSwitchHint: "Switch language (Alt+L)",
   heroH1a: "The right client for a",
   heroH1b: "secure connection.",
   heroP:
