@@ -737,6 +737,7 @@ html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 var(--fade-
   padding:2px 8px;border-radius:6px;line-height:1.4;
 }
 .file-copy small{font:11px Arial,sans-serif;color:#8da696;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;direction:ltr}
+html[dir="ltr"] .file-copy small{text-align:left}
 .file-version{font:11px Arial,sans-serif;color:#8ba695;margin-right:auto;white-space:nowrap}
 .card-updated{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#8f9399;white-space:nowrap;margin-inline-start:6px}
 .card-updated svg{color:#5fb07f;flex-shrink:0}
