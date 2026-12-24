@@ -1435,10 +1435,10 @@ function fileDescription(filename: string, releaseTag: string, t: Strings) {
   let architecture = "";
   if (n.includes("universal")) architecture = t.archUniversal;
   else if (n.includes("arm64") || n.includes("aarch64") || n.includes("apple.pkg")) architecture = t.archArm64;
-  else if (n.includes("armeabi") || n.includes("armv7") || n.includes("arm7")) architecture = "ARM 32-bit";
+  else if (n.includes("armeabi") || n.includes("armv7") || n.includes("arm7")) architecture = t.archArm32;
   else if (n.includes("x86_64") || n.includes("x64") || n.includes("amd64") || n.includes("intel.pkg") || /[-_]64\./.test(n))
-    architecture = "64-bit / x64";
-  else if (n.includes("x86") || n.includes("win32") || /[-_]32\./.test(n)) architecture = "32-bit / x86";
+    architecture = t.archX64;
+  else if (n.includes("x86") || n.includes("win32") || /[-_]32\./.test(n)) architecture = t.archX86;
   const isPreview = /(?:beta|alpha|nightly|(?:^|[-_. ])rc(?:[-_.0-9]|$))/.test(releaseChannel);
   const notes = [
     architecture,
