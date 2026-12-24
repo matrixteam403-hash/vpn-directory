@@ -444,7 +444,7 @@ const en: Strings = {
   downloadSearchPlaceholder: "Search the files of this app…",
   downloadSearchEmpty: (q: string) => `No file matches "${q}". Try another operating system or clear the search.`,
   clearSearch: "Clear search",
-  sourceFresh: "Updated in 30 days",
+  sourceFresh: "Updated within 30 days",
   sortRecent: "Newest release",
   noDate: "No release date",
   noDateWhy: "The GitHub Releases API gave no date for this app, so no date is guessed.",
