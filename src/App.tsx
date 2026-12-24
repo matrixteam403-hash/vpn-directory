@@ -1349,7 +1349,9 @@ function fileFormat(filename: string) {
 // A release can list a checksum or signature file next to the build. The row then offers the
 // file name for copying, so the user can compare it with the downloaded file.
 function isChecksumFile(filename: string) {
-  return /(?:sha(?:1|256|512)|md5|checksums?|sig|asc)(?:\.(?:txt|sum|json))?$/i.test(filename.trim());
+  // The optional trailing "sum"/"sums" covers the bare block-tool names (SHA256SUMS, MD5SUMS,
+  // and the same with .txt); without it the most common checksum file name is not recognized.
+  return /(?:sha(?:1|256|512)(?:sums?)?|md5(?:sums?)?|checksums?|sig|asc)(?:\.(?:txt|sum|json))?$/i.test(filename.trim());
 }
 // Row-level copy button: for a checksum or signature file it copies the file NAME, so the user
 // can compare it with the downloaded file; for every other file it copies the download URL, so
