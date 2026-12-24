@@ -2302,7 +2302,7 @@ export default function App() {
     // Help and UI text is free to copy; app details, filters and download data stay protected.
     // select is exempt too: it is a form control, and blocking its context menu also broke the
     // touch long-press that opens the option list.
-    const freeCopy = "input, textarea, select, [data-allow-copy], .intro-card, .tips-panel, .install-guide, .site-footer, .empty-state, .alert, .availability-note, .pinned-note";
+    const freeCopy = "input, textarea, select, [data-allow-copy], .intro-card, .tips-panel, .install-guide, .site-footer, .empty-state, .not-found, .alert, .availability-note, .pinned-note";
     const prevent = (e: Event) => {
       const target = e.target;
       if (target instanceof Element && target.closest(freeCopy)) return;
