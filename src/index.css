@@ -780,7 +780,8 @@ html[dir="ltr"] .file-copy small{text-align:left}
 .info-panel{padding:21px}
 .info-panel h2,.sources-panel h2{font-size:14.5px;color:#eff0f1;margin:0 0 15px}
 .info-panel>div{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px;font-size:12px;color:var(--ink-muted)}
-.info-panel>div b{font-size:12px;color:#dfe0e2;font-weight:600;text-align:left}
+.info-panel>div b{font-size:12px;color:#dfe0e2;font-weight:600;text-align:right}
+html[dir="ltr"] .info-panel>div b{text-align:left}
 .info-panel>div b[dir=ltr]{font-family:Arial,sans-serif}
 .info-panel>p{display:flex;gap:8px;align-items:flex-start;padding:12px;background:#202225;color:#acaeb3;border-radius:9px;margin:18px 0 0;font-size:11.5px;line-height:1.85}
 .info-panel>p svg{color:#79df9e;margin-top:2px;flex-shrink:0}
