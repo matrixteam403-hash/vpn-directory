@@ -2496,7 +2496,7 @@ export default function App() {
                 {t.notFoundNear}{" "}
                 {nearApps.map((app, index) => (
                   <span key={app.name}>
-                    {index > 0 && ", "}
+                    {index > 0 && (lang === "fa" ? "، " : ", ")}
                     <a href={appHref(app)}>{app.name}</a>
                   </span>
                 ))}
