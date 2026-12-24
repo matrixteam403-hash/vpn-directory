@@ -761,6 +761,9 @@ function Home({
   const appStoreTotal = useMemo(() => apps.filter((a) => a.links.some((l) => l.kind === "appstore")).length, []);
   const directTotal = useMemo(() => apps.filter((a) => hasReleaseFiles(a.name)).length, []);
   const freshTotal = useMemo(() => apps.filter((a) => isFresh(a.name)).length, []);
+  // Count only starred names that still exist in the catalog: a renamed or removed app would
+  // otherwise keep inflating the chip, while the filter itself only matches catalog apps.
+  const favoritesTotal = useMemo(() => apps.filter((a) => favorites.includes(a.name)).length, [favorites]);
   const heroStats = useMemo(() => {
     const platformSet = new Set<OS>();
     apps.forEach((app) => app.os.forEach((item) => platformSet.add(item)));
@@ -1043,7 +1046,7 @@ function Home({
                   aria-pressed={sourceFilter === "favorites"}
                   onClick={() => setSourceFilter(sourceFilter === "favorites" ? "all" : "favorites")}
                 >
-                  <Star size={13} aria-hidden="true" /> {t.sourceFavorites} <small>{num(favorites.length, lang)}</small>
+                  <Star size={13} aria-hidden="true" /> {t.sourceFavorites} <small>{num(favoritesTotal, lang)}</small>
                 </button>
                 {freshTotal > 0 && (
                   <button
