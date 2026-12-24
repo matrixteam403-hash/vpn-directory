@@ -349,7 +349,7 @@ const en: Strings = {
   promoToplineFa: "MATRIX SUB · FREE CONFIGS",
   promoRepo: "View config repository",
   promoSite: "Matrix Sub site",
-  promoSub: "Online sub checker (Sub Checker)",
+  promoSub: "Online sub checker",
   promoSubSmall: "Check health, traffic and subscription link details",
   guideEyebrow: "Where do I start?",
   guideTitle: "Three steps to get connected",
