@@ -1613,8 +1613,12 @@ function Detail({
   // Keep the address bar on the shared tab, so reopening the link (or a bookmark) lands on this
   // OS again. replaceState fires no hashchange, so the page does not remount and does not jump.
   useEffect(() => {
-    const url = `${window.location.pathname}${window.location.search}#/apps/${slugify(app.name)}?os=${selectedOs}`;
-    if (window.location.href !== url) window.history.replaceState(null, "", url);
+    const hash = `#/apps/${slugify(app.name)}?os=${selectedOs}`;
+    // Compare the hash, not window.location.href: href is an absolute URL (origin included) and
+    // the target is relative, so the two can never be equal and the guard would never skip.
+    if (window.location.hash !== hash) {
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
+    }
   }, [selectedOs, app]);
   // On phones the OS tabs scroll sideways. Bring the selected tab into view so the user sees it,
   // then update the edge fade: each side fades only when something is hidden there. Re-running on
