@@ -13,7 +13,7 @@ export const visitorOs: OS | null = (() => {
   const ua = `${navigator.platform || ""} ${navigator.userAgent || ""}`;
   if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
   if (/Android/i.test(ua)) return "android";
-  if (/Win/i.test(ua)) return "windows";
+  if (/Windows|Win64|Win32|WOW64/i.test(ua)) return "windows";
   if (/Mac/i.test(ua)) return "macos";
   if (/Linux|X11/i.test(ua)) return "linux";
   return null;
