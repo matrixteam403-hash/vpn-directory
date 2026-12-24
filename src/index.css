@@ -739,6 +739,7 @@ html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 var(--fade-
 .file-copy small{font:11px Arial,sans-serif;color:#8da696;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;direction:ltr}
 html[dir="ltr"] .file-copy small{text-align:left}
 .file-version{font:11px Arial,sans-serif;color:#8ba695;margin-right:auto;white-space:nowrap}
+.file-version-m{display:none;font:700 10px Arial,sans-serif;color:#8ba695;border:1px solid #3a3d42;border-radius:6px;padding:2px 7px;white-space:nowrap;flex-shrink:0}
 .card-updated{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#8f9399;white-space:nowrap;margin-inline-start:6px}
 .card-updated svg{color:#5fb07f;flex-shrink:0}
 .file-copy-btn{width:36px;height:36px;display:grid;place-items:center;border:1px solid #43474e;background:#242629;color:#9da0a6;border-radius:9px;flex-shrink:0;transition:color,border-color,background var(--dur-fast) var(--ease-out)}
@@ -1016,6 +1017,9 @@ html[dir="ltr"] .file-copy small{text-align:left}
   .download-platform-title h3{font-size:14px}
   .store-list{grid-template-columns:1fr}
   .file-version{display:none}
+  .file-version-m{display:inline-block}
+  .file-type{width:36px;height:36px}
+  .file-row-anchor{gap:10px}
   .tips-panel{padding:18px}
   .float-nav{display:inline-flex}
   .scroll-top-btn{right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}

@@ -1462,6 +1462,12 @@ function FileRow({ file, recommended }: { file: FileAsset; recommended?: boolean
         <span className="file-version" dir="ltr">
           {file.tag}
         </span>
+        {/* Mobile-only copy of the tag: below 650px the version column is hidden and
+            shortFileName strips the version, so without this the release version
+            would be invisible on phones (only a title tooltip would carry it). */}
+        <span className="file-version-m" dir="ltr">
+          {file.tag}
+        </span>
         {!isChecksumFile(file.name) && (
           <span className="file-download">
             <ArrowDownToLine size={17} aria-hidden="true" />
