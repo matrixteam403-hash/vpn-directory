@@ -29,6 +29,29 @@ export function appHref(app: Pick<ClientApp, "name">, osHint?: OS | "all") {
   return osHint && osHint !== "all" ? `${base}?os=${osHint}` : base;
 }
 
+// OS keys used in the app address (`?os=`) and in the last-visit record. A hand-typed or
+// re-shared link can differ in case or use a common short name (?os=IOS, ?os=mac, ?os=win);
+// map those to the canonical key before the app page checks it against its own tabs.
+export function normalizeOsHint(raw: string): OS | "" {
+  const key = raw.trim().toLowerCase();
+  if (!key) return "";
+  const aliases: Record<string, OS> = {
+    android: "android",
+    ios: "ios",
+    iphone: "ios",
+    ipad: "ios",
+    windows: "windows",
+    win: "windows",
+    macos: "macos",
+    mac: "macos",
+    darwin: "macos",
+    linux: "linux",
+    openwrt: "openwrt",
+    router: "router",
+  };
+  return aliases[key] ?? "";
+}
+
 export function normalize(value: string) {
   return value
     .toLowerCase()

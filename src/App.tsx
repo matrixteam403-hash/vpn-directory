@@ -31,7 +31,7 @@ import {
 import { apps, type App as ClientApp, type Link, type OS } from "./data";
 import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
-import { SITE_BASE, appHref, appShareUrl, editDistance, localeTags, tabFadeEdges, fileDescription, fileFormat, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchScore, shortFileName, slugify } from "./utils/catalog";
+import { SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, tabFadeEdges, fileDescription, fileFormat, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchScore, shortFileName, slugify } from "./utils/catalog";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
 
@@ -184,11 +184,15 @@ function writeFavorites(names: string[]) {
 }
 
 const LAST_VISIT_KEY = "matrix-vpn-last-app";
-type LastVisit = { name: string; at: number };
+type LastVisit = { name: string; at: number; os?: OS };
 function readLastVisit(): LastVisit | null {
   try {
     const raw = JSON.parse(localStorage.getItem(LAST_VISIT_KEY) || "null");
-    if (raw && typeof raw.name === "string" && typeof raw.at === "number") return raw;
+    if (raw && typeof raw.name === "string" && typeof raw.at === "number") {
+      // Old records have no os; an unknown or bad value is dropped instead of failing the read.
+      const os = typeof raw.os === "string" ? normalizeOsHint(raw.os) : "";
+      return os ? { name: raw.name, at: raw.at, os } : { name: raw.name, at: raw.at };
+    }
   } catch {
     /* bad value */
   }
@@ -1035,7 +1039,11 @@ function Home({
               </div>
             </div>
             {lastVisit && apps.some((app) => app.name === lastVisit.name) && (
-              <a className="last-visit" href={appHref(apps.find((app) => app.name === lastVisit.name)!)} onClick={onBeforeOpenApp}>
+              <a
+                className="last-visit"
+                href={appHref(apps.find((app) => app.name === lastVisit.name)!, normalizeOsHint(lastVisit.os || "") || "all")}
+                onClick={onBeforeOpenApp}
+              >
                 <Clock size={13} aria-hidden="true" />
                 <span className="last-visit__label">{t.lastVisited}</span> <b>{lastVisit.name}</b>
                 <ArrowRight size={13} aria-hidden="true" className="last-visit__go" />
@@ -1437,6 +1445,7 @@ function Detail({
   onMoveStar,
   onStar,
   favorites,
+  onVisit,
 }: {
   app: ClientApp;
   initialOs?: string;
@@ -1448,6 +1457,7 @@ function Detail({
   onMoveStar: (direction: -1 | 1) => void;
   onStar: (name: string) => void;
   favorites: string[];
+  onVisit: (name: string, os: OS) => void;
 }) {
   const { lang, t } = useL();
   // The tabs actually rendered: a merged app (openwrt + router) shows a single OpenWrt tab.
@@ -1474,6 +1484,11 @@ function Detail({
     setCopied(false);
     setFileQuery("");
   }, [app]);
+  // Remember the tab the visitor is actually looking at, so the catalog's last-visit pill can
+  // reopen the same OS tab (it used to drop the tab and open the visitor's own OS).
+  useEffect(() => {
+    if (osList.includes(selectedOs)) onVisit(app.name, selectedOs);
+  }, [selectedOs, app]);
   // Keep the address bar on the shared tab, so reopening the link (or a bookmark) lands on this
   // OS again. replaceState fires no hashchange, so the page does not remount and does not jump.
   useEffect(() => {
@@ -2227,7 +2242,7 @@ export default function App() {
   if (selectedApp) {
     const query = hash.slice("#/apps/".length).split(/[?#]/)[1] || "";
     try {
-      hashOs = new URLSearchParams(query).get("os") || "";
+      hashOs = normalizeOsHint(new URLSearchParams(query).get("os") || "");
     } catch {
       /* unreadable query */
     }
@@ -2244,13 +2259,13 @@ export default function App() {
       .map((item) => item.app);
   }, [slug]);
 
-  // Remember the last app page that was opened, so the list can offer a way back to it.
-  useEffect(() => {
-    if (!selectedApp) return;
-    const value = { name: selectedApp.name, at: Date.now() };
+  // The detail page reports the app and the OS tab the visitor is viewing; the home last-visit
+  // pill then reopens that same tab. This replaces the old app-only effect, which dropped the tab.
+  const rememberVisit = (name: string, os: OS) => {
+    const value: LastVisit = { name, at: Date.now(), os };
     setLastVisit(value);
     writeLastVisit(value);
-  }, [selectedApp]);
+  };
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -2382,6 +2397,7 @@ export default function App() {
               onMoveStar={(direction) => moveFavorite(selectedApp.name, direction)}
               onStar={toggleFavorite}
               favorites={favorites}
+              onVisit={rememberVisit}
             />
           </div>
         ) : slug ? (

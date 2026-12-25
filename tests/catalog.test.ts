@@ -15,6 +15,7 @@ import {
   isRecommendedFile,
   localeTags,
   normalize,
+  normalizeOsHint,
   pickDetailOs,
   searchScore,
   shortFileName,
@@ -187,4 +188,16 @@ test("tab fade edges appear only on the side that hides tabs", () => {
   assert.deepEqual(tabFadeEdges(200, 200), { start: true, end: false });
   assert.deepEqual(tabFadeEdges(200, 8), { start: false, end: true });
   assert.deepEqual(tabFadeEdges(200, 192), { start: true, end: false });
+});
+
+test("OS hint in a link or saved visit accepts case and common short names", () => {
+  assert.equal(normalizeOsHint("IOS"), "ios");
+  assert.equal(normalizeOsHint(" Android "), "android");
+  assert.equal(normalizeOsHint("macOS"), "macos");
+  assert.equal(normalizeOsHint("mac"), "macos");
+  assert.equal(normalizeOsHint("win"), "windows");
+  assert.equal(normalizeOsHint("OpenWrt"), "openwrt");
+  assert.equal(normalizeOsHint("Router"), "router");
+  assert.equal(normalizeOsHint(""), "");
+  assert.equal(normalizeOsHint("bogus"), "");
 });
