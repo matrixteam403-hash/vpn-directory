@@ -4,13 +4,16 @@ import fs from "node:fs";
 import { apps } from "../src/data.ts";
 import { dict } from "../src/i18n.ts";
 import {
+  SITE_BASE,
   appHref,
+  appShareUrl,
   editDistance,
   fileDescription,
   fileFormat,
   isChecksumFile,
   isNearToken,
   isRecommendedFile,
+  localeTags,
   normalize,
   pickDetailOs,
   searchScore,
@@ -158,4 +161,19 @@ test("the catalog data stays consistent", () => {
       }
     }
   }
+});
+
+test("canonical/share URL and Open Graph locale follow the app page and language", () => {
+  assert.equal(SITE_BASE, "https://matrixteam.cv/vpn-directory/");
+  assert.equal(appShareUrl("Hiddify"), "https://matrixteam.cv/vpn-directory/#/apps/hiddify");
+  assert.equal(appShareUrl("1-1-1-1 Warp"), "https://matrixteam.cv/vpn-directory/#/apps/1-1-1-1-warp");
+  assert.deepEqual(localeTags("fa"), { locale: "fa_IR", alternate: "en_US" });
+  assert.deepEqual(localeTags("en"), { locale: "en_US", alternate: "fa_IR" });
+});
+
+test("star toasts name the app in both languages", () => {
+  assert.equal(dict.en.toastStarred("Hiddify"), "Added Hiddify to starred");
+  assert.equal(dict.en.toastUnstarred("Hiddify"), "Removed Hiddify from starred");
+  assert.match(dict.fa.toastStarred("Hiddify"), /Hiddify/);
+  assert.match(dict.fa.toastUnstarred("Hiddify"), /Hiddify/);
 });

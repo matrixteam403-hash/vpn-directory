@@ -31,7 +31,7 @@ import {
 import { apps, type App as ClientApp, type Link, type OS } from "./data";
 import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
-import { appHref, editDistance, fileDescription, fileFormat, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchScore, shortFileName, slugify } from "./utils/catalog";
+import { SITE_BASE, appHref, appShareUrl, editDistance, localeTags, fileDescription, fileFormat, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchScore, shortFileName, slugify } from "./utils/catalog";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
 
@@ -39,7 +39,6 @@ const SUB_REPO = "https://github.com/matrixteam403-hash/v2ray-sub";
 const SUB_SITE = "https://matrixteam.cv/v2ray-sub/";
 const SUB_CHECKER = "https://matrixteam.cv/v2ray-sub/sub-checker/";
 const MATRIX_SITE = "https://matrixteam.cv/";
-const SITE_BASE = "https://matrixteam.cv/vpn-directory/";
 const releases = releaseManifest as Record<string, Release[]>;
 const icons = iconManifest as Record<string, string>;
 
@@ -1984,12 +1983,21 @@ export default function App() {
   // Starred apps keep the order they were starred in, so a user can sort them on the detail page.
   const [favorites, setFavorites] = useState<string[]>(readFavorites);
   const [lastVisit, setLastVisit] = useState<LastVisit | null>(readLastVisit);
-  const toggleFavorite = (name: string) =>
+  const showToast = (msg: string, icon: "check" | "lock" = "check") => {
+    setToast({ msg, icon });
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 2600);
+  };
+  const toggleFavorite = (name: string) => {
+    const wasStarred = favorites.includes(name);
     setFavorites((list) => {
       const next = list.includes(name) ? list.filter((item) => item !== name) : [...list, name];
       writeFavorites(next);
       return next;
     });
+    // A star click only changes a small icon, so say what happened in the live toast region.
+    showToast(wasStarred ? t.toastUnstarred(name) : t.toastStarred(name), "check");
+  };
   const moveFavorite = (name: string, direction: -1 | 1) =>
     setFavorites((list) => {
       const index = list.indexOf(name);
@@ -2012,12 +2020,6 @@ export default function App() {
       window.removeEventListener("online", goOnline);
     };
   }, []);
-
-  const showToast = (msg: string, icon: "check" | "lock" = "check") => {
-    setToast({ msg, icon });
-    if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), 2600);
-  };
 
   useEffect(() => {
     const onHash = () => {
@@ -2220,10 +2222,15 @@ export default function App() {
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
     document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
-    document.querySelector('link[rel="canonical"]')?.setAttribute(
-      "href",
-      selectedApp ? `${SITE_BASE}#/apps/${encodeURIComponent(slugify(selectedApp.name))}` : SITE_BASE,
-    );
+    const pageUrl = selectedApp ? appShareUrl(selectedApp.name) : SITE_BASE;
+    const og = localeTags(lang);
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", pageUrl);
+    // og:url used to stay on the directory root on every app page, so a shared app link
+    // previewed the home page. It now follows the app page, like the canonical link.
+    document.querySelector('meta[property="og:url"]')?.setAttribute("content", pageUrl);
+    // The page language can differ from the HTML default (Persian), so swap the locale tags.
+    document.querySelector('meta[property="og:locale"]')?.setAttribute("content", og.locale);
+    document.querySelector('meta[property="og:locale:alternate"]')?.setAttribute("content", og.alternate);
 
     const ldId = "app-structured-data";
     document.getElementById(ldId)?.remove();
@@ -2239,7 +2246,7 @@ export default function App() {
         operatingSystem: selectedApp.os.map((item) => osName("en", item)).join(", "),
         description: selectedApp.descEn,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        url: `${SITE_BASE}#/apps/${encodeURIComponent(slugify(selectedApp.name))}`,
+        url: appShareUrl(selectedApp.name),
       });
       document.head.appendChild(script);
     }

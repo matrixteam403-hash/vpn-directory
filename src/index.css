@@ -1396,3 +1396,9 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
   .header-link span{display:none}
   .header-link{padding:8px 11px;min-height:42px}
 }
+
+/* ── Round 41: the star pops when it becomes active ── */
+@keyframes starPop{0%{transform:scale(.55) rotate(-22deg)}55%{transform:scale(1.25) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+.card-star[aria-pressed="true"] svg,.star-toggle[aria-pressed="true"] svg{animation:starPop .36s var(--ease-out)}
+.card-star svg,.star-toggle svg{transition:transform var(--dur-fast) var(--ease-out)}
+.card-star:active svg,.star-toggle:active svg{transform:scale(.85)}

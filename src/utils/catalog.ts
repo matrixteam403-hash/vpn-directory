@@ -4,6 +4,20 @@ import type { Strings } from "../i18n";
 // Pure helpers for search, addresses and release files. They have no React dependency,
 // so `npm test` can check them directly with the Node test runner.
 
+export const SITE_BASE = "https://matrixteam.cv/vpn-directory/";
+
+// Public address of an app page. The canonical link, og:url and the structured data all use
+// it, so a shared app link points to the app page and not to the directory root.
+export function appShareUrl(name: string) {
+  return `${SITE_BASE}#/apps/${encodeURIComponent(slugify(name))}`;
+}
+
+// Open Graph locale tags follow the page language. Persian is the default and English is the
+// alternate; they swap when the visitor switches language.
+export function localeTags(lang: "fa" | "en") {
+  return lang === "fa" ? { locale: "fa_IR", alternate: "en_US" } : { locale: "en_US", alternate: "fa_IR" };
+}
+
 export function slugify(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
