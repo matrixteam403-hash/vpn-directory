@@ -31,7 +31,7 @@ import {
 import { apps, type App as ClientApp, type Link, type OS } from "./data";
 import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
-import { SITE_BASE, appHref, appShareUrl, editDistance, localeTags, fileDescription, fileFormat, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchScore, shortFileName, slugify } from "./utils/catalog";
+import { SITE_BASE, appHref, appShareUrl, editDistance, localeTags, tabFadeEdges, fileDescription, fileFormat, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchScore, shortFileName, slugify } from "./utils/catalog";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
 
@@ -103,6 +103,35 @@ function isFresh(appName: string, now = Date.now()) {
 // every programmatic smooth scroll falls back to an instant jump.
 const scrollFx = (): ScrollBehavior =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+// On phones the filter strips scroll sideways. Bring a chosen chip into view with a horizontal
+// scroll only, so choosing an OS from a shortcut never jumps the page vertically. The sign of
+// scrollLeft in RTL differs between engines, so measure one step instead of assuming it.
+function revealChip(strip: HTMLElement, chip: HTMLElement) {
+  if (strip.scrollWidth <= strip.clientWidth + 1) return;
+  const stripRect = strip.getBoundingClientRect();
+  const chipRect = chip.getBoundingClientRect();
+  if (chipRect.left >= stripRect.left && chipRect.right <= stripRect.right) return;
+  // Positive dx moves the content to the right, negative moves it to the left.
+  const dx = chipRect.left < stripRect.left ? stripRect.left - chipRect.left + 8 : stripRect.right - chipRect.right - 8;
+  // Scroll by a known amount and measure how far the chip moves, so both RTL scrollLeft
+  // conventions work (Chrome/Firefox use negative values at the start, Safari positive) and a
+  // clamped edge position is detected. A two-sided probe is needed: at the RTL start edge +10
+  // clamps to zero, so the fallback probes the other side.
+  const start = strip.scrollLeft;
+  let delta = 10;
+  strip.scrollLeft = start + delta;
+  let actual = strip.scrollLeft - start;
+  let moved = chip.getBoundingClientRect().left - chipRect.left;
+  if (Math.abs(moved) < 0.01 || actual === 0) {
+    delta = -10;
+    strip.scrollLeft = start + delta;
+    actual = strip.scrollLeft - start;
+    moved = chip.getBoundingClientRect().left - chipRect.left;
+  }
+  strip.scrollLeft = start;
+  if (Math.abs(moved) < 0.01 || actual === 0) return;
+  strip.scrollLeft = start + (dx * actual) / moved;
+}
 // "8 days ago" in both languages, with Persian digits on the Persian page.
 function agoLabel(date: string, lang: Lang) {
   const days = Math.max(0, Math.floor((Date.now() - Date.parse(date)) / 864e5));
@@ -583,6 +612,15 @@ function Home({
       event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (current + forward + buttons.length) % buttons.length;
     buttons[next]?.focus();
   };
+  // On phones the OS filter strip scrolls sideways. When a far OS is chosen from a shortcut
+  // (the hero quick pills) or with the keyboard, bring its chip into view so the active filter
+  // is visible in the strip. "all" is skipped so the first render never scrolls the strip.
+  useEffect(() => {
+    if (os === "all") return;
+    const strip = osFilterRef.current;
+    const chip = strip?.querySelector<HTMLElement>("button.selected");
+    if (strip && chip) revealChip(strip, chip);
+  }, [os, lang]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -1420,21 +1458,16 @@ function Detail({
   const tabsRef = useRef<HTMLDivElement>(null);
   const syncTabFade = (strip: HTMLElement) => {
     const max = strip.scrollWidth - strip.clientWidth;
-    if (max <= 1) {
-      // No hidden side: the fade must not linger on either edge.
-      strip.style.setProperty("--fade-start", "0px");
-      strip.style.setProperty("--fade-end", "0px");
-      return;
-    }
     // In RTL, Chrome and Firefox report a negative scrollLeft (0 at the start edge, -max at the
     // end); Safari keeps it positive. Measure the distance from the start edge in pixels, so the
     // fades work in both directions and with both conventions (before this, in the Persian/RTL
     // page the start-edge fade never appeared and the end-edge fade never went away).
     const rtl = getComputedStyle(strip).direction === "rtl";
     const scrolled = rtl ? Math.abs(strip.scrollLeft) : strip.scrollLeft;
+    const edges = tabFadeEdges(max, scrolled);
     // The width lives in CSS (--fade-size), so a phone breakpoint can make the fade smaller.
-    strip.style.setProperty("--fade-start", scrolled > 8 ? "var(--fade-size)" : "0px");
-    strip.style.setProperty("--fade-end", max - scrolled > 8 ? "var(--fade-size)" : "0px");
+    strip.style.setProperty("--fade-start", edges.start ? "var(--fade-size)" : "0px");
+    strip.style.setProperty("--fade-end", edges.end ? "var(--fade-size)" : "0px");
   };
   useEffect(() => {
     setSelectedOs(pickOs);
@@ -1464,6 +1497,27 @@ function Detail({
     if (strip.scrollWidth > strip.clientWidth + 1) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
     syncTabFade(strip);
   }, [selectedOs, app, lang]);
+  // The edge fade depends on the strip width, not only on the selected tab. Recompute it when
+  // the strip is resized (window resize, phone rotation, font load); before this, opening an app
+  // on a wide screen and narrowing the window left an overflowing strip with no fade at all.
+  useEffect(() => {
+    const strip = tabsRef.current;
+    if (!strip) return;
+    const sync = () => syncTabFade(strip);
+    sync();
+    window.addEventListener("resize", sync);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(sync) : null;
+    observer?.observe(strip);
+    let alive = true;
+    document.fonts?.ready.then(() => {
+      if (alive) sync();
+    }).catch(() => {});
+    return () => {
+      alive = false;
+      window.removeEventListener("resize", sync);
+      observer?.disconnect();
+    };
+  }, [app, lang]);
 
   const appReleases = releases[app.name] || [];
   const countPathsForOs = (targetOs: OS) => {
@@ -2131,7 +2185,7 @@ export default function App() {
     // Help and UI text is free to copy; app details, filters and download data stay protected.
     // select is exempt too: it is a form control, and blocking its context menu also broke the
     // touch long-press that opens the option list.
-    const freeCopy = "input, textarea, select, [data-allow-copy], .intro-card, .tips-panel, .install-guide, .site-footer, .empty-state, .not-found, .alert, .availability-note, .pinned-note";
+    const freeCopy = "input, textarea, select, [data-allow-copy], .intro-card, .tips-panel, .install-guide, .guide-strip, .site-footer, .empty-state, .not-found, .alert, .availability-note, .pinned-note";
     const prevent = (e: Event) => {
       const target = e.target;
       if (target instanceof Element && target.closest(freeCopy)) return;

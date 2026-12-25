@@ -195,3 +195,10 @@ export function fileDescription(filename: string, releaseTag: string, t: Strings
   ].filter(Boolean);
   return `${format} ${notes.length ? `· ${notes.join(" · ")}` : `· ${t.fileGeneric}`}`;
 }
+
+// Where a horizontal tab strip hides tabs: true means that edge must fade. `max` is the total
+// hidden width (scrollWidth - clientWidth) and `scrolled` is the distance from the start edge.
+export function tabFadeEdges(max: number, scrolled: number) {
+  if (max <= 1) return { start: false, end: false };
+  return { start: scrolled > 8, end: max - scrolled > 8 };
+}

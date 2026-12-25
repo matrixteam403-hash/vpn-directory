@@ -19,6 +19,7 @@ import {
   searchScore,
   shortFileName,
   slugify,
+  tabFadeEdges,
 } from "../src/utils/catalog.ts";
 
 const hiddify = apps.find((app) => app.name === "Hiddify");
@@ -176,4 +177,14 @@ test("star toasts name the app in both languages", () => {
   assert.equal(dict.en.toastUnstarred("Hiddify"), "Removed Hiddify from starred");
   assert.match(dict.fa.toastStarred("Hiddify"), /Hiddify/);
   assert.match(dict.fa.toastUnstarred("Hiddify"), /Hiddify/);
+});
+
+test("tab fade edges appear only on the side that hides tabs", () => {
+  assert.deepEqual(tabFadeEdges(0, 0), { start: false, end: false });
+  assert.deepEqual(tabFadeEdges(1, 0), { start: false, end: false });
+  assert.deepEqual(tabFadeEdges(200, 0), { start: false, end: true });
+  assert.deepEqual(tabFadeEdges(200, 100), { start: true, end: true });
+  assert.deepEqual(tabFadeEdges(200, 200), { start: true, end: false });
+  assert.deepEqual(tabFadeEdges(200, 8), { start: false, end: true });
+  assert.deepEqual(tabFadeEdges(200, 192), { start: true, end: false });
 });
