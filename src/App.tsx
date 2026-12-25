@@ -31,6 +31,7 @@ import {
 import { apps, type App as ClientApp, type Link, type OS } from "./data";
 import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
+import { appHref, editDistance, fileDescription, fileFormat, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchScore, shortFileName, slugify } from "./utils/catalog";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
 
@@ -183,72 +184,6 @@ function appSubtitle(app: ClientApp, lang: Lang) {
 function linkLabel(link: Link, lang: Lang) {
   if (!link.label) return "";
   return lang === "fa" ? link.label : link.labelEn || link.label;
-}
-
-function slugify(name: string) {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-function appHref(app: ClientApp) {
-  return `#/apps/${slugify(app.name)}`;
-}
-function normalize(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/[\u064A\u0649]/g, "ی")
-    .replace(/\u0643/g, "ک")
-    .replace(/[\u200c\u200d\u200e\u200f\u0640]/g, "")
-    .replace(/[\u064B-\u065F\u0670]/g, "")
-    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[\u066B\u066C\u060C,]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-// Edit distance (Damerau, adjacent swap counts once) with rolling rows. "v2ryang" is one swap from "v2rayng".
-function editDistance(a: string, b: string) {
-  if (Math.abs(a.length - b.length) > 2) return 3;
-  let prevPrev: number[] = [];
-  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    const row = [i];
-    for (let j = 1; j <= b.length; j++) {
-      let best = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) best = Math.min(best, prevPrev[j - 2] + 1);
-      row[j] = best;
-    }
-    prevPrev = prev;
-    prev = row;
-  }
-  return prev[b.length];
-}
-// A typo fallback: "v2ryang" or "hidify" still finds v2rayNG or Hiddify. A word of 4+ letters may be
-// off by one letter, a longer word by two. Words shorter than 4 letters must match exactly.
-function isNearToken(token: string, haystack: string) {
-  if (token.length < 4) return haystack.includes(token);
-  const limit = token.length >= 8 ? 2 : 1;
-  return haystack
-    .split(/[^a-z0-9+]+/)
-    .some((word) => word && editDistance(token, word) <= limit);
-}
-// Score a match so the best result comes first: name > alias > category/core > description.
-function searchScore(app: ClientApp, term: string) {
-  if (!term) return 0;
-  const flat = term.replace(/ /g, "");
-  const name = normalize(app.name);
-  const tests: [number, string][] = [
-    [100, name],
-    [80, normalize(app.fa)],
-    [70, normalize(app.alias || "")],
-    [50, normalize(`${app.core} ${app.coreEn}`)],
-    [30, normalize(`${app.desc} ${app.descEn}`)],
-  ];
-  for (const [points, value] of tests) {
-    if (!value) continue;
-    const flatValue = value.replace(/ /g, "");
-    if (flatValue === flat) return points + 20;
-    if (flatValue.includes(flat)) return points + (flatValue.startsWith(flat) ? 10 : 0);
-  }
-  return 1;
 }
 
 function Highlight({ text, term }: { text: string; term: string }) {
@@ -432,6 +367,7 @@ function AppCard({
   app,
   index = 0,
   term = "",
+  osHint,
   onBeforeOpen,
   starred = false,
   onStar,
@@ -439,6 +375,7 @@ function AppCard({
   app: ClientApp;
   index?: number;
   term?: string;
+  osHint?: OS | "all";
   onBeforeOpen?: () => void;
   starred?: boolean;
   onStar?: (name: string) => void;
@@ -470,7 +407,7 @@ function AppCard({
           <Star size={15} aria-hidden="true" fill={starred ? "currentColor" : "none"} />
         </button>
       )}
-      <a href={appHref(app)} onClick={onBeforeOpen} className="card-link" aria-label={t.cardAria(app.name)}>
+      <a href={appHref(app, osHint)} onClick={onBeforeOpen} className="card-link" aria-label={t.cardAria(app.name)}>
       <div className="card-top">
         <AppIcon app={app} />
         <div className="card-title">
@@ -911,7 +848,7 @@ function Home({
                   const first = results[0];
                   if (!first) return;
                   onBeforeOpenApp();
-                  window.location.hash = appHref(first);
+                  window.location.hash = appHref(first, os);
                 }}
                                   placeholder={t.searchPlaceholder}
                   autoComplete="off"
@@ -1120,6 +1057,7 @@ function Home({
                   app={app}
                   index={index}
                   term={query.trim()}
+                  osHint={os}
                   onBeforeOpen={onBeforeOpenApp}
                   starred={favorites.includes(app.name)}
                   onStar={onStar}
@@ -1318,44 +1256,6 @@ function StoreButton({ link }: { link: Link }) {
   );
 }
 
-function fileFormat(filename: string) {
-  const n = filename.toLowerCase();
-  if (n.endsWith(".apk")) return "APK";
-  if (n.endsWith(".exe")) return "EXE";
-  if (n.endsWith(".msix")) return "MSIX";
-  if (n.endsWith(".msi")) return "MSI";
-  if (n.endsWith(".dmg")) return "DMG";
-  if (n.endsWith(".pkg")) return "PKG";
-  if (n.endsWith(".deb")) return "DEB";
-  if (n.endsWith(".rpm")) return "RPM";
-  if (n.endsWith(".appimage")) return "APP";
-  if (n.endsWith(".ipk")) return "IPK";
-  if (n.endsWith(".hap")) return "HAP";
-  if (n.endsWith(".zip")) return "ZIP";
-  if (n.endsWith(".pkg.tar.zst") || n.endsWith(".zst")) return "ZST";
-  // .app.tar.gz must be tested before .tar.gz, or the more specific branch can never match
-  // and an app bundle inside a tarball is labeled as a plain tarball.
-  if (n.endsWith(".app.tar.gz")) return "APP";
-  if (n.endsWith(".tar.gz")) return "TGZ";
-  if (n.endsWith(".7z")) return "7Z";
-  // Release files also come as signatures, checksums and updater metadata. Name them, so the
-  // badge never says FILE for a file the user can read.
-  if (n.endsWith(".sig") || n.endsWith(".asc")) return "SIG";
-  if (n.endsWith(".sha256") || n.endsWith(".sha512") || n.endsWith(".sha1") || n.endsWith(".md5")) return "SUM";
-  if (n.endsWith(".yml") || n.endsWith(".yaml")) return "YML";
-  if (n.endsWith(".json")) return "JSON";
-  if (n.endsWith(".txt")) return "TXT";
-  if (n.endsWith(".ps1")) return "PS1";
-  if (n.endsWith(".sh")) return "SH";
-  return "FILE";
-}
-// A release can list a checksum or signature file next to the build. The row then offers the
-// file name for copying, so the user can compare it with the downloaded file.
-function isChecksumFile(filename: string) {
-  // The optional trailing "sum"/"sums" covers the bare block-tool names (SHA256SUMS, MD5SUMS,
-  // and the same with .txt); without it the most common checksum file name is not recognized.
-  return /(?:sha(?:1|256|512)(?:sums?)?|md5(?:sums?)?|checksums?|sig|asc)(?:\.(?:txt|sum|json))?$/i.test(filename.trim());
-}
 // Row-level copy button: for a checksum or signature file it copies the file NAME, so the user
 // can compare it with the downloaded file; for every other file it copies the download URL, so
 // a specific build (e.g. the arm64 APK) can be shared without opening the link.
@@ -1382,8 +1282,6 @@ function RowCopyButton({ value, label }: { value: string; label: string }) {
     </button>
   );
 }
-// The file name is long, so the row shows the build part without the app name and version:
-// "Clash.Verge_1.2.3_x64-setup.exe" becomes "x64-setup.exe".
 function fileNameFromUrl(url: string) {
   try {
     const name = decodeURIComponent(new URL(url).pathname.split("/").pop() || "");
@@ -1392,63 +1290,6 @@ function fileNameFromUrl(url: string) {
     return url;
   }
 }
-function shortFileName(filename: string) {
-  // "Clash.Verge_1.2.3_x64-setup.exe" → "x64-setup.exe": drop the app-name and the version
-  // segment. The version already has its own column on the row, so repeating it in the name
-  // only added noise (before this fix only the app-name segment was removed, and the row
-  // showed the version twice).
-  const base = filename.replace(/^[^_]+_/, "").replace(/^\d+(?:\.\d+)*_/, "");
-  return base.length >= 6 && base.length < filename.length ? base : filename;
-}
-function isRecommendedFile(filename: string, os: OS, allFiles: FileAsset[]) {
-  const n = filename.toLowerCase();
-  if (/(?:beta|alpha|nightly|unsigned|(?:^|[-_. ])rc(?:[-_.0-9]|$))/.test(n)) return false;
-  if (os === "android") {
-    if (n.includes("universal")) return true;
-    const hasUniversal = allFiles.some((f) => f.name.toLowerCase().includes("universal"));
-    return !hasUniversal && (n.includes("arm64") || n.includes("aarch64"));
-  }
-  if (os === "windows") {
-    return (
-      (n.endsWith(".exe") || n.endsWith(".msi") || n.endsWith(".msix")) &&
-      (n.includes("x64") || n.includes("win64") || n.includes("amd64") || n.includes("64"))
-    );
-  }
-  if (os === "macos") {
-    // When the release names an architecture, recommend that build. When it does not (an
-    // installer-only release like Hiddify-MacOS-Installer.pkg), fall back to the native .pkg
-    // so the macOS panel is not left with no recommended row at all (before this, the .pkg
-    // never matched and the whole panel showed no «recommended» badge).
-    const hasExplicitArch = allFiles.some((f) => {
-      const m = f.name.toLowerCase();
-      return m.includes("universal") || m.includes("arm64") || m.includes("aarch64");
-    });
-    if (hasExplicitArch) return n.includes("universal") || n.includes("arm64") || n.includes("aarch64");
-    return n.endsWith(".pkg");
-  }
-  return false;
-}
-function fileDescription(filename: string, releaseTag: string, t: Strings) {
-  const n = filename.toLowerCase();
-  const releaseChannel = `${n} ${releaseTag.toLowerCase()}`;
-  const format = fileFormat(filename);
-  let architecture = "";
-  if (n.includes("universal")) architecture = t.archUniversal;
-  else if (n.includes("arm64") || n.includes("aarch64") || n.includes("apple.pkg")) architecture = t.archArm64;
-  else if (n.includes("armeabi") || n.includes("armv7") || n.includes("arm7")) architecture = t.archArm32;
-  else if (n.includes("x86_64") || n.includes("x64") || n.includes("amd64") || n.includes("intel.pkg") || /[-_]64\./.test(n))
-    architecture = t.archX64;
-  else if (n.includes("x86") || n.includes("win32") || /[-_]32\./.test(n)) architecture = t.archX86;
-  const isPreview = /(?:beta|alpha|nightly|(?:^|[-_. ])rc(?:[-_.0-9]|$))/.test(releaseChannel);
-  const notes = [
-    architecture,
-    n.includes("portable") ? t.archPortable : "",
-    isPreview ? t.archPreview : "",
-    n.includes("unsigned") ? t.archUnsigned : "",
-  ].filter(Boolean);
-  return `${format} ${notes.length ? `· ${notes.join(" · ")}` : `· ${t.fileGeneric}`}`;
-}
-
 function FileRow({ file, recommended }: { file: FileAsset; recommended?: boolean }) {
   const { t } = useL();
   return (
@@ -1574,22 +1415,8 @@ function Detail({
   const { lang, t } = useL();
   // The tabs actually rendered: a merged app (openwrt + router) shows a single OpenWrt tab.
   const osList = osOrder.filter((os) => app.os.includes(os) && !(os === "router" && app.os.includes("openwrt")));
-  const defaultOs = (): OS => {
-    // A Linux visitor to an app without a native Linux tab is best served by the OpenWrt tab:
-    // OpenWrt packages are built and flashed from a Linux desktop. (The old formulation set
-    // own to "linux" and then re-checked app.os.includes(own), so the clause was dead code.)
-    if (visitorOs && app.os.includes(visitorOs)) return visitorOs;
-    if (visitorOs === "linux" && app.os.includes("openwrt")) return "openwrt";
-    return app.os[0];
-  };
-  // A shared or bookmarked link can carry the OS tab (#/apps/hiddify?os=ios): open that tab
-  // instead of guessing. Validate against the rendered tabs, not app.os: a merged app has no
-  // router tab, so ?os=router must fall back, not leave every tab unselected with an empty list.
-  const selectOs = (): OS => {
-    const own = defaultOs();
-    return initialOs && osList.includes(initialOs as OS) ? (initialOs as OS) : own;
-  };
-  const [selectedOs, setSelectedOs] = useState<OS>(selectOs);
+  const pickOs = () => pickDetailOs(osList, initialOs, visitorOs, app.os);
+  const [selectedOs, setSelectedOs] = useState<OS>(pickOs);
   const [copied, setCopied] = useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
   const syncTabFade = (strip: HTMLElement) => {
@@ -1611,7 +1438,7 @@ function Detail({
     strip.style.setProperty("--fade-end", max - scrolled > 8 ? "var(--fade-size)" : "0px");
   };
   useEffect(() => {
-    setSelectedOs(selectOs);
+    setSelectedOs(pickOs);
     setCopied(false);
     setFileQuery("");
   }, [app]);
@@ -1884,7 +1711,7 @@ function Detail({
                   <span>
                     {/* Count the rows actually shown below: a file filter keeps the store buttons visible, so
                         counting only the filtered files made the counter disagree with the list. */}
-                    {num(stores.length + visibleFiles.length + visibleDirectLinks.length, lang)} {t.paths}
+                    {t.paths(stores.length + visibleFiles.length + visibleDirectLinks.length)}
                   </span>
                 </div>
                 {(files.length > 2 || directLinks.length > 2) && (

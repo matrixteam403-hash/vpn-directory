@@ -1,0 +1,161 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { apps } from "../src/data.ts";
+import { dict } from "../src/i18n.ts";
+import {
+  appHref,
+  editDistance,
+  fileDescription,
+  fileFormat,
+  isChecksumFile,
+  isNearToken,
+  isRecommendedFile,
+  normalize,
+  pickDetailOs,
+  searchScore,
+  shortFileName,
+  slugify,
+} from "../src/utils/catalog.ts";
+
+const hiddify = apps.find((app) => app.name === "Hiddify");
+assert.ok(hiddify, "Hiddify must exist in the catalog");
+
+test("normalize folds Persian digits, Arabic letters and ZWNJ", () => {
+  assert.equal(normalize("۷۲"), "72");
+  assert.equal(normalize("٧٢"), "72");
+  assert.equal(normalize("نشان\u200cشده"), "نشانشده");
+  assert.equal(normalize("  Hello   World  "), "hello world");
+});
+
+test("typo tolerance finds near names and keeps short words exact", () => {
+  assert.equal(editDistance("v2ryang", "v2rayng"), 1);
+  assert.equal(isNearToken("hidify", "hiddify hiddify manager"), true);
+  assert.equal(isNearToken("v2ryang", "v2rayng android"), true);
+  assert.equal(isNearToken("pc", "windows pc computer"), true);
+  assert.equal(isNearToken("xyz", "windows pc computer"), false);
+});
+
+test("searchScore ranks a name match above a description match", () => {
+  assert.ok(hiddify);
+  const byName = searchScore(hiddify, "hiddify");
+  const byDesc = searchScore(hiddify, "proxy");
+  assert.ok(byName > byDesc, `name ${byName} should beat description ${byDesc}`);
+  assert.equal(searchScore(hiddify, "hiddify"), 120);
+});
+
+test("English panel counter uses the singular for one option", () => {
+  assert.equal(dict.en.paths(1), "1 option");
+  assert.equal(dict.en.paths(2), "2 options");
+  assert.equal(dict.en.paths(5), "5 options");
+  assert.equal(dict.en.items(1), "1 item");
+});
+
+test("Persian panel counter keeps Persian digits and the same label for every count", () => {
+  assert.equal(dict.fa.paths(1), "۱ مسیر موجود");
+  assert.equal(dict.fa.paths(5), "۵ مسیر موجود");
+});
+
+test("appHref carries the catalog OS filter only when one is active", () => {
+  const h = { name: "Hiddify" };
+  assert.equal(appHref(h), "#/apps/hiddify");
+  assert.equal(appHref(h, "all"), "#/apps/hiddify");
+  assert.equal(appHref(h, "ios"), "#/apps/hiddify?os=ios");
+  assert.equal(appHref({ name: "1-1-1-1 Warp" }), "#/apps/1-1-1-1-warp");
+  assert.equal(slugify("v2rayNG"), "v2rayng");
+});
+
+test("an OS filter on the card opens the matching tab on the app page", () => {
+  const rendered = ["android", "ios", "windows", "macos", "linux"] as const;
+  const raw = ["android", "ios", "windows", "macos", "linux"];
+  // The visitor is on Windows, but the catalog was filtered by iOS: the iOS tab must win.
+  assert.equal(pickDetailOs([...rendered], "ios", "windows", raw as never), "ios");
+  // No valid hint: the visitor's own OS is used.
+  assert.equal(pickDetailOs([...rendered], "", "windows", raw as never), "windows");
+  assert.equal(pickDetailOs([...rendered], "router", "windows", raw as never), "windows");
+});
+
+test("an invalid ?os= falls back to a rendered tab, never an empty panel", () => {
+  // Merged app: data has openwrt + router, but only the OpenWrt tab is rendered.
+  assert.equal(pickDetailOs(["openwrt"], "router", "windows", ["openwrt", "router"]), "openwrt");
+  // Linux visitor on an OpenWrt app: the OpenWrt tab is the best match.
+  assert.equal(pickDetailOs(["openwrt"], "", "linux", ["openwrt", "router"]), "openwrt");
+  // Router-only app with an iOS hint.
+  assert.equal(pickDetailOs(["router"], "ios", "windows", ["router"]), "router");
+  // Even if the raw data puts router first, the result is always a rendered tab.
+  assert.equal(pickDetailOs(["openwrt"], "", "windows", ["router", "openwrt"]), "openwrt");
+});
+
+test("shortFileName drops the app name and version but keeps short or plain names", () => {
+  assert.equal(shortFileName("Clash.Verge_1.2.3_x64-setup.exe"), "x64-setup.exe");
+  assert.equal(shortFileName("Hiddify-MacOS-Installer.pkg"), "Hiddify-MacOS-Installer.pkg");
+  assert.equal(shortFileName("app_1.0_a.apk"), "app_1.0_a.apk");
+});
+
+test("fileFormat labels .app.tar.gz before .tar.gz and decimal IPK names last", () => {
+  assert.equal(fileFormat("Hiddify.app.tar.gz"), "APP");
+  assert.equal(fileFormat("Hiddify.tar.gz"), "TGZ");
+  assert.equal(fileFormat("luci-app-openclash-0.48.002.apk"), "APK");
+  assert.equal(fileFormat("file.dmg.asc"), "SIG");
+});
+
+test("isChecksumFile recognizes checksum and signature files", () => {
+  for (const name of ["SHA256SUMS", "SHA256SUMS.txt", "app.apk.sha256", "app.dmg.asc", "app.exe.sig", "MD5SUMS"]) {
+    assert.equal(isChecksumFile(name), true, name);
+  }
+  for (const name of ["app.apk", "app-setup.exe", "app.dmg"]) {
+    assert.equal(isChecksumFile(name), false, name);
+  }
+});
+
+test("isRecommendedFile follows the release architecture and the macOS installer fallback", () => {
+  assert.equal(isRecommendedFile("app-universal.apk", "android", [{ name: "app-universal.apk" }]), true);
+  assert.equal(isRecommendedFile("app-arm64.apk", "android", [{ name: "app-arm64.apk" }]), true);
+  assert.equal(isRecommendedFile("app-x64.exe", "windows", [{ name: "app-x64.exe" }]), true);
+  assert.equal(isRecommendedFile("app-1.0-beta-x64.exe", "windows", [{ name: "app-1.0-beta-x64.exe" }]), false);
+  assert.equal(isRecommendedFile("Hiddify-MacOS-Installer.pkg", "macos", [{ name: "Hiddify-MacOS-Installer.pkg" }]), true);
+  assert.equal(
+    isRecommendedFile("app-x64.dmg", "macos", [{ name: "app-x64.dmg" }, { name: "app-arm64.dmg" }]),
+    false,
+  );
+  assert.equal(
+    isRecommendedFile("app-arm64.dmg", "macos", [{ name: "app-x64.dmg" }, { name: "app-arm64.dmg" }]),
+    true,
+  );
+});
+
+test("fileDescription uses the dictionary for the format, architecture and channel", () => {
+  assert.equal(fileDescription("Hiddify-MacOS-Installer.pkg", "v1.0", dict.en), "PKG · Download");
+  assert.match(fileDescription("app-x64.exe", "v1.0", dict.en), /^EXE · 64-bit \/ x64/);
+  assert.match(fileDescription("app-x64.exe", "v1.0", dict.fa), /^EXE · ۶۴ بیتی \(x64\)/);
+  assert.match(fileDescription("app-1.0-beta-x64.exe", "v1.0-beta", dict.en), /Preview/);
+  assert.match(fileDescription("app-portable-x64.exe", "v1.0", dict.en), /Portable/);
+});
+
+test("the catalog data stays consistent", () => {
+  const names = new Set<string>();
+  const slugs = new Set<string>();
+  const icons = JSON.parse(fs.readFileSync(new URL("../src/icon-manifest.json", import.meta.url), "utf8")) as Record<string, string>;
+  const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
+    string,
+    { assets: { platform: string; name: string }[] }[]
+  >;
+  for (const app of apps) {
+    assert.equal(names.has(app.name), false, `duplicate app name: ${app.name}`);
+    names.add(app.name);
+    const slug = slugify(app.name);
+    assert.equal(slugs.has(slug), false, `duplicate slug: ${slug}`);
+    slugs.add(slug);
+    assert.ok(icons[app.name], `icon manifest has no entry for ${app.name}`);
+    assert.ok(
+      fs.existsSync(new URL(`../public/app-icons/${icons[app.name]}`, import.meta.url)),
+      `icon file is missing for ${app.name}`,
+    );
+    assert.ok(app.os.length > 0, `${app.name} has no platform`);
+    for (const release of releases[app.name] || []) {
+      for (const asset of release.assets) {
+        assert.ok(app.os.includes(asset.platform as never), `${app.name}: asset ${asset.name} is on ${asset.platform}, not in app.os`);
+      }
+    }
+  }
+});

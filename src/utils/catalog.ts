@@ -1,0 +1,183 @@
+import type { App as ClientApp, OS } from "../data";
+import type { Strings } from "../i18n";
+
+// Pure helpers for search, addresses and release files. They have no React dependency,
+// so `npm test` can check them directly with the Node test runner.
+
+export function slugify(name: string) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+// The link of an app page. When the catalog is filtered by one operating system, the link
+// carries that OS as `?os=` so the app page opens on the tab the visitor was browsing.
+export function appHref(app: Pick<ClientApp, "name">, osHint?: OS | "all") {
+  const base = `#/apps/${slugify(app.name)}`;
+  return osHint && osHint !== "all" ? `${base}?os=${osHint}` : base;
+}
+
+export function normalize(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[\u064A\u0649]/g, "ی")
+    .replace(/\u0643/g, "ک")
+    .replace(/[\u200c\u200d\u200e\u200f\u0640]/g, "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u066B\u066C\u060C,]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+// Edit distance (Damerau, adjacent swap counts once) with rolling rows. "v2ryang" is one swap from "v2rayng".
+export function editDistance(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  let prevPrev: number[] = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      let best = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) best = Math.min(best, prevPrev[j - 2] + 1);
+      row[j] = best;
+    }
+    prevPrev = prev;
+    prev = row;
+  }
+  return prev[b.length];
+}
+// A typo fallback: "v2ryang" or "hidify" still finds v2rayNG or Hiddify. A word of 4+ letters may be
+// off by one letter, a longer word by two. Words shorter than 4 letters must match exactly.
+export function isNearToken(token: string, haystack: string) {
+  if (token.length < 4) return haystack.includes(token);
+  const limit = token.length >= 8 ? 2 : 1;
+  return haystack
+    .split(/[^a-z0-9+]+/)
+    .some((word) => word && editDistance(token, word) <= limit);
+}
+// Score a match so the best result comes first: name > alias > category/core > description.
+export function searchScore(app: ClientApp, term: string) {
+  if (!term) return 0;
+  const flat = term.replace(/ /g, "");
+  const name = normalize(app.name);
+  const tests: [number, string][] = [
+    [100, name],
+    [80, normalize(app.fa)],
+    [70, normalize(app.alias || "")],
+    [50, normalize(`${app.core} ${app.coreEn}`)],
+    [30, normalize(`${app.desc} ${app.descEn}`)],
+  ];
+  for (const [points, value] of tests) {
+    if (!value) continue;
+    const flatValue = value.replace(/ /g, "");
+    if (flatValue === flat) return points + 20;
+    if (flatValue.includes(flat)) return points + (flatValue.startsWith(flat) ? 10 : 0);
+  }
+  return 1;
+}
+
+// The tab an app page opens on. A shared or bookmarked `?os=` wins when the app really renders
+// that tab; otherwise the visitor's own OS is used, then the OpenWrt tab for a Linux visitor on
+// an app with no Linux tab (OpenWrt packages are built and flashed from a Linux desktop), then
+// the first rendered tab. Only rendered tabs are valid: merged apps (openwrt + router) show a
+// single OpenWrt tab, so `?os=router` must fall back instead of leaving every tab unselected.
+export function pickDetailOs(renderedOs: OS[], initialOs: string, visitor: OS | null, rawOs: OS[]): OS {
+  if (initialOs && renderedOs.includes(initialOs as OS)) return initialOs as OS;
+  if (visitor && renderedOs.includes(visitor)) return visitor;
+  if (visitor === "linux" && renderedOs.includes("openwrt")) return "openwrt";
+  if (renderedOs.length) return renderedOs[0];
+  return rawOs[0];
+}
+
+// "Clash.Verge_1.2.3_x64-setup.exe" → "x64-setup.exe": drop the app-name and the version
+// segment. The version already has its own column on the row, so repeating it in the name
+// only added noise.
+export function shortFileName(filename: string) {
+  const base = filename.replace(/^[^_]+_/, "").replace(/^\d+(?:\.\d+)*_/, "");
+  return base.length >= 6 && base.length < filename.length ? base : filename;
+}
+
+export function fileFormat(filename: string) {
+  const n = filename.toLowerCase();
+  if (n.endsWith(".apk")) return "APK";
+  if (n.endsWith(".exe")) return "EXE";
+  if (n.endsWith(".msix")) return "MSIX";
+  if (n.endsWith(".msi")) return "MSI";
+  if (n.endsWith(".dmg")) return "DMG";
+  if (n.endsWith(".pkg")) return "PKG";
+  if (n.endsWith(".deb")) return "DEB";
+  if (n.endsWith(".rpm")) return "RPM";
+  if (n.endsWith(".appimage")) return "APP";
+  if (n.endsWith(".ipk")) return "IPK";
+  if (n.endsWith(".hap")) return "HAP";
+  if (n.endsWith(".zip")) return "ZIP";
+  if (n.endsWith(".pkg.tar.zst") || n.endsWith(".zst")) return "ZST";
+  // .app.tar.gz must be tested before .tar.gz, or the more specific branch can never match
+  // and an app bundle inside a tarball is labeled as a plain tarball.
+  if (n.endsWith(".app.tar.gz")) return "APP";
+  if (n.endsWith(".tar.gz")) return "TGZ";
+  if (n.endsWith(".7z")) return "7Z";
+  // Release files also come as signatures, checksums and updater metadata. Name them, so the
+  // badge never says FILE for a file the user can read.
+  if (n.endsWith(".sig") || n.endsWith(".asc")) return "SIG";
+  if (n.endsWith(".sha256") || n.endsWith(".sha512") || n.endsWith(".sha1") || n.endsWith(".md5")) return "SUM";
+  if (n.endsWith(".yml") || n.endsWith(".yaml")) return "YML";
+  if (n.endsWith(".json")) return "JSON";
+  if (n.endsWith(".txt")) return "TXT";
+  if (n.endsWith(".ps1")) return "PS1";
+  if (n.endsWith(".sh")) return "SH";
+  return "FILE";
+}
+// A release can list a checksum or signature file next to the build. The row then offers the
+// file name for copying, so the user can compare it with the downloaded file.
+export function isChecksumFile(filename: string) {
+  // The optional trailing "sum"/"sums" covers the bare block-tool names (SHA256SUMS, MD5SUMS,
+  // and the same with .txt); without it the most common checksum file name is not recognized.
+  return /(?:sha(?:1|256|512)(?:sums?)?|md5(?:sums?)?|checksums?|sig|asc)(?:\.(?:txt|sum|json))?$/i.test(filename.trim());
+}
+export function isRecommendedFile(filename: string, os: OS, allFiles: { name: string }[]) {
+  const n = filename.toLowerCase();
+  if (/(?:beta|alpha|nightly|unsigned|(?:^|[-_. ])rc(?:[-_.0-9]|$))/.test(n)) return false;
+  if (os === "android") {
+    if (n.includes("universal")) return true;
+    const hasUniversal = allFiles.some((f) => f.name.toLowerCase().includes("universal"));
+    return !hasUniversal && (n.includes("arm64") || n.includes("aarch64"));
+  }
+  if (os === "windows") {
+    return (
+      (n.endsWith(".exe") || n.endsWith(".msi") || n.endsWith(".msix")) &&
+      (n.includes("x64") || n.includes("win64") || n.includes("amd64") || n.includes("64"))
+    );
+  }
+  if (os === "macos") {
+    // When the release names an architecture, recommend that build. When it does not (an
+    // installer-only release like Hiddify-MacOS-Installer.pkg), fall back to the native .pkg
+    // so the macOS panel is not left with no recommended row at all.
+    const hasExplicitArch = allFiles.some((f) => {
+      const m = f.name.toLowerCase();
+      return m.includes("universal") || m.includes("arm64") || m.includes("aarch64");
+    });
+    if (hasExplicitArch) return n.includes("universal") || n.includes("arm64") || n.includes("aarch64");
+    return n.endsWith(".pkg");
+  }
+  return false;
+}
+export function fileDescription(filename: string, releaseTag: string, t: Strings) {
+  const n = filename.toLowerCase();
+  const releaseChannel = `${n} ${releaseTag.toLowerCase()}`;
+  const format = fileFormat(filename);
+  let architecture = "";
+  if (n.includes("universal")) architecture = t.archUniversal;
+  else if (n.includes("arm64") || n.includes("aarch64") || n.includes("apple.pkg")) architecture = t.archArm64;
+  else if (n.includes("armeabi") || n.includes("armv7") || n.includes("arm7")) architecture = t.archArm32;
+  else if (n.includes("x86_64") || n.includes("x64") || n.includes("amd64") || n.includes("intel.pkg") || /[-_]64\./.test(n))
+    architecture = t.archX64;
+  else if (n.includes("x86") || n.includes("win32") || /[-_]32\./.test(n)) architecture = t.archX86;
+  const isPreview = /(?:beta|alpha|nightly|(?:^|[-_. ])rc(?:[-_.0-9]|$))/.test(releaseChannel);
+  const notes = [
+    architecture,
+    n.includes("portable") ? t.archPortable : "",
+    isPreview ? t.archPreview : "",
+    n.includes("unsigned") ? t.archUnsigned : "",
+  ].filter(Boolean);
+  return `${format} ${notes.length ? `· ${notes.join(" · ")}` : `· ${t.fileGeneric}`}`;
+}

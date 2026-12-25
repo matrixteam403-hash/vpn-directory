@@ -1,4 +1,4 @@
-import { catLabel, osLabel, type App as ClientApp, type OS } from "./data";
+import { catLabel, osLabel, type App as ClientApp, type OS } from "./data.ts";
 
 export type Lang = "fa" | "en";
 export const num = (n: number, lang: Lang) =>
@@ -157,7 +157,7 @@ const fa = {
   dlSub: "اول سیستم‌عاملت رو انتخاب کن؛ بعد یکی از مسیرهای موجود رو باز کن.",
   dlTabsAria: "انتخاب سیستم‌عامل",
   dlFor: "دانلود برای",
-  paths: "مسیر موجود",
+  paths: (n: number) => `${num(n, "fa")} مسیر موجود`,
   storesLabel: "فروشگاه‌های رسمی و نصب آسان",
   appleHint: "دسترسی، قیمت و سازگاری نسخهٔ اپل ممکن است با توجه به منطقه و دستگاه متفاوت باشد.",
   filesLabel: "فایل‌های دانلود مستقیم",
@@ -400,7 +400,7 @@ const en: Strings = {
   dlSub: "Pick your operating system first, then open one of the available options.",
   dlTabsAria: "Choose operating system",
   dlFor: "Download for",
-  paths: "options",
+  paths: (n: number) => (n === 1 ? "1 option" : `${num(n, "en")} options`),
   storesLabel: "Official stores and easy install",
   appleHint: "Availability, price and compatibility of the Apple version may vary by region and device.",
   filesLabel: "Direct downloads",

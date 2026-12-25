@@ -1387,3 +1387,12 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
 .promo-site,.footer-link-main,.footer-link-sub{display:inline-flex;align-items:center;min-height:24px}
 .site-footer p a{display:inline-flex;align-items:center;min-height:24px}
 .breadcrumb a{display:inline-flex;align-items:center;min-height:24px}
+
+/* ── Round polish: on narrow phones the free-configs link keeps only its icon ──
+   At 381–440px the brand name, three nav buttons, language switch and the link label
+   did not fit in the header row together, so the label overflowed the inline edge
+   (the start edge in RTL). Without the label the icon stays and the row fits. */
+@media (max-width:440px){
+  .header-link span{display:none}
+  .header-link{padding:8px 11px;min-height:42px}
+}
