@@ -6,6 +6,14 @@ import type { Strings } from "../i18n";
 
 export const SITE_BASE = "https://matrixteam.cv/vpn-directory/";
 
+// Help and UI text is free to copy. The copy guard and the right-click guard share this list, so
+// a panel that is safe to copy never loses its context menu either.
+export const FREE_COPY_SELECTOR =
+  "input, textarea, select, [data-allow-copy], .intro-card, .tips-panel, .install-guide, .guide-strip, .site-footer, .empty-state, .not-found, .alert, .availability-note, .pinned-note";
+// Right-click stays available on links and buttons as well: their own menu (open in new tab,
+// copy link address) is not protected catalog content.
+export const CONTEXT_ALLOW_SELECTOR = `${FREE_COPY_SELECTOR}, a[href], button`;
+
 // Public address of an app page. The canonical link, og:url and the structured data all use
 // it, so a shared app link points to the app page and not to the directory root.
 export function appShareUrl(name: string) {

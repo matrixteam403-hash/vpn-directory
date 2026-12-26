@@ -4,6 +4,8 @@ import fs from "node:fs";
 import { apps } from "../src/data.ts";
 import { dict } from "../src/i18n.ts";
 import {
+  CONTEXT_ALLOW_SELECTOR,
+  FREE_COPY_SELECTOR,
   SITE_BASE,
   appHref,
   appShareUrl,
@@ -217,6 +219,19 @@ test("tab fade edges appear only on the side that hides tabs", () => {
   assert.deepEqual(tabFadeEdges(200, 200), { start: true, end: false });
   assert.deepEqual(tabFadeEdges(200, 8), { start: false, end: true });
   assert.deepEqual(tabFadeEdges(200, 192), { start: true, end: false });
+});
+
+test("every free-copy panel keeps its right-click menu", () => {
+  // The right-click guard must allow every selector the copy guard allows, plus links and
+  // buttons. If a panel is added to FREE_COPY_SELECTOR only, its context menu breaks again.
+  const free = FREE_COPY_SELECTOR.split(",").map((part) => part.trim());
+  const allowed = CONTEXT_ALLOW_SELECTOR.split(",").map((part) => part.trim());
+  for (const selector of free) assert.ok(allowed.includes(selector), `${selector} is missing from the right-click allow list`);
+  assert.ok(allowed.includes("a[href]"));
+  assert.ok(allowed.includes("button"));
+  for (const panel of [".intro-card", ".tips-panel", ".install-guide", ".guide-strip", ".site-footer", ".empty-state", ".not-found", ".alert", ".availability-note", ".pinned-note"]) {
+    assert.ok(free.includes(panel), `${panel} must be free to copy`);
+  }
 });
 
 test("OS hint in a link or saved visit accepts case and common short names", () => {

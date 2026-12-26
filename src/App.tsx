@@ -31,7 +31,7 @@ import {
 import { apps, type App as ClientApp, type Link, type OS } from "./data";
 import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
-import { SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, tabFadeEdges, fileDescription, fileFormat, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchScore, shortFileName, slugify } from "./utils/catalog";
+import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, tabFadeEdges, fileDescription, fileFormat, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchScore, shortFileName, slugify } from "./utils/catalog";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
 
@@ -103,6 +103,19 @@ function isFresh(appName: string, now = Date.now()) {
 // every programmatic smooth scroll falls back to an instant jump.
 const scrollFx = (): ScrollBehavior =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+// Move focus to the catalog search box and flash its frame, so a keyboard shortcut shows where
+// focus landed. The bob class is removed after the 650 ms animation so the focus ring stays.
+function focusSearchBox() {
+  const input = document.getElementById("app-search") as HTMLInputElement | null;
+  if (!input) return;
+  input.focus({ preventScroll: true });
+  const box = input.closest(".search-box") as HTMLElement | null;
+  if (!box) return;
+  box.classList.remove("search-box--pulse");
+  void box.offsetWidth;
+  box.classList.add("search-box--pulse");
+  window.setTimeout(() => box.classList.remove("search-box--pulse"), 650);
+}
 // On phones the filter strips scroll sideways. Bring a chosen chip into view with a horizontal
 // scroll only, so choosing an OS from a shortcut never jumps the page vertically. The sign of
 // scrollLeft in RTL differs between engines, so measure one step instead of assuming it.
@@ -637,11 +650,11 @@ function Home({
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         document.getElementById("catalog")?.scrollIntoView({ behavior: scrollFx() });
-        inputRef.current?.focus();
+        focusSearchBox();
       } else if (event.key === "/" && !isTyping) {
         event.preventDefault();
         document.getElementById("catalog")?.scrollIntoView({ behavior: scrollFx() });
-        inputRef.current?.focus();
+        focusSearchBox();
       } else if (event.key === "Escape" && (document.activeElement === inputRef.current || query)) {
         // Escape clears the search from anywhere, so a keyboard user is never stuck with a hidden filter.
         if (query) {
@@ -2172,7 +2185,7 @@ export default function App() {
         window.location.hash = "#/";
         window.setTimeout(() => {
           document.getElementById("catalog")?.scrollIntoView({ behavior: scrollFx() });
-          document.getElementById("app-search")?.focus({ preventScroll: true });
+          focusSearchBox();
         }, 140);
         return;
       }
@@ -2216,17 +2229,17 @@ export default function App() {
     };
     // Help and UI text is free to copy; app details, filters and download data stay protected.
     // select is exempt too: it is a form control, and blocking its context menu also broke the
-    // touch long-press that opens the option list.
-    const freeCopy = "input, textarea, select, [data-allow-copy], .intro-card, .tips-panel, .install-guide, .guide-strip, .site-footer, .empty-state, .not-found, .alert, .availability-note, .pinned-note";
+    // touch long-press that opens the option list. The right-click guard uses the same list, so
+    // a help panel that allows copy also keeps its browser context menu ("Copy" there).
     const prevent = (e: Event) => {
       const target = e.target;
-      if (target instanceof Element && target.closest(freeCopy)) return;
+      if (target instanceof Element && target.closest(FREE_COPY_SELECTOR)) return;
       e.preventDefault();
       notifyProtected();
     };
     const onContext = (e: MouseEvent) => {
       const target = e.target;
-      if (target instanceof Element && target.closest("input, textarea, select, a[href], button, [data-allow-copy]")) return;
+      if (target instanceof Element && target.closest(CONTEXT_ALLOW_SELECTOR)) return;
       e.preventDefault();
     };
     const onDragStart = (e: DragEvent) => {
