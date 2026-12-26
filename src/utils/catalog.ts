@@ -180,10 +180,17 @@ export function isRecommendedFile(filename: string, os: OS, allFiles: { name: st
     return !hasUniversal && (n.includes("arm64") || n.includes("aarch64"));
   }
   if (os === "windows") {
-    return (
-      (n.endsWith(".exe") || n.endsWith(".msi") || n.endsWith(".msix")) &&
-      (n.includes("x64") || n.includes("win64") || n.includes("amd64") || n.includes("64"))
-    );
+    // A release often ships an ARM64 installer next to the x64 one. The old check took any
+    // "64" in the name, so "...-arm64-setup.exe" also got the recommended badge and a Windows
+    // x64 user saw several "recommended" rows, one of them for the wrong processor. Now an x64
+    // installer wins and ARM64 is only recommended when the release has no x64 installer.
+    const isInstaller = (name: string) => name.endsWith(".exe") || name.endsWith(".msi") || name.endsWith(".msix");
+    const isArm = (name: string) => /arm64|aarch64/.test(name);
+    const isX64 = (name: string) =>
+      isInstaller(name) && !isArm(name) && (name.includes("x64") || name.includes("win64") || name.includes("amd64") || name.includes("64"));
+    if (isX64(n)) return true;
+    if (allFiles.some((f) => isX64(f.name.toLowerCase()))) return false;
+    return isInstaller(n) && (n.includes("64") || n.includes("x86_64"));
   }
   if (os === "macos") {
     // When the release names an architecture, recommend that build. When it does not (an

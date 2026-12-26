@@ -2137,8 +2137,10 @@ export default function App() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Global shortcuts: Alt+L switches the language, Alt+H goes to the top, Alt+S opens the starred
-  // apps. event.code is layout independent, so a Persian keyboard layout works too.
+  // Global shortcuts: Ctrl/⌘+K and / open the catalog search (also from an app page, where the
+  // catalog is not mounted and the shortcut used to do nothing), Alt+L switches the language,
+  // Alt+H goes to the top, Alt+S opens the starred apps. event.code is layout independent, so a
+  // Persian keyboard layout works too.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.altKey && !event.ctrlKey && !event.metaKey) {
@@ -2157,6 +2159,21 @@ export default function App() {
             window.location.hash = "#/";
           }
         }
+        return;
+      }
+      const keyTarget = event.target;
+      const typing = keyTarget instanceof Element && Boolean(keyTarget.closest("input, textarea, select, [contenteditable='true']"));
+      const searchShortcut =
+        ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") ||
+        (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey);
+      if (searchShortcut && !typing && window.location.hash.startsWith("#/apps/")) {
+        // The search box lives on the catalog page: return there, then scroll to it and focus it.
+        event.preventDefault();
+        window.location.hash = "#/";
+        window.setTimeout(() => {
+          document.getElementById("catalog")?.scrollIntoView({ behavior: scrollFx() });
+          document.getElementById("app-search")?.focus({ preventScroll: true });
+        }, 140);
         return;
       }
       if (!event.altKey || event.ctrlKey || event.metaKey) return;

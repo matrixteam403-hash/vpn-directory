@@ -118,6 +118,15 @@ test("isRecommendedFile follows the release architecture and the macOS installer
   assert.equal(isRecommendedFile("app-arm64.apk", "android", [{ name: "app-arm64.apk" }]), true);
   assert.equal(isRecommendedFile("app-x64.exe", "windows", [{ name: "app-x64.exe" }]), true);
   assert.equal(isRecommendedFile("app-1.0-beta-x64.exe", "windows", [{ name: "app-1.0-beta-x64.exe" }]), false);
+  // Windows: an ARM64 installer next to the x64 build must not be tagged as recommended.
+  const winBoth = [{ name: "Clash.Verge_2.6.0_x64-setup.exe" }, { name: "Clash.Verge_2.6.0_arm64-setup.exe" }];
+  assert.equal(isRecommendedFile("Clash.Verge_2.6.0_x64-setup.exe", "windows", winBoth), true);
+  assert.equal(isRecommendedFile("Clash.Verge_2.6.0_arm64-setup.exe", "windows", winBoth), false);
+  assert.equal(isRecommendedFile("app-arm64.msix", "windows", [{ name: "app-amd64.msi" }, { name: "app-arm64.msix" }]), false);
+  // A release with only an ARM64 installer still recommends it (the only Windows download).
+  assert.equal(isRecommendedFile("app-arm64-setup.exe", "windows", [{ name: "app-arm64-setup.exe" }]), true);
+  // A 32-bit-only Windows release gets no recommended row, same as before.
+  assert.equal(isRecommendedFile("app-x86.exe", "windows", [{ name: "app-x86.exe" }]), false);
   assert.equal(isRecommendedFile("Hiddify-MacOS-Installer.pkg", "macos", [{ name: "Hiddify-MacOS-Installer.pkg" }]), true);
   assert.equal(
     isRecommendedFile("app-x64.dmg", "macos", [{ name: "app-x64.dmg" }, { name: "app-arm64.dmg" }]),
@@ -127,6 +136,26 @@ test("isRecommendedFile follows the release architecture and the macOS installer
     isRecommendedFile("app-arm64.dmg", "macos", [{ name: "app-x64.dmg" }, { name: "app-arm64.dmg" }]),
     true,
   );
+});
+
+test("no Windows release recommends an ARM64 installer when an x64 build exists", () => {
+  const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
+    string,
+    { tag: string; assets: { platform: string; name: string }[] }[]
+  >;
+  let checked = 0;
+  for (const [name, list] of Object.entries(releases)) {
+    for (const release of list) {
+      const files = release.assets.filter((file) => file.platform === "windows");
+      const hasX64 = files.some((file) => /x64|amd64|win64/i.test(file.name) && !/arm64|aarch64/i.test(file.name));
+      if (!hasX64) continue;
+      for (const file of files.filter((f) => /arm64|aarch64/i.test(f.name))) {
+        assert.equal(isRecommendedFile(file.name, "windows", files), false, `${name} ${release.tag} ${file.name}`);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked > 0, "expected at least one Windows ARM64 asset next to an x64 build");
 });
 
 test("fileDescription uses the dictionary for the format, architecture and channel", () => {
