@@ -245,3 +245,21 @@ test("OS hint in a link or saved visit accepts case and common short names", () 
   assert.equal(normalizeOsHint(""), "");
   assert.equal(normalizeOsHint("bogus"), "");
 });
+
+test("every catalog OS survives a shared ?os= link and a saved last visit", () => {
+  // Every OS the catalog uses must map to itself: otherwise a shared ?os= link or the saved
+  // last-visit tab is dropped and the page opens another tab.
+  const osKeys = [...new Set(apps.flatMap((app) => app.os))];
+  for (const os of osKeys) assert.equal(normalizeOsHint(os), os, `${os} must resolve to itself`);
+  assert.equal(normalizeOsHint("tvOS"), "tvos");
+  assert.equal(normalizeOsHint("Apple TV"), "tvos");
+  assert.equal(normalizeOsHint("HarmonyOS"), "harmony");
+  assert.equal(normalizeOsHint("harmony-os"), "harmony");
+  assert.equal(normalizeOsHint("osx"), "macos");
+  // A shared tvOS or HarmonyOS link must open that tab when the app renders it.
+  assert.equal(pickDetailOs(["ios", "tvos"], normalizeOsHint("tvos"), "linux", ["ios", "tvos"]), "tvos");
+  assert.equal(
+    pickDetailOs(["android", "ios", "harmony", "macos"], normalizeOsHint("HarmonyOS"), "windows", ["android", "ios", "harmony", "macos"]),
+    "harmony",
+  );
+});

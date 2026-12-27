@@ -41,21 +41,33 @@ export function appHref(app: Pick<ClientApp, "name">, osHint?: OS | "all") {
 // re-shared link can differ in case or use a common short name (?os=IOS, ?os=mac, ?os=win);
 // map those to the canonical key before the app page checks it against its own tabs.
 export function normalizeOsHint(raw: string): OS | "" {
-  const key = raw.trim().toLowerCase();
+  // Spaces, dashes and underscores are ignored, so "Apple TV" and "harmony-os" resolve too.
+  const key = raw.trim().toLowerCase().replace(/[\s_-]+/g, "");
   if (!key) return "";
+  // Every OS key of the catalog must be listed here. tvOS and HarmonyOS were missing, so a
+  // shared link like ?os=tvos or ?os=harmony was dropped and the page opened another tab.
   const aliases: Record<string, OS> = {
     android: "android",
     ios: "ios",
     iphone: "ios",
     ipad: "ios",
+    ipod: "ios",
     windows: "windows",
     win: "windows",
+    win64: "windows",
     macos: "macos",
     mac: "macos",
+    osx: "macos",
     darwin: "macos",
     linux: "linux",
     openwrt: "openwrt",
     router: "router",
+    tvos: "tvos",
+    appletv: "tvos",
+    tv: "tvos",
+    harmony: "harmony",
+    harmonyos: "harmony",
+    huawei: "harmony",
   };
   return aliases[key] ?? "";
 }

@@ -1329,7 +1329,7 @@ function RowCopyButton({ value, label }: { value: string; label: string }) {
   return (
     <button
       type="button"
-      className="file-copy-btn"
+      className={`file-copy-btn${done ? " file-copy-btn--done" : ""}`}
       onClick={copy}
       data-allow-copy
       aria-label={label}
