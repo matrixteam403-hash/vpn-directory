@@ -1413,3 +1413,22 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
 /* ── Round 46: the row copy button pops and turns green when the copy works ── */
 @keyframes copyPop{0%{transform:scale(.78)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .file-copy-btn--done{color:#4ade80;border-color:#28ab58;background:#1d2a22;animation:copyPop .26s var(--ease-out)}
+
+/* ============================================================
+   Design pass 2026-12-29: fewer frames, edge-to-edge mobile.
+   Outline borders that only boxed a surface are dropped; tone
+   separates surfaces, and hover/focus keep the green ring.
+   ============================================================ */
+.hero{border:0}
+.alert{border:0;background:linear-gradient(135deg,#221d12,#1a1813)}
+.intro-card{border-color:transparent;background:#16181b}
+.app-card{border-color:transparent}
+.app-card:hover,.app-card:focus-within{border-color:#2f6b45}
+.search-box,.sort-box{border-color:transparent;background:#1a1c20}
+.search-box:focus-within,.sort-box:focus-within{border-color:#2f6b45;box-shadow:0 0 0 3px rgba(74,222,128,.14)}
+.card-bottom{border-top-color:rgba(255,255,255,.05)}
+.site-header{border-bottom-color:rgba(255,255,255,.05)}
+@media (max-width:650px){
+  .hero.shell{width:100%;margin-inline:0;border-radius:0;box-shadow:none}
+  .alert{border-radius:12px}
+}
