@@ -12,6 +12,7 @@ import {
   editDistance,
   fileDescription,
   fileFormat,
+  fileMatchesQuery,
   isChecksumFile,
   isNearToken,
   isRecommendedFile,
@@ -97,6 +98,55 @@ test("shortFileName drops the app name and version but keeps short or plain name
   assert.equal(shortFileName("Clash.Verge_1.2.3_x64-setup.exe"), "x64-setup.exe");
   assert.equal(shortFileName("Hiddify-MacOS-Installer.pkg"), "Hiddify-MacOS-Installer.pkg");
   assert.equal(shortFileName("app_1.0_a.apk"), "app_1.0_a.apk");
+});
+
+test("shortFileName keeps underscores that belong to an architecture or a non-version suffix", () => {
+  // The underscore inside x86_64 is not a Name_version separator; cutting at it showed "64.apk".
+  assert.equal(shortFileName("NekoBox-1.4.2-x86_64.apk"), "NekoBox-1.4.2-x86_64.apk");
+  assert.equal(shortFileName("Hiddify-Android-x86_64.apk"), "Hiddify-Android-x86_64.apk");
+  assert.equal(shortFileName("Clash.Verge-2.6.0-1.x86_64.rpm"), "Clash.Verge-2.6.0-1.x86_64.rpm");
+  assert.equal(shortFileName("Happ_beta.apk"), "Happ_beta.apk");
+  // A real version prefix is still removed.
+  assert.equal(shortFileName("sing-box_1.14.9_linux_x86_64.pkg.tar.zst"), "linux_x86_64.pkg.tar.zst");
+  assert.equal(shortFileName("v2rayNG_2.3.15_x86_64.apk"), "x86_64.apk");
+});
+
+test("no release asset loses x86_64 in its shown short name", () => {
+  const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
+    string,
+    { assets: { name: string }[] }[]
+  >;
+  let checked = 0;
+  for (const list of Object.values(releases)) {
+    for (const release of list) {
+      for (const asset of release.assets) {
+        if (!asset.name.includes("x86_64")) continue;
+        checked++;
+        assert.match(shortFileName(asset.name), /x86_64/, `${asset.name} lost its architecture`);
+      }
+    }
+  }
+  assert.ok(checked > 0, "expected at least one x86_64 asset in the manifest");
+});
+
+test("file search matches the release version shown on the row", () => {
+  const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
+    string,
+    { tag: string; assets: { name: string }[] }[]
+  >;
+  const release = releases["Happ Proxy"].find((item) => item.tag === "4.8.17");
+  assert.ok(release, "Happ Proxy 4.8.17 must exist in the manifest");
+  const deb = release.assets.find((asset) => asset.name === "Happ.linux.x64.deb");
+  assert.ok(deb, "Happ Linux deb must exist");
+  // The version column shows 4.8.17; searching that version must keep the row.
+  assert.equal(fileMatchesQuery(deb.name, release.tag, "", "4.8.17", dict.fa), true);
+  assert.equal(fileMatchesQuery(deb.name, release.tag, "", "۴.۸.۱۷", dict.en), true);
+  assert.equal(fileMatchesQuery(deb.name, release.tag, "", "4.9.0", dict.en), false);
+  // Name, format and label still match, and an empty query keeps every row.
+  assert.equal(fileMatchesQuery(deb.name, release.tag, "", "x64.deb", dict.en), true);
+  assert.equal(fileMatchesQuery(deb.name, release.tag, "", "deb", dict.en), true);
+  assert.equal(fileMatchesQuery(deb.name, release.tag, "Linux amd64 package", "amd64 package", dict.en), true);
+  assert.equal(fileMatchesQuery(deb.name, release.tag, "", "   ", dict.en), true);
 });
 
 test("fileFormat labels .app.tar.gz before .tar.gz and decimal IPK names last", () => {

@@ -629,7 +629,7 @@ html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 var(--fade-
 }
 .detail-tabs button.active{color:#4ade80}
 .detail-tabs button.active .tab-count{background:#2f3136;color:#4ade80;border-color:#28ab58}
-.detail-tabs button.active:after{content:"";position:absolute;bottom:-1px;height:2.5px;background:#4ade80;left:9px;right:9px;border-radius:4px}
+.detail-tabs button.active:after{content:"";position:absolute;bottom:-1px;height:2.5px;background:#4ade80;left:9px;right:9px;border-radius:4px;transform-origin:center;animation:tabUnderline .32s var(--ease-out) both}
 .detail-tabs button:hover{color:#e7e8e9}
 @media (max-width:960px){
   /* Five OS tabs with counts do not fit below ~960px: tighten them so they stay on one row. */

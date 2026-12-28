@@ -31,7 +31,7 @@ import {
 import { apps, type App as ClientApp, type Link, type OS } from "./data";
 import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
-import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, tabFadeEdges, fileDescription, fileFormat, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchScore, shortFileName, slugify } from "./utils/catalog";
+import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchScore, shortFileName, slugify } from "./utils/catalog";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
 
@@ -1569,9 +1569,10 @@ function Detail({
     setFileQuery("");
   }, [selectedOs]);
   const fileTerm = normalize(fileQuery.trim());
-  const matchesFile = (name: string, label = "") =>
-    !fileTerm || normalize(`${name} ${label} ${fileFormat(name)} ${fileDescription(name, "", t)}`).includes(fileTerm);
-  const visibleFiles = files.filter((file) => matchesFile(file.name));
+  // The query matches the name, the release version column, a link label, the format and the
+  // short description. The release tag is included too, so a version the row shows is searchable.
+  const matchesFile = (name: string, label = "", tag = "") => fileMatchesQuery(name, tag, label, fileQuery, t);
+  const visibleFiles = files.filter((file) => matchesFile(file.name, "", file.tag));
   const stores = storesFor(app, selectedOs);
   const directLinks = app.links.filter((link) => link.kind === "direct" && link.platform === platform);
   const visibleDirectLinks = directLinks.filter((link) => matchesFile(link.url, linkLabel(link, lang)));

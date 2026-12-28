@@ -149,7 +149,14 @@ export function pickDetailOs(renderedOs: OS[], initialOs: string, visitor: OS | 
 // segment. The version already has its own column on the row, so repeating it in the name
 // only added noise.
 export function shortFileName(filename: string) {
-  const base = filename.replace(/^[^_]+_/, "").replace(/^\d+(?:\.\d+)*_/, "");
+  // Strip the app name only when it is followed by a version segment (`Name_1.2.3_rest`). The old
+  // pattern cut everything up to the first underscore, so in hyphen-named files the underscore
+  // inside `x86_64` was taken as the separator and the architecture was lost:
+  // "NekoBox-1.4.2-x86_64.apk" became "64.apk" and "Clash.Verge-2.6.0-1.x86_64.rpm" became "64.rpm".
+  // Folders like "Happ_beta.apk" also kept their full name now, because "beta" is not a version.
+  const base = filename
+    .replace(/^[^_]+_\d+(?:\.\d+)*_/, "")
+    .replace(/^\d+(?:\.\d+)*_/, "");
   return base.length >= 6 && base.length < filename.length ? base : filename;
 }
 
@@ -244,6 +251,18 @@ export function fileDescription(filename: string, releaseTag: string, t: Strings
     n.includes("unsigned") ? t.archUnsigned : "",
   ].filter(Boolean);
   return `${format} ${notes.length ? `· ${notes.join(" · ")}` : `· ${t.fileGeneric}`}`;
+}
+
+// Search inside the download panel of one app. It checks every field the row shows: the file
+// name, the release version/tag (the version column), an optional link label, the format badge
+// and the short description. Typing "4.8.17" for a row that shows version 4.8.17 must find it.
+export function fileMatchesQuery(filename: string, releaseTag: string, label: string, query: string, t: Strings) {
+  const term = normalize(query.trim());
+  if (!term) return true;
+  const haystack = normalize(
+    `${filename} ${releaseTag} ${label} ${fileFormat(filename)} ${fileDescription(filename, releaseTag, t)}`,
+  );
+  return haystack.includes(term);
 }
 
 // Where a horizontal tab strip hides tabs: true means that edge must fade. `max` is the total
