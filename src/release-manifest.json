@@ -1,247 +1,36 @@
 {
-  "v2rayNG": [
-    {
-      "tag": "2.3.15",
-      "releaseUrl": "https://github.com/2dust/v2rayNG/releases/tag/2.3.15",
-      "assets": [
-        {
-          "platform": "android",
-          "name": "v2rayNG_2.3.15_universal.apk",
-          "url": "https://github.com/2dust/v2rayNG/releases/download/2.3.15/v2rayNG_2.3.15_universal.apk"
-        },
-        {
-          "platform": "android",
-          "name": "v2rayNG_2.3.15_arm64-v8a.apk",
-          "url": "https://github.com/2dust/v2rayNG/releases/download/2.3.15/v2rayNG_2.3.15_arm64-v8a.apk"
-        },
-        {
-          "platform": "android",
-          "name": "v2rayNG_2.3.15_x86_64.apk",
-          "url": "https://github.com/2dust/v2rayNG/releases/download/2.3.15/v2rayNG_2.3.15_x86_64.apk"
-        },
-        {
-          "platform": "android",
-          "name": "v2rayNG_2.3.15_armeabi-v7a.apk",
-          "url": "https://github.com/2dust/v2rayNG/releases/download/2.3.15/v2rayNG_2.3.15_armeabi-v7a.apk"
-        },
-        {
-          "platform": "android",
-          "name": "v2rayNG_2.3.15_x86.apk",
-          "url": "https://github.com/2dust/v2rayNG/releases/download/2.3.15/v2rayNG_2.3.15_x86.apk"
-        }
-      ],
-      "publishedAt": "2026-11-01T06:59:32Z"
-    }
-  ],
-  "FlClash": [
-    {
-      "tag": "v0.9.6",
-      "releaseUrl": "https://github.com/concord-net/FlClash/releases/tag/v0.9.6",
-      "assets": [
-        {
-          "platform": "android",
-          "name": "FlClash-0.9.6-android-arm64.apk",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-android-arm64.apk"
-        },
-        {
-          "platform": "android",
-          "name": "FlClash-0.9.6-android-amd64.apk",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-android-amd64.apk"
-        },
-        {
-          "platform": "android",
-          "name": "FlClash-0.9.6-android-armv7.apk",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-android-armv7.apk"
-        },
-        {
-          "platform": "windows",
-          "name": "FlClash-0.9.6-windows-amd64-setup.exe",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-windows-amd64-setup.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "FlClash-0.9.6-windows-arm64-setup.exe",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-windows-arm64-setup.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "FlClash-0.9.6-windows-amd64-portable.zip",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-windows-amd64-portable.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "FlClash-0.9.6-windows-arm64-portable.zip",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-windows-arm64-portable.zip"
-        },
-        {
-          "platform": "macos",
-          "name": "FlClash-0.9.6-macos-amd64.dmg",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-macos-amd64.dmg"
-        },
-        {
-          "platform": "macos",
-          "name": "FlClash-0.9.6-macos-arm64.dmg",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-macos-arm64.dmg"
-        },
-        {
-          "platform": "linux",
-          "name": "FlClash-0.9.6-linux-amd64.AppImage",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-linux-amd64.AppImage"
-        },
-        {
-          "platform": "linux",
-          "name": "FlClash-0.9.6-linux-amd64.deb",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-linux-amd64.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "FlClash-0.9.6-linux-amd64.rpm",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-linux-amd64.rpm"
-        },
-        {
-          "platform": "linux",
-          "name": "FlClash-0.9.6-linux-arm64.AppImage",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-linux-arm64.AppImage"
-        },
-        {
-          "platform": "linux",
-          "name": "FlClash-0.9.6-linux-arm64.deb",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-linux-arm64.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "FlClash-0.9.6-linux-arm64.rpm",
-          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.6/FlClash-0.9.6-linux-arm64.rpm"
-        }
-      ]
-    }
-  ],
-  "Hiddify": [
-    {
-      "tag": "v5.9.15",
-      "releaseUrl": "https://github.com/hiddify/hiddify-app/releases/tag/v5.9.15",
-      "assets": [
-        {
-          "platform": "android",
-          "name": "Hiddify-Android-universal.apk",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Android-universal.apk"
-        },
-        {
-          "platform": "android",
-          "name": "Hiddify-Android-arm64.apk",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Android-arm64.apk"
-        },
-        {
-          "platform": "android",
-          "name": "Hiddify-Android-x86_64.apk",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Android-x86_64.apk"
-        },
-        {
-          "platform": "android",
-          "name": "Hiddify-Android-arm7.apk",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Android-arm7.apk"
-        },
-        {
-          "platform": "windows",
-          "name": "Hiddify-Windows-Setup-x64.exe",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Windows-Setup-x64.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "Hiddify-Windows-Setup-x64.Msix",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Windows-Setup-x64.Msix"
-        },
-        {
-          "platform": "windows",
-          "name": "Hiddify-Windows-Portable-x64.zip",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Windows-Portable-x64.zip"
-        },
-        {
-          "platform": "macos",
-          "name": "Hiddify-MacOS-Installer.pkg",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-MacOS-Installer.pkg"
-        },
-        {
-          "platform": "macos",
-          "name": "Hiddify-MacOS.dmg",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-MacOS.dmg"
-        },
-        {
-          "platform": "linux",
-          "name": "Hiddify-Debian-x64.deb",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Debian-x64.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "Hiddify-Linux-x64.AppImage",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Linux-x64.AppImage"
-        },
-        {
-          "platform": "linux",
-          "name": "Hiddify-Linux-x64.AppImage.tar.gz",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Linux-x64.AppImage.tar.gz"
-        },
-        {
-          "platform": "linux",
-          "name": "Hiddify-rpm-x64.rpm",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-rpm-x64.rpm"
-        },
-        {
-          "platform": "linux",
-          "name": "Hiddify-Debian-arm64.deb",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Debian-arm64.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "Hiddify-Linux-arm64.AppImage",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Linux-arm64.AppImage"
-        },
-        {
-          "platform": "linux",
-          "name": "Hiddify-Linux-arm64.AppImage.tar.gz",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Linux-arm64.AppImage.tar.gz"
-        },
-        {
-          "platform": "linux",
-          "name": "Hiddify-rpm-arm64.rpm",
-          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-rpm-arm64.rpm"
-        }
-      ],
-      "publishedAt": "2026-11-19T07:44:59Z"
-    }
-  ],
   "Clash Meta for Android": [
     {
-      "tag": "v2.11.38",
-      "releaseUrl": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/tag/v2.11.38",
+      "tag": "v2.11.39",
+      "releaseUrl": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/tag/v2.11.39",
       "assets": [
         {
           "platform": "android",
-          "name": "cmfa-2.11.38-meta-universal-release.apk",
-          "url": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/download/v2.11.38/cmfa-2.11.38-meta-universal-release.apk"
+          "name": "cmfa-2.11.39-meta-universal-release.apk",
+          "url": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/download/v2.11.39/cmfa-2.11.39-meta-universal-release.apk"
         },
         {
           "platform": "android",
-          "name": "cmfa-2.11.38-meta-arm64-v8a-release.apk",
-          "url": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/download/v2.11.38/cmfa-2.11.38-meta-arm64-v8a-release.apk"
+          "name": "cmfa-2.11.39-meta-arm64-v8a-release.apk",
+          "url": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/download/v2.11.39/cmfa-2.11.39-meta-arm64-v8a-release.apk"
         },
         {
           "platform": "android",
-          "name": "cmfa-2.11.38-meta-x86_64-release.apk",
-          "url": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/download/v2.11.38/cmfa-2.11.38-meta-x86_64-release.apk"
+          "name": "cmfa-2.11.39-meta-x86_64-release.apk",
+          "url": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/download/v2.11.39/cmfa-2.11.39-meta-x86_64-release.apk"
         },
         {
           "platform": "android",
-          "name": "cmfa-2.11.38-meta-armeabi-v7a-release.apk",
-          "url": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/download/v2.11.38/cmfa-2.11.38-meta-armeabi-v7a-release.apk"
+          "name": "cmfa-2.11.39-meta-armeabi-v7a-release.apk",
+          "url": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/download/v2.11.39/cmfa-2.11.39-meta-armeabi-v7a-release.apk"
         },
         {
           "platform": "android",
-          "name": "cmfa-2.11.38-meta-x86-release.apk",
-          "url": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/download/v2.11.38/cmfa-2.11.38-meta-x86-release.apk"
+          "name": "cmfa-2.11.39-meta-x86-release.apk",
+          "url": "https://github.com/MetaCubeX/ClashMetaForAndroid/releases/download/v2.11.39/cmfa-2.11.39-meta-x86-release.apk"
         }
       ],
-      "publishedAt": "2026-12-12T09:38:44Z"
+      "publishedAt": "2026-12-24T13:35:55Z"
     }
   ],
   "v2rayN": [
@@ -348,211 +137,132 @@
       "publishedAt": "2026-10-11T05:59:58Z"
     }
   ],
-  "NekoBox for Android": [
+  "v2rayNG": [
     {
-      "tag": "1.4.2",
-      "releaseUrl": "https://github.com/MatsuriDayo/NekoBoxForAndroid/releases/tag/1.4.2",
+      "tag": "2.3.15",
+      "releaseUrl": "https://github.com/2dust/v2rayNG/releases/tag/2.3.15",
       "assets": [
         {
           "platform": "android",
-          "name": "NekoBox-1.4.2-arm64-v8a.apk",
-          "url": "https://github.com/MatsuriDayo/NekoBoxForAndroid/releases/download/1.4.2/NekoBox-1.4.2-arm64-v8a.apk"
+          "name": "v2rayNG_2.3.15_universal.apk",
+          "url": "https://github.com/2dust/v2rayNG/releases/download/2.3.15/v2rayNG_2.3.15_universal.apk"
         },
         {
           "platform": "android",
-          "name": "NekoBox-1.4.2-x86_64.apk",
-          "url": "https://github.com/MatsuriDayo/NekoBoxForAndroid/releases/download/1.4.2/NekoBox-1.4.2-x86_64.apk"
+          "name": "v2rayNG_2.3.15_arm64-v8a.apk",
+          "url": "https://github.com/2dust/v2rayNG/releases/download/2.3.15/v2rayNG_2.3.15_arm64-v8a.apk"
         },
         {
           "platform": "android",
-          "name": "NekoBox-1.4.2-armeabi-v7a.apk",
-          "url": "https://github.com/MatsuriDayo/NekoBoxForAndroid/releases/download/1.4.2/NekoBox-1.4.2-armeabi-v7a.apk"
+          "name": "v2rayNG_2.3.15_x86_64.apk",
+          "url": "https://github.com/2dust/v2rayNG/releases/download/2.3.15/v2rayNG_2.3.15_x86_64.apk"
         },
         {
           "platform": "android",
-          "name": "NekoBox-1.4.2-x86.apk",
-          "url": "https://github.com/MatsuriDayo/NekoBoxForAndroid/releases/download/1.4.2/NekoBox-1.4.2-x86.apk"
+          "name": "v2rayNG_2.3.15_armeabi-v7a.apk",
+          "url": "https://github.com/2dust/v2rayNG/releases/download/2.3.15/v2rayNG_2.3.15_armeabi-v7a.apk"
+        },
+        {
+          "platform": "android",
+          "name": "v2rayNG_2.3.15_x86.apk",
+          "url": "https://github.com/2dust/v2rayNG/releases/download/2.3.15/v2rayNG_2.3.15_x86.apk"
         }
       ],
-      "publishedAt": "2026-02-09T03:55:00Z"
+      "publishedAt": "2026-11-01T06:59:32Z"
     }
   ],
-  "sing-box": [
+  "Hiddify": [
     {
-      "tag": "v1.14.9",
-      "releaseUrl": "https://github.com/SagerNet/sing-box/releases/tag/v1.14.9",
+      "tag": "v5.9.15",
+      "releaseUrl": "https://github.com/hiddify/hiddify-app/releases/tag/v5.9.15",
       "assets": [
         {
           "platform": "android",
-          "name": "SFA-1.14.9-universal.apk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFA-1.14.9-universal.apk"
+          "name": "Hiddify-Android-universal.apk",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Android-universal.apk"
         },
         {
           "platform": "android",
-          "name": "SFA-1.14.9-arm64-v8a.apk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFA-1.14.9-arm64-v8a.apk"
+          "name": "Hiddify-Android-arm64.apk",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Android-arm64.apk"
         },
         {
           "platform": "android",
-          "name": "SFA-1.14.9-x86_64.apk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFA-1.14.9-x86_64.apk"
+          "name": "Hiddify-Android-x86_64.apk",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Android-x86_64.apk"
         },
         {
           "platform": "android",
-          "name": "SFA-1.14.9-armeabi-v7a.apk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFA-1.14.9-armeabi-v7a.apk"
-        },
-        {
-          "platform": "android",
-          "name": "SFA-1.14.9-x86.apk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFA-1.14.9-x86.apk"
+          "name": "Hiddify-Android-arm7.apk",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Android-arm7.apk"
         },
         {
           "platform": "windows",
-          "name": "SFW-1.14.9-x64.exe",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFW-1.14.9-x64.exe"
+          "name": "Hiddify-Windows-Setup-x64.exe",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Windows-Setup-x64.exe"
         },
         {
           "platform": "windows",
-          "name": "sing-box-1.14.9-windows-amd64.zip",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box-1.14.9-windows-amd64.zip"
+          "name": "Hiddify-Windows-Setup-x64.Msix",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Windows-Setup-x64.Msix"
         },
         {
           "platform": "windows",
-          "name": "SFW-1.14.9-arm64.exe",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFW-1.14.9-arm64.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "sing-box-1.14.9-windows-arm64.zip",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box-1.14.9-windows-arm64.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "SFW-1.14.9-x86.exe",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFW-1.14.9-x86.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "sing-box-1.14.9-windows-386.zip",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box-1.14.9-windows-386.zip"
+          "name": "Hiddify-Windows-Portable-x64.zip",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Windows-Portable-x64.zip"
         },
         {
           "platform": "macos",
-          "name": "SFM-1.14.9-Universal.pkg",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFM-1.14.9-Universal.pkg"
+          "name": "Hiddify-MacOS-Installer.pkg",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-MacOS-Installer.pkg"
         },
         {
           "platform": "macos",
-          "name": "sing-box-1.14.9-darwin-amd64.tar.gz",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box-1.14.9-darwin-amd64.tar.gz"
-        },
-        {
-          "platform": "macos",
-          "name": "sing-box-1.14.9-darwin-arm64.tar.gz",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box-1.14.9-darwin-arm64.tar.gz"
-        },
-        {
-          "platform": "macos",
-          "name": "SFM-1.14.9-Apple.pkg",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFM-1.14.9-Apple.pkg"
-        },
-        {
-          "platform": "macos",
-          "name": "SFM-1.14.9-Intel.pkg",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFM-1.14.9-Intel.pkg"
+          "name": "Hiddify-MacOS.dmg",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-MacOS.dmg"
         },
         {
           "platform": "linux",
-          "name": "SFL-1.14.9-amd64.deb",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFL-1.14.9-amd64.deb"
+          "name": "Hiddify-Debian-x64.deb",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Debian-x64.deb"
         },
         {
           "platform": "linux",
-          "name": "SFL-1.14.9-x64.pkg.tar.zst",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFL-1.14.9-x64.pkg.tar.zst"
+          "name": "Hiddify-Linux-x64.AppImage",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Linux-x64.AppImage"
         },
         {
           "platform": "linux",
-          "name": "SFL-1.14.9-x86_64.rpm",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFL-1.14.9-x86_64.rpm"
+          "name": "Hiddify-Linux-x64.AppImage.tar.gz",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Linux-x64.AppImage.tar.gz"
         },
         {
           "platform": "linux",
-          "name": "sing-box-1.14.9-linux-amd64-glibc.tar.gz",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box-1.14.9-linux-amd64-glibc.tar.gz"
+          "name": "Hiddify-rpm-x64.rpm",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-rpm-x64.rpm"
         },
         {
           "platform": "linux",
-          "name": "sing-box-1.14.9-linux-amd64-musl.tar.gz",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box-1.14.9-linux-amd64-musl.tar.gz"
+          "name": "Hiddify-Debian-arm64.deb",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Debian-arm64.deb"
         },
         {
           "platform": "linux",
-          "name": "sing-box-1.14.9-linux-amd64.tar.gz",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box-1.14.9-linux-amd64.tar.gz"
+          "name": "Hiddify-Linux-arm64.AppImage",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Linux-arm64.AppImage"
         },
         {
           "platform": "linux",
-          "name": "sing-box_1.14.9_linux_amd64.deb",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box_1.14.9_linux_amd64.deb"
+          "name": "Hiddify-Linux-arm64.AppImage.tar.gz",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-Linux-arm64.AppImage.tar.gz"
         },
         {
           "platform": "linux",
-          "name": "sing-box_1.14.9_linux_x86_64.apk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box_1.14.9_linux_x86_64.apk"
-        },
-        {
-          "platform": "linux",
-          "name": "sing-box_1.14.9_linux_x86_64.pkg.tar.zst",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box_1.14.9_linux_x86_64.pkg.tar.zst"
-        },
-        {
-          "platform": "openwrt",
-          "name": "sing-box_1.14.9_openwrt_x86_64.apk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box_1.14.9_openwrt_x86_64.apk"
-        },
-        {
-          "platform": "openwrt",
-          "name": "sing-box_1.14.9_openwrt_x86_64.ipk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box_1.14.9_openwrt_x86_64.ipk"
-        },
-        {
-          "platform": "openwrt",
-          "name": "sing-box_1.14.9_openwrt_aarch64_cortex-a53.apk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box_1.14.9_openwrt_aarch64_cortex-a53.apk"
-        },
-        {
-          "platform": "openwrt",
-          "name": "sing-box_1.14.9_openwrt_aarch64_cortex-a53.ipk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box_1.14.9_openwrt_aarch64_cortex-a53.ipk"
-        },
-        {
-          "platform": "openwrt",
-          "name": "sing-box_1.14.9_openwrt_aarch64_cortex-a72.apk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box_1.14.9_openwrt_aarch64_cortex-a72.apk"
-        },
-        {
-          "platform": "openwrt",
-          "name": "sing-box_1.14.9_openwrt_aarch64_cortex-a72.ipk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box_1.14.9_openwrt_aarch64_cortex-a72.ipk"
-        },
-        {
-          "platform": "openwrt",
-          "name": "sing-box_1.14.9_openwrt_aarch64_cortex-a76.apk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box_1.14.9_openwrt_aarch64_cortex-a76.apk"
-        },
-        {
-          "platform": "openwrt",
-          "name": "sing-box_1.14.9_openwrt_aarch64_cortex-a76.ipk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box_1.14.9_openwrt_aarch64_cortex-a76.ipk"
-        },
-        {
-          "platform": "openwrt",
-          "name": "sing-box_1.14.9_openwrt_aarch64_generic.apk",
-          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box_1.14.9_openwrt_aarch64_generic.apk"
+          "name": "Hiddify-rpm-arm64.rpm",
+          "url": "https://github.com/hiddify/hiddify-app/releases/download/v5.9.15/Hiddify-rpm-arm64.rpm"
         }
-      ]
+      ],
+      "publishedAt": "2026-11-19T07:44:59Z"
     }
   ],
   "Clash Verge Rev": [
@@ -624,63 +334,451 @@
       "publishedAt": "2026-12-15T10:03:04Z"
     }
   ],
-  "Karing": [
+  "FlClash": [
     {
-      "tag": "v1.2.28.3100",
-      "releaseUrl": "https://github.com/KaringX/karing/releases/tag/v1.2.28.3100",
+      "tag": "v0.9.7",
+      "releaseUrl": "https://github.com/concord-net/FlClash/releases/tag/v0.9.7",
       "assets": [
         {
           "platform": "android",
-          "name": "karing_1.2.28.3100_android_arm64-v8a.apk",
-          "url": "https://github.com/KaringX/karing/releases/download/v1.2.28.3100/karing_1.2.28.3100_android_arm64-v8a.apk"
+          "name": "FlClash-0.9.7-android-arm64.apk",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-android-arm64.apk"
         },
         {
           "platform": "android",
-          "name": "karing_1.2.28.3100_android_arm.apk",
-          "url": "https://github.com/KaringX/karing/releases/download/v1.2.28.3100/karing_1.2.28.3100_android_arm.apk"
+          "name": "FlClash-0.9.7-android-amd64.apk",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-android-amd64.apk"
         },
         {
           "platform": "android",
-          "name": "karing_1.2.28.3100_android_armeabi-v7a.apk",
-          "url": "https://github.com/KaringX/karing/releases/download/v1.2.28.3100/karing_1.2.28.3100_android_armeabi-v7a.apk"
+          "name": "FlClash-0.9.7-android-armv7.apk",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-android-armv7.apk"
         },
         {
           "platform": "windows",
-          "name": "karing_1.2.28.3100_windows_x64.exe",
-          "url": "https://github.com/KaringX/karing/releases/download/v1.2.28.3100/karing_1.2.28.3100_windows_x64.exe"
+          "name": "FlClash-0.9.7-windows-amd64-setup.exe",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-windows-amd64-setup.exe"
         },
         {
           "platform": "windows",
-          "name": "karing_1.2.28.3100_windows_x64.zip",
-          "url": "https://github.com/KaringX/karing/releases/download/v1.2.28.3100/karing_1.2.28.3100_windows_x64.zip"
+          "name": "FlClash-0.9.7-windows-arm64-setup.exe",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-windows-arm64-setup.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "FlClash-0.9.7-windows-amd64-portable.zip",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-windows-amd64-portable.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "FlClash-0.9.7-windows-arm64-portable.zip",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-windows-arm64-portable.zip"
         },
         {
           "platform": "macos",
-          "name": "karing_1.2.28.3100_macos_universal.dmg",
-          "url": "https://github.com/KaringX/karing/releases/download/v1.2.28.3100/karing_1.2.28.3100_macos_universal.dmg"
+          "name": "FlClash-0.9.7-macos-amd64.dmg",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-macos-amd64.dmg"
         },
         {
           "platform": "macos",
-          "name": "karing_1.2.28.3100_macos_universal.pkg",
-          "url": "https://github.com/KaringX/karing/releases/download/v1.2.28.3100/karing_1.2.28.3100_macos_universal.pkg"
+          "name": "FlClash-0.9.7-macos-arm64.dmg",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-macos-arm64.dmg"
         },
         {
           "platform": "linux",
-          "name": "karing_1.2.28.3100_linux_amd64.AppImage",
-          "url": "https://github.com/KaringX/karing/releases/download/v1.2.28.3100/karing_1.2.28.3100_linux_amd64.AppImage"
+          "name": "FlClash-0.9.7-linux-amd64.AppImage",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-linux-amd64.AppImage"
         },
         {
           "platform": "linux",
-          "name": "karing_1.2.28.3100_linux_amd64.deb",
-          "url": "https://github.com/KaringX/karing/releases/download/v1.2.28.3100/karing_1.2.28.3100_linux_amd64.deb"
+          "name": "FlClash-0.9.7-linux-amd64.deb",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-linux-amd64.deb"
         },
         {
           "platform": "linux",
-          "name": "karing_1.2.28.3100_linux_amd64.rpm",
-          "url": "https://github.com/KaringX/karing/releases/download/v1.2.28.3100/karing_1.2.28.3100_linux_amd64.rpm"
+          "name": "FlClash-0.9.7-linux-amd64.rpm",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-linux-amd64.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "FlClash-0.9.7-linux-arm64.AppImage",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-linux-arm64.AppImage"
+        },
+        {
+          "platform": "linux",
+          "name": "FlClash-0.9.7-linux-arm64.deb",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-linux-arm64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "FlClash-0.9.7-linux-arm64.rpm",
+          "url": "https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-linux-arm64.rpm"
         }
       ],
-      "publishedAt": "2026-12-13T10:06:37Z"
+      "publishedAt": "2026-12-20T19:27:15Z"
+    }
+  ],
+  "sing-box": [
+    {
+      "tag": "v1.14.11",
+      "releaseUrl": "https://github.com/SagerNet/sing-box/releases/tag/v1.14.11",
+      "assets": [
+        {
+          "platform": "android",
+          "name": "SFA-1.14.11-universal.apk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFA-1.14.11-universal.apk"
+        },
+        {
+          "platform": "android",
+          "name": "SFA-1.14.11-arm64-v8a.apk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFA-1.14.11-arm64-v8a.apk"
+        },
+        {
+          "platform": "android",
+          "name": "SFA-1.14.11-x86_64.apk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFA-1.14.11-x86_64.apk"
+        },
+        {
+          "platform": "android",
+          "name": "SFA-1.14.11-armeabi-v7a.apk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFA-1.14.11-armeabi-v7a.apk"
+        },
+        {
+          "platform": "android",
+          "name": "SFA-1.14.11-x86.apk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFA-1.14.11-x86.apk"
+        },
+        {
+          "platform": "windows",
+          "name": "SFW-1.14.11-x64.exe",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFW-1.14.11-x64.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "sing-box-1.14.11-windows-amd64.zip",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box-1.14.11-windows-amd64.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "SFW-1.14.11-arm64.exe",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFW-1.14.11-arm64.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "sing-box-1.14.11-windows-arm64.zip",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box-1.14.11-windows-arm64.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "sing-box-1.14.11-windows-386.zip",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box-1.14.11-windows-386.zip"
+        },
+        {
+          "platform": "macos",
+          "name": "SFM-1.14.11-Universal.pkg",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFM-1.14.11-Universal.pkg"
+        },
+        {
+          "platform": "macos",
+          "name": "sing-box-1.14.11-darwin-amd64.tar.gz",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box-1.14.11-darwin-amd64.tar.gz"
+        },
+        {
+          "platform": "macos",
+          "name": "sing-box-1.14.11-darwin-arm64.tar.gz",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box-1.14.11-darwin-arm64.tar.gz"
+        },
+        {
+          "platform": "macos",
+          "name": "SFM-1.14.11-Apple.pkg",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFM-1.14.11-Apple.pkg"
+        },
+        {
+          "platform": "macos",
+          "name": "SFM-1.14.11-Intel.pkg",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFM-1.14.11-Intel.pkg"
+        },
+        {
+          "platform": "linux",
+          "name": "SFL-1.14.11-amd64.deb",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFL-1.14.11-amd64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "SFL-1.14.11-x64.pkg.tar.zst",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFL-1.14.11-x64.pkg.tar.zst"
+        },
+        {
+          "platform": "linux",
+          "name": "SFL-1.14.11-x86_64.rpm",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFL-1.14.11-x86_64.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "sing-box-1.14.11-linux-amd64-glibc.tar.gz",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box-1.14.11-linux-amd64-glibc.tar.gz"
+        },
+        {
+          "platform": "linux",
+          "name": "sing-box-1.14.11-linux-amd64-musl.tar.gz",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box-1.14.11-linux-amd64-musl.tar.gz"
+        },
+        {
+          "platform": "linux",
+          "name": "sing-box-1.14.11-linux-amd64.tar.gz",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box-1.14.11-linux-amd64.tar.gz"
+        },
+        {
+          "platform": "linux",
+          "name": "sing-box_1.14.11_linux_amd64.deb",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box_1.14.11_linux_amd64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "sing-box_1.14.11_linux_x86_64.apk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box_1.14.11_linux_x86_64.apk"
+        },
+        {
+          "platform": "linux",
+          "name": "sing-box_1.14.11_linux_x86_64.pkg.tar.zst",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box_1.14.11_linux_x86_64.pkg.tar.zst"
+        },
+        {
+          "platform": "openwrt",
+          "name": "sing-box_1.14.11_openwrt_x86_64.apk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box_1.14.11_openwrt_x86_64.apk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "sing-box_1.14.11_openwrt_x86_64.ipk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box_1.14.11_openwrt_x86_64.ipk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "sing-box_1.14.11_openwrt_aarch64_cortex-a53.apk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box_1.14.11_openwrt_aarch64_cortex-a53.apk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "sing-box_1.14.11_openwrt_aarch64_cortex-a53.ipk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box_1.14.11_openwrt_aarch64_cortex-a53.ipk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "sing-box_1.14.11_openwrt_aarch64_cortex-a72.apk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box_1.14.11_openwrt_aarch64_cortex-a72.apk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "sing-box_1.14.11_openwrt_aarch64_cortex-a72.ipk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box_1.14.11_openwrt_aarch64_cortex-a72.ipk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "sing-box_1.14.11_openwrt_aarch64_cortex-a76.apk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box_1.14.11_openwrt_aarch64_cortex-a76.apk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "sing-box_1.14.11_openwrt_aarch64_cortex-a76.ipk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box_1.14.11_openwrt_aarch64_cortex-a76.ipk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "sing-box_1.14.11_openwrt_aarch64_generic.apk",
+          "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box_1.14.11_openwrt_aarch64_generic.apk"
+        }
+      ],
+      "publishedAt": "2026-12-23T10:07:38Z"
+    }
+  ],
+  "Karing": [
+    {
+      "tag": "v1.2.29.3212",
+      "releaseUrl": "https://github.com/KaringX/karing/releases/tag/v1.2.29.3212",
+      "assets": [
+        {
+          "platform": "android",
+          "name": "karing_1.2.29.3212_android_arm64-v8a.apk",
+          "url": "https://github.com/KaringX/karing/releases/download/v1.2.29.3212/karing_1.2.29.3212_android_arm64-v8a.apk"
+        },
+        {
+          "platform": "android",
+          "name": "karing_1.2.29.3212_android_arm.apk",
+          "url": "https://github.com/KaringX/karing/releases/download/v1.2.29.3212/karing_1.2.29.3212_android_arm.apk"
+        },
+        {
+          "platform": "android",
+          "name": "karing_1.2.29.3212_android_armeabi-v7a.apk",
+          "url": "https://github.com/KaringX/karing/releases/download/v1.2.29.3212/karing_1.2.29.3212_android_armeabi-v7a.apk"
+        },
+        {
+          "platform": "windows",
+          "name": "karing_1.2.29.3212_windows_x64.exe",
+          "url": "https://github.com/KaringX/karing/releases/download/v1.2.29.3212/karing_1.2.29.3212_windows_x64.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "karing_1.2.29.3212_windows_x64.zip",
+          "url": "https://github.com/KaringX/karing/releases/download/v1.2.29.3212/karing_1.2.29.3212_windows_x64.zip"
+        },
+        {
+          "platform": "macos",
+          "name": "karing_1.2.29.3212_macos_universal.dmg",
+          "url": "https://github.com/KaringX/karing/releases/download/v1.2.29.3212/karing_1.2.29.3212_macos_universal.dmg"
+        },
+        {
+          "platform": "macos",
+          "name": "karing_1.2.29.3212_macos_universal.pkg",
+          "url": "https://github.com/KaringX/karing/releases/download/v1.2.29.3212/karing_1.2.29.3212_macos_universal.pkg"
+        },
+        {
+          "platform": "linux",
+          "name": "karing_1.2.29.3212_linux_amd64.AppImage",
+          "url": "https://github.com/KaringX/karing/releases/download/v1.2.29.3212/karing_1.2.29.3212_linux_amd64.AppImage"
+        },
+        {
+          "platform": "linux",
+          "name": "karing_1.2.29.3212_linux_amd64.deb",
+          "url": "https://github.com/KaringX/karing/releases/download/v1.2.29.3212/karing_1.2.29.3212_linux_amd64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "karing_1.2.29.3212_linux_amd64.rpm",
+          "url": "https://github.com/KaringX/karing/releases/download/v1.2.29.3212/karing_1.2.29.3212_linux_amd64.rpm"
+        }
+      ],
+      "publishedAt": "2026-12-24T10:20:18Z"
+    }
+  ],
+  "Happ Proxy": [
+    {
+      "tag": "4.13.0",
+      "releaseUrl": "https://github.com/Happ-proxy/happ-android/releases/tag/4.13.0",
+      "assets": [
+        {
+          "platform": "android",
+          "name": "Happ.apk",
+          "url": "https://github.com/Happ-proxy/happ-android/releases/download/4.13.0/Happ.apk"
+        },
+        {
+          "platform": "android",
+          "name": "Happ_beta.apk",
+          "url": "https://github.com/Happ-proxy/happ-android/releases/download/4.13.0/Happ_beta.apk"
+        }
+      ],
+      "publishedAt": "2026-11-27T06:30:10Z"
+    },
+    {
+      "tag": "4.8.17",
+      "releaseUrl": "https://github.com/Happ-proxy/happ-desktop/releases/tag/4.8.17",
+      "assets": [
+        {
+          "platform": "windows",
+          "name": "setup-Happ.x64.exe",
+          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/setup-Happ.x64.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "setup-Happ.arm64.exe",
+          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/setup-Happ.arm64.exe"
+        },
+        {
+          "platform": "macos",
+          "name": "Happ.macOS.universal.dmg",
+          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.macOS.universal.dmg"
+        },
+        {
+          "platform": "linux",
+          "name": "Happ.linux.x64.deb",
+          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.linux.x64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "Happ.linux.x64.pkg.tar.zst",
+          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.linux.x64.pkg.tar.zst"
+        },
+        {
+          "platform": "linux",
+          "name": "Happ.linux.x64.rpm",
+          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.linux.x64.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "Happ.linux.arm64.deb",
+          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.linux.arm64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "Happ.linux.arm64.pkg.tar.zst",
+          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.linux.arm64.pkg.tar.zst"
+        },
+        {
+          "platform": "linux",
+          "name": "Happ.linux.arm64.rpm",
+          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.linux.arm64.rpm"
+        }
+      ],
+      "publishedAt": "2026-12-04T22:24:57Z"
+    }
+  ],
+  "Clash Mi": [
+    {
+      "tag": "v1.0.35.3002",
+      "releaseUrl": "https://github.com/KaringX/clashmi/releases/tag/v1.0.35.3002",
+      "assets": [
+        {
+          "platform": "android",
+          "name": "clashmi_1.0.35.3002_android_arm64-v8a.apk",
+          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.35.3002/clashmi_1.0.35.3002_android_arm64-v8a.apk"
+        },
+        {
+          "platform": "android",
+          "name": "clashmi_1.0.35.3002_android_arm.apk",
+          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.35.3002/clashmi_1.0.35.3002_android_arm.apk"
+        },
+        {
+          "platform": "android",
+          "name": "clashmi_1.0.35.3002_android_armeabi-v7a.apk",
+          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.35.3002/clashmi_1.0.35.3002_android_armeabi-v7a.apk"
+        },
+        {
+          "platform": "windows",
+          "name": "clashmi_1.0.35.3002_windows_x64.exe",
+          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.35.3002/clashmi_1.0.35.3002_windows_x64.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "clashmi_1.0.35.3002_windows_x64.zip",
+          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.35.3002/clashmi_1.0.35.3002_windows_x64.zip"
+        },
+        {
+          "platform": "macos",
+          "name": "clashmi_1.0.35.3002_macos_universal.dmg",
+          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.35.3002/clashmi_1.0.35.3002_macos_universal.dmg"
+        },
+        {
+          "platform": "macos",
+          "name": "clashmi_1.0.35.3002_macos_universal.pkg",
+          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.35.3002/clashmi_1.0.35.3002_macos_universal.pkg"
+        },
+        {
+          "platform": "linux",
+          "name": "clashmi_1.0.35.3002_linux_amd64.AppImage",
+          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.35.3002/clashmi_1.0.35.3002_linux_amd64.AppImage"
+        },
+        {
+          "platform": "linux",
+          "name": "clashmi_1.0.35.3002_linux_amd64.deb",
+          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.35.3002/clashmi_1.0.35.3002_linux_amd64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "clashmi_1.0.35.3002_linux_amd64.rpm",
+          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.35.3002/clashmi_1.0.35.3002_linux_amd64.rpm"
+        }
+      ],
+      "publishedAt": "2026-12-23T04:18:18Z"
     }
   ],
   "Clash Nyanpasu": [
@@ -767,404 +865,379 @@
       "publishedAt": "2026-10-31T07:45:15Z"
     }
   ],
-  "Clash Mi": [
-    {
-      "tag": "v1.0.34.2003",
-      "releaseUrl": "https://github.com/KaringX/clashmi/releases/tag/v1.0.34.2003",
-      "assets": [
-        {
-          "platform": "android",
-          "name": "clashmi_1.0.34.2003_android_arm64-v8a.apk",
-          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.34.2003/clashmi_1.0.34.2003_android_arm64-v8a.apk"
-        },
-        {
-          "platform": "android",
-          "name": "clashmi_1.0.34.2003_android_arm.apk",
-          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.34.2003/clashmi_1.0.34.2003_android_arm.apk"
-        },
-        {
-          "platform": "android",
-          "name": "clashmi_1.0.34.2003_android_armeabi-v7a.apk",
-          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.34.2003/clashmi_1.0.34.2003_android_armeabi-v7a.apk"
-        },
-        {
-          "platform": "windows",
-          "name": "clashmi_1.0.34.2003_windows_x64.exe",
-          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.34.2003/clashmi_1.0.34.2003_windows_x64.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "clashmi_1.0.34.2003_windows_x64.zip",
-          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.34.2003/clashmi_1.0.34.2003_windows_x64.zip"
-        },
-        {
-          "platform": "macos",
-          "name": "clashmi_1.0.34.2003_macos_universal.dmg",
-          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.34.2003/clashmi_1.0.34.2003_macos_universal.dmg"
-        },
-        {
-          "platform": "macos",
-          "name": "clashmi_1.0.34.2003_macos_universal.pkg",
-          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.34.2003/clashmi_1.0.34.2003_macos_universal.pkg"
-        },
-        {
-          "platform": "linux",
-          "name": "clashmi_1.0.34.2003_linux_amd64.AppImage",
-          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.34.2003/clashmi_1.0.34.2003_linux_amd64.AppImage"
-        },
-        {
-          "platform": "linux",
-          "name": "clashmi_1.0.34.2003_linux_amd64.deb",
-          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.34.2003/clashmi_1.0.34.2003_linux_amd64.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "clashmi_1.0.34.2003_linux_amd64.rpm",
-          "url": "https://github.com/KaringX/clashmi/releases/download/v1.0.34.2003/clashmi_1.0.34.2003_linux_amd64.rpm"
-        }
-      ],
-      "publishedAt": "2026-12-07T05:34:48Z"
-    }
-  ],
-  "Happ Proxy": [
-    {
-      "tag": "4.8.17",
-      "releaseUrl": "https://github.com/Happ-proxy/happ-desktop/releases/tag/4.8.17",
-      "assets": [
-        {
-          "platform": "windows",
-          "name": "setup-Happ.x64.exe",
-          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/setup-Happ.x64.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "setup-Happ.arm64.exe",
-          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/setup-Happ.arm64.exe"
-        },
-        {
-          "platform": "macos",
-          "name": "Happ.macOS.universal.dmg",
-          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.macOS.universal.dmg"
-        },
-        {
-          "platform": "linux",
-          "name": "Happ.linux.x64.deb",
-          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.linux.x64.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "Happ.linux.x64.pkg.tar.zst",
-          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.linux.x64.pkg.tar.zst"
-        },
-        {
-          "platform": "linux",
-          "name": "Happ.linux.x64.rpm",
-          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.linux.x64.rpm"
-        },
-        {
-          "platform": "linux",
-          "name": "Happ.linux.arm64.deb",
-          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.linux.arm64.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "Happ.linux.arm64.pkg.tar.zst",
-          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.linux.arm64.pkg.tar.zst"
-        },
-        {
-          "platform": "linux",
-          "name": "Happ.linux.arm64.rpm",
-          "url": "https://github.com/Happ-proxy/happ-desktop/releases/download/4.8.17/Happ.linux.arm64.rpm"
-        }
-      ],
-      "publishedAt": "2026-12-04T22:24:57Z"
-    },
-    {
-      "tag": "4.13.0",
-      "releaseUrl": "https://github.com/Happ-proxy/happ-android/releases/tag/4.13.0",
-      "assets": [
-        {
-          "platform": "android",
-          "name": "Happ.apk",
-          "url": "https://github.com/Happ-proxy/happ-android/releases/download/4.13.0/Happ.apk"
-        },
-        {
-          "platform": "android",
-          "name": "Happ_beta.apk",
-          "url": "https://github.com/Happ-proxy/happ-android/releases/download/4.13.0/Happ_beta.apk"
-        }
-      ],
-      "publishedAt": "2026-11-27T06:30:10Z"
-    }
-  ],
   "Clash Party": [
     {
-      "tag": "v2.0.5",
-      "releaseUrl": "https://github.com/mihomo-party-org/clash-party/releases/tag/v2.0.5",
+      "tag": "v2.0.6",
+      "releaseUrl": "https://github.com/mihomo-party-org/clash-party/releases/tag/v2.0.6",
       "assets": [
         {
           "platform": "windows",
-          "name": "clash-party-win7-2.0.5-x64-setup.exe",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/clash-party-win7-2.0.5-x64-setup.exe"
+          "name": "clash-party-win7-2.0.6-x64-setup.exe",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-win7-2.0.6-x64-setup.exe"
         },
         {
           "platform": "windows",
-          "name": "clash-party-windows-2.0.5-x64-setup.exe",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/clash-party-windows-2.0.5-x64-setup.exe"
+          "name": "clash-party-windows-2.0.6-x64-setup.exe",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-windows-2.0.6-x64-setup.exe"
         },
         {
           "platform": "windows",
-          "name": "mihomo-party-win7-2.0.5-x64-setup.exe",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/mihomo-party-win7-2.0.5-x64-setup.exe"
+          "name": "mihomo-party-win7-2.0.6-x64-setup.exe",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/mihomo-party-win7-2.0.6-x64-setup.exe"
         },
         {
           "platform": "windows",
-          "name": "mihomo-party-windows-2.0.5-x64-setup.exe",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/mihomo-party-windows-2.0.5-x64-setup.exe"
+          "name": "mihomo-party-windows-2.0.6-x64-setup.exe",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/mihomo-party-windows-2.0.6-x64-setup.exe"
         },
         {
           "platform": "windows",
-          "name": "clash-party-windows-2.0.5-arm64-setup.exe",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/clash-party-windows-2.0.5-arm64-setup.exe"
+          "name": "clash-party-windows-2.0.6-arm64-setup.exe",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-windows-2.0.6-arm64-setup.exe"
         },
         {
           "platform": "windows",
-          "name": "mihomo-party-windows-2.0.5-arm64-setup.exe",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/mihomo-party-windows-2.0.5-arm64-setup.exe"
+          "name": "mihomo-party-windows-2.0.6-arm64-setup.exe",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/mihomo-party-windows-2.0.6-arm64-setup.exe"
         },
         {
           "platform": "windows",
-          "name": "clash-party-win7-2.0.5-ia32-setup.exe",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/clash-party-win7-2.0.5-ia32-setup.exe"
+          "name": "clash-party-win7-2.0.6-ia32-setup.exe",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-win7-2.0.6-ia32-setup.exe"
         },
         {
           "platform": "windows",
-          "name": "clash-party-windows-2.0.5-ia32-setup.exe",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/clash-party-windows-2.0.5-ia32-setup.exe"
+          "name": "clash-party-windows-2.0.6-ia32-setup.exe",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-windows-2.0.6-ia32-setup.exe"
         },
         {
           "platform": "windows",
-          "name": "mihomo-party-win7-2.0.5-ia32-setup.exe",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/mihomo-party-win7-2.0.5-ia32-setup.exe"
+          "name": "mihomo-party-win7-2.0.6-ia32-setup.exe",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/mihomo-party-win7-2.0.6-ia32-setup.exe"
         },
         {
           "platform": "macos",
-          "name": "clash-party-catalina-2.0.5-x64.pkg",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/clash-party-catalina-2.0.5-x64.pkg"
+          "name": "clash-party-catalina-2.0.6-x64.pkg",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-catalina-2.0.6-x64.pkg"
         },
         {
           "platform": "macos",
-          "name": "clash-party-macos-2.0.5-x64.pkg",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/clash-party-macos-2.0.5-x64.pkg"
+          "name": "clash-party-macos-2.0.6-x64.pkg",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-macos-2.0.6-x64.pkg"
         },
         {
           "platform": "macos",
-          "name": "mihomo-party-catalina-2.0.5-x64.pkg",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/mihomo-party-catalina-2.0.5-x64.pkg"
+          "name": "mihomo-party-catalina-2.0.6-x64.pkg",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/mihomo-party-catalina-2.0.6-x64.pkg"
         },
         {
           "platform": "macos",
-          "name": "mihomo-party-macos-2.0.5-x64.pkg",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/mihomo-party-macos-2.0.5-x64.pkg"
+          "name": "mihomo-party-macos-2.0.6-x64.pkg",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/mihomo-party-macos-2.0.6-x64.pkg"
         },
         {
           "platform": "macos",
-          "name": "clash-party-catalina-2.0.5-arm64.pkg",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/clash-party-catalina-2.0.5-arm64.pkg"
+          "name": "clash-party-catalina-2.0.6-arm64.pkg",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-catalina-2.0.6-arm64.pkg"
         },
         {
           "platform": "macos",
-          "name": "clash-party-macos-2.0.5-arm64.pkg",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/clash-party-macos-2.0.5-arm64.pkg"
+          "name": "clash-party-macos-2.0.6-arm64.pkg",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-macos-2.0.6-arm64.pkg"
         },
         {
           "platform": "macos",
-          "name": "mihomo-party-catalina-2.0.5-arm64.pkg",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/mihomo-party-catalina-2.0.5-arm64.pkg"
+          "name": "mihomo-party-catalina-2.0.6-arm64.pkg",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/mihomo-party-catalina-2.0.6-arm64.pkg"
         },
         {
           "platform": "macos",
-          "name": "mihomo-party-macos-2.0.5-arm64.pkg",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/mihomo-party-macos-2.0.5-arm64.pkg"
+          "name": "mihomo-party-macos-2.0.6-arm64.pkg",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/mihomo-party-macos-2.0.6-arm64.pkg"
         },
         {
           "platform": "linux",
-          "name": "clash-party-linux-2.0.5-amd64.deb",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/clash-party-linux-2.0.5-amd64.deb"
+          "name": "clash-party-linux-2.0.6-amd64.deb",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-linux-2.0.6-amd64.deb"
         },
         {
           "platform": "linux",
-          "name": "clash-party-linux-2.0.5-x64.pkg.tar.zst",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/clash-party-linux-2.0.5-x64.pkg.tar.zst"
+          "name": "clash-party-linux-2.0.6-x64.pkg.tar.zst",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-linux-2.0.6-x64.pkg.tar.zst"
         },
         {
           "platform": "linux",
-          "name": "clash-party-linux-2.0.5-x64.tar.gz",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/clash-party-linux-2.0.5-x64.tar.gz"
+          "name": "clash-party-linux-2.0.6-x64.tar.gz",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-linux-2.0.6-x64.tar.gz"
         },
         {
           "platform": "linux",
-          "name": "clash-party-linux-2.0.5-x86_64.rpm",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/clash-party-linux-2.0.5-x86_64.rpm"
+          "name": "clash-party-linux-2.0.6-x86_64.rpm",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-linux-2.0.6-x86_64.rpm"
         },
         {
           "platform": "linux",
-          "name": "mihomo-party-linux-2.0.5-amd64.deb",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/mihomo-party-linux-2.0.5-amd64.deb"
+          "name": "mihomo-party-linux-2.0.6-amd64.deb",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/mihomo-party-linux-2.0.6-amd64.deb"
         },
         {
           "platform": "linux",
-          "name": "mihomo-party-linux-2.0.5-x64.pkg.tar.zst",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/mihomo-party-linux-2.0.5-x64.pkg.tar.zst"
+          "name": "mihomo-party-linux-2.0.6-x64.pkg.tar.zst",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/mihomo-party-linux-2.0.6-x64.pkg.tar.zst"
         },
         {
           "platform": "linux",
-          "name": "mihomo-party-linux-2.0.5-x64.tar.gz",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/mihomo-party-linux-2.0.5-x64.tar.gz"
+          "name": "mihomo-party-linux-2.0.6-x64.tar.gz",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/mihomo-party-linux-2.0.6-x64.tar.gz"
         },
         {
           "platform": "linux",
-          "name": "mihomo-party-linux-2.0.5-x86_64.rpm",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/mihomo-party-linux-2.0.5-x86_64.rpm"
+          "name": "mihomo-party-linux-2.0.6-x86_64.rpm",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/mihomo-party-linux-2.0.6-x86_64.rpm"
         },
         {
           "platform": "linux",
-          "name": "clash-party-linux-2.0.5-aarch64.pkg.tar.zst",
-          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.5/clash-party-linux-2.0.5-aarch64.pkg.tar.zst"
+          "name": "clash-party-linux-2.0.6-aarch64.pkg.tar.zst",
+          "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-linux-2.0.6-aarch64.pkg.tar.zst"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-20T08:49:58Z"
     }
   ],
-  "Throne": [
+  "OneXray": [
     {
-      "tag": "1.4.6",
-      "releaseUrl": "https://github.com/throneproj/Throne/releases/tag/1.4.6",
+      "tag": "v26.12.5",
+      "releaseUrl": "https://github.com/YuanDevTeam/OneXray/releases/tag/v26.12.5",
+      "assets": [
+        {
+          "platform": "android",
+          "name": "OneXray-android-universal.apk",
+          "url": "https://github.com/YuanDevTeam/OneXray/releases/download/v26.12.5/OneXray-android-universal.apk"
+        },
+        {
+          "platform": "windows",
+          "name": "OneXray-windows-amd64.exe",
+          "url": "https://github.com/YuanDevTeam/OneXray/releases/download/v26.12.5/OneXray-windows-amd64.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "OneXray-windows-amd64.zip",
+          "url": "https://github.com/YuanDevTeam/OneXray/releases/download/v26.12.5/OneXray-windows-amd64.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "OneXray-windows-arm64.exe",
+          "url": "https://github.com/YuanDevTeam/OneXray/releases/download/v26.12.5/OneXray-windows-arm64.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "OneXray-windows-arm64.zip",
+          "url": "https://github.com/YuanDevTeam/OneXray/releases/download/v26.12.5/OneXray-windows-arm64.zip"
+        },
+        {
+          "platform": "macos",
+          "name": "OneXray-macos-universal.zip",
+          "url": "https://github.com/YuanDevTeam/OneXray/releases/download/v26.12.5/OneXray-macos-universal.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "OneXray-linux-x86_64.deb",
+          "url": "https://github.com/YuanDevTeam/OneXray/releases/download/v26.12.5/OneXray-linux-x86_64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "OneXray-linux-x86_64.pkg.tar.zst",
+          "url": "https://github.com/YuanDevTeam/OneXray/releases/download/v26.12.5/OneXray-linux-x86_64.pkg.tar.zst"
+        },
+        {
+          "platform": "linux",
+          "name": "OneXray-linux-x86_64.rpm",
+          "url": "https://github.com/YuanDevTeam/OneXray/releases/download/v26.12.5/OneXray-linux-x86_64.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "OneXray-linux-x86_64.zip",
+          "url": "https://github.com/YuanDevTeam/OneXray/releases/download/v26.12.5/OneXray-linux-x86_64.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "OneXray-linux-aarch64.deb",
+          "url": "https://github.com/YuanDevTeam/OneXray/releases/download/v26.12.5/OneXray-linux-aarch64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "OneXray-linux-aarch64.pkg.tar.zst",
+          "url": "https://github.com/YuanDevTeam/OneXray/releases/download/v26.12.5/OneXray-linux-aarch64.pkg.tar.zst"
+        },
+        {
+          "platform": "linux",
+          "name": "OneXray-linux-aarch64.rpm",
+          "url": "https://github.com/YuanDevTeam/OneXray/releases/download/v26.12.5/OneXray-linux-aarch64.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "OneXray-linux-aarch64.zip",
+          "url": "https://github.com/YuanDevTeam/OneXray/releases/download/v26.12.5/OneXray-linux-aarch64.zip"
+        }
+      ],
+      "publishedAt": "2026-12-27T10:12:43Z"
+    }
+  ],
+  "GUI.for.Clash": [
+    {
+      "tag": "v1.30.0",
+      "releaseUrl": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/tag/v1.30.0",
       "assets": [
         {
           "platform": "windows",
-          "name": "Throne-1.4.6-windows-universal-installer.exe",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-windows-universal-installer.exe"
+          "name": "GUI.for.Clash-windows-amd64.zip",
+          "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.30.0/GUI.for.Clash-windows-amd64.zip"
         },
         {
           "platform": "windows",
-          "name": "Throne-1.4.6-windows-arm64.zip",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-windows-arm64.zip"
+          "name": "GUI.for.Clash-windows-arm64.zip",
+          "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.30.0/GUI.for.Clash-windows-arm64.zip"
         },
         {
           "platform": "windows",
-          "name": "Throne-1.4.6-windows32.zip",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-windows32.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "Throne-1.4.6-windows64.zip",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-windows64.zip"
+          "name": "GUI.for.Clash-windows-386.zip",
+          "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.30.0/GUI.for.Clash-windows-386.zip"
         },
         {
           "platform": "macos",
-          "name": "Throne-1.4.6-macos-amd64.zip",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-macos-amd64.zip"
+          "name": "GUI.for.Clash-darwin-amd64.zip",
+          "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.30.0/GUI.for.Clash-darwin-amd64.zip"
         },
         {
           "platform": "macos",
-          "name": "Throne-1.4.6-macos-arm64.zip",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-macos-arm64.zip"
+          "name": "GUI.for.Clash-darwin-arm64.zip",
+          "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.30.0/GUI.for.Clash-darwin-arm64.zip"
         },
         {
           "platform": "linux",
-          "name": "Throne-1.4.6-debian-amd64-system-qt.deb",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-debian-amd64-system-qt.deb"
+          "name": "GUI.for.Clash-linux-amd64.zip",
+          "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.30.0/GUI.for.Clash-linux-amd64.zip"
         },
         {
           "platform": "linux",
-          "name": "Throne-1.4.6-debian-amd64.deb",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-debian-amd64.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "Throne-1.4.6-fedora-amd64-system-qt.rpm",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-fedora-amd64-system-qt.rpm"
-        },
-        {
-          "platform": "linux",
-          "name": "Throne-1.4.6-fedora-amd64.rpm",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-fedora-amd64.rpm"
-        },
-        {
-          "platform": "linux",
-          "name": "Throne-1.4.6-linux-amd64.zip",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-linux-amd64.zip"
-        },
-        {
-          "platform": "linux",
-          "name": "Throne-1.4.6-debian-arm64-system-qt.deb",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-debian-arm64-system-qt.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "Throne-1.4.6-debian-arm64.deb",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-debian-arm64.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "Throne-1.4.6-fedora-arm64-system-qt.rpm",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-fedora-arm64-system-qt.rpm"
-        },
-        {
-          "platform": "linux",
-          "name": "Throne-1.4.6-fedora-arm64.rpm",
-          "url": "https://github.com/throneproj/Throne/releases/download/1.4.6/Throne-1.4.6-fedora-arm64.rpm"
+          "name": "GUI.for.Clash-linux-arm64.zip",
+          "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.30.0/GUI.for.Clash-linux-arm64.zip"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-25T15:13:11Z"
     }
   ],
   "GUI.for.SingBox": [
     {
-      "tag": "v1.29.0",
-      "releaseUrl": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/tag/v1.29.0",
+      "tag": "v1.30.0",
+      "releaseUrl": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/tag/v1.30.0",
       "assets": [
         {
           "platform": "windows",
           "name": "GUI.for.SingBox-windows-amd64.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.29.0/GUI.for.SingBox-windows-amd64.zip"
+          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.30.0/GUI.for.SingBox-windows-amd64.zip"
         },
         {
           "platform": "windows",
           "name": "GUI.for.SingBox-windows-arm64.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.29.0/GUI.for.SingBox-windows-arm64.zip"
+          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.30.0/GUI.for.SingBox-windows-arm64.zip"
         },
         {
           "platform": "windows",
           "name": "GUI.for.SingBox-windows-386.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.29.0/GUI.for.SingBox-windows-386.zip"
+          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.30.0/GUI.for.SingBox-windows-386.zip"
         },
         {
           "platform": "macos",
           "name": "GUI.for.SingBox-darwin-amd64.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.29.0/GUI.for.SingBox-darwin-amd64.zip"
+          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.30.0/GUI.for.SingBox-darwin-amd64.zip"
         },
         {
           "platform": "macos",
           "name": "GUI.for.SingBox-darwin-arm64.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.29.0/GUI.for.SingBox-darwin-arm64.zip"
-        },
-        {
-          "platform": "linux",
-          "name": "GUI.for.SingBox-linux-amd64-v1.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.29.0/GUI.for.SingBox-linux-amd64-v1.zip"
+          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.30.0/GUI.for.SingBox-darwin-arm64.zip"
         },
         {
           "platform": "linux",
           "name": "GUI.for.SingBox-linux-amd64.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.29.0/GUI.for.SingBox-linux-amd64.zip"
+          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.30.0/GUI.for.SingBox-linux-amd64.zip"
         },
         {
           "platform": "linux",
           "name": "GUI.for.SingBox-linux-arm64.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.29.0/GUI.for.SingBox-linux-arm64.zip"
+          "url": "https://github.com/GUI-for-Cores/GUI.for.SingBox/releases/download/v1.30.0/GUI.for.SingBox-linux-arm64.zip"
         }
       ],
-      "publishedAt": "2026-11-10T14:28:10Z"
+      "publishedAt": "2026-12-25T15:13:24Z"
+    }
+  ],
+  "Throne": [
+    {
+      "tag": "1.4.7",
+      "releaseUrl": "https://github.com/throneproj/Throne/releases/tag/1.4.7",
+      "assets": [
+        {
+          "platform": "windows",
+          "name": "Throne-1.4.7-windows-universal-installer.exe",
+          "url": "https://github.com/throneproj/Throne/releases/download/1.4.7/Throne-1.4.7-windows-universal-installer.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "Throne-1.4.7-windows-arm64.zip",
+          "url": "https://github.com/throneproj/Throne/releases/download/1.4.7/Throne-1.4.7-windows-arm64.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "Throne-1.4.7-windows32.zip",
+          "url": "https://github.com/throneproj/Throne/releases/download/1.4.7/Throne-1.4.7-windows32.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "Throne-1.4.7-windows64.zip",
+          "url": "https://github.com/throneproj/Throne/releases/download/1.4.7/Throne-1.4.7-windows64.zip"
+        },
+        {
+          "platform": "macos",
+          "name": "Throne-1.4.7-macos-amd64.zip",
+          "url": "https://github.com/throneproj/Throne/releases/download/1.4.7/Throne-1.4.7-macos-amd64.zip"
+        },
+        {
+          "platform": "macos",
+          "name": "Throne-1.4.7-macos-arm64.zip",
+          "url": "https://github.com/throneproj/Throne/releases/download/1.4.7/Throne-1.4.7-macos-arm64.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "Throne-1.4.7-debian-amd64.deb",
+          "url": "https://github.com/throneproj/Throne/releases/download/1.4.7/Throne-1.4.7-debian-amd64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "Throne-1.4.7-fedora-amd64.rpm",
+          "url": "https://github.com/throneproj/Throne/releases/download/1.4.7/Throne-1.4.7-fedora-amd64.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "Throne-1.4.7-linux-amd64.zip",
+          "url": "https://github.com/throneproj/Throne/releases/download/1.4.7/Throne-1.4.7-linux-amd64.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "Throne-1.4.7-debian-arm64.deb",
+          "url": "https://github.com/throneproj/Throne/releases/download/1.4.7/Throne-1.4.7-debian-arm64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "Throne-1.4.7-fedora-arm64.rpm",
+          "url": "https://github.com/throneproj/Throne/releases/download/1.4.7/Throne-1.4.7-fedora-arm64.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "Throne-1.4.7-linux-arm64.zip",
+          "url": "https://github.com/throneproj/Throne/releases/download/1.4.7/Throne-1.4.7-linux-arm64.zip"
+        }
+      ],
+      "publishedAt": "2026-12-17T04:05:17Z"
     }
   ],
   "Sparkle": [
@@ -1251,96 +1324,107 @@
       "publishedAt": "2026-11-30T16:56:48Z"
     }
   ],
-  "GUI.for.Clash": [
+  "v2rayA": [
     {
-      "tag": "v1.29.0",
-      "releaseUrl": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/tag/v1.29.0",
+      "tag": "v2.5.18",
+      "releaseUrl": "https://github.com/v2rayA/v2rayA/releases/tag/v2.5.18",
       "assets": [
         {
           "platform": "windows",
-          "name": "GUI.for.Clash-windows-amd64.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.29.0/GUI.for.Clash-windows-amd64.zip"
+          "name": "installer_windows_inno_x64_2.5.18.exe",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/installer_windows_inno_x64_2.5.18.exe"
         },
         {
           "platform": "windows",
-          "name": "GUI.for.Clash-windows-arm64.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.29.0/GUI.for.Clash-windows-arm64.zip"
+          "name": "installer_windows_inno_arm64_2.5.18.exe",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/installer_windows_inno_arm64_2.5.18.exe"
         },
         {
           "platform": "windows",
-          "name": "GUI.for.Clash-windows-386.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.29.0/GUI.for.Clash-windows-386.zip"
+          "name": "v2raya_core_windows_x64_2.5.18.exe",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/v2raya_core_windows_x64_2.5.18.exe"
         },
         {
-          "platform": "macos",
-          "name": "GUI.for.Clash-darwin-amd64.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.29.0/GUI.for.Clash-darwin-amd64.zip"
+          "platform": "windows",
+          "name": "v2raya_windows_x64_2.5.18.exe",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/v2raya_windows_x64_2.5.18.exe"
         },
         {
-          "platform": "macos",
-          "name": "GUI.for.Clash-darwin-arm64.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.29.0/GUI.for.Clash-darwin-arm64.zip"
+          "platform": "windows",
+          "name": "v2raya_core_windows_arm64_2.5.18.exe",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/v2raya_core_windows_arm64_2.5.18.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "v2raya_windows_arm64_2.5.18.exe",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/v2raya_windows_arm64_2.5.18.exe"
         },
         {
           "platform": "linux",
-          "name": "GUI.for.Clash-linux-amd64.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.29.0/GUI.for.Clash-linux-amd64.zip"
+          "name": "installer_alpine_x64_2.5.18.apk",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/installer_alpine_x64_2.5.18.apk"
         },
         {
           "platform": "linux",
-          "name": "GUI.for.Clash-linux-arm64.zip",
-          "url": "https://github.com/GUI-for-Cores/GUI.for.Clash/releases/download/v1.29.0/GUI.for.Clash-linux-arm64.zip"
+          "name": "installer_archlinux_x64_2.5.18.pkg.tar.zst",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/installer_archlinux_x64_2.5.18.pkg.tar.zst"
+        },
+        {
+          "platform": "linux",
+          "name": "installer_debian_x64_2.5.18.deb",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/installer_debian_x64_2.5.18.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "installer_redhat_x64_2.5.18.rpm",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/installer_redhat_x64_2.5.18.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "installer_alpine_arm64_2.5.18.apk",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/installer_alpine_arm64_2.5.18.apk"
+        },
+        {
+          "platform": "linux",
+          "name": "installer_archlinux_arm64_2.5.18.pkg.tar.zst",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/installer_archlinux_arm64_2.5.18.pkg.tar.zst"
+        },
+        {
+          "platform": "linux",
+          "name": "installer_debian_arm64_2.5.18.deb",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/installer_debian_arm64_2.5.18.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "installer_redhat_arm64_2.5.18.rpm",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/installer_redhat_arm64_2.5.18.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "installer_alpine_armv7_2.5.18.apk",
+          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/installer_alpine_armv7_2.5.18.apk"
         }
       ],
-      "publishedAt": "2026-11-10T14:13:07Z"
+      "publishedAt": "2026-12-17T12:18:11Z"
     }
   ],
   "V2rayU": [
     {
-      "tag": "v5.4.1",
-      "releaseUrl": "https://github.com/yanue/V2rayU/releases/tag/v5.4.1",
+      "tag": "v5.4.2",
+      "releaseUrl": "https://github.com/yanue/V2rayU/releases/tag/v5.4.2",
       "assets": [
         {
           "platform": "macos",
           "name": "V2rayU-arm64.dmg",
-          "url": "https://github.com/yanue/V2rayU/releases/download/v5.4.1/V2rayU-arm64.dmg"
+          "url": "https://github.com/yanue/V2rayU/releases/download/v5.4.2/V2rayU-arm64.dmg"
         },
         {
           "platform": "macos",
           "name": "V2rayU-64.dmg",
-          "url": "https://github.com/yanue/V2rayU/releases/download/v5.4.1/V2rayU-64.dmg"
+          "url": "https://github.com/yanue/V2rayU/releases/download/v5.4.2/V2rayU-64.dmg"
         }
       ],
-      "publishedAt": "2026-11-08T13:26:18Z"
-    }
-  ],
-  "Nekoray": [
-    {
-      "tag": "4.0.1",
-      "releaseUrl": "https://github.com/MatsuriDayo/nekoray/releases/tag/4.0.1",
-      "assets": [
-        {
-          "platform": "windows",
-          "name": "nekoray-4.0.1-2024-12-12-windows64.zip",
-          "url": "https://github.com/MatsuriDayo/nekoray/releases/download/4.0.1/nekoray-4.0.1-2024-12-12-windows64.zip"
-        },
-        {
-          "platform": "linux",
-          "name": "nekoray-4.0.1-2024-12-12-debian-x64.deb",
-          "url": "https://github.com/MatsuriDayo/nekoray/releases/download/4.0.1/nekoray-4.0.1-2024-12-12-debian-x64.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "nekoray-4.0.1-2024-12-12-linux-x64.AppImage",
-          "url": "https://github.com/MatsuriDayo/nekoray/releases/download/4.0.1/nekoray-4.0.1-2024-12-12-linux-x64.AppImage"
-        },
-        {
-          "platform": "linux",
-          "name": "nekoray-4.0.1-2024-12-12-linux64.zip",
-          "url": "https://github.com/MatsuriDayo/nekoray/releases/download/4.0.1/nekoray-4.0.1-2024-12-12-linux64.zip"
-        }
-      ],
-      "publishedAt": "2024-12-12T08:19:14Z"
+      "publishedAt": "2026-12-22T16:16:49Z"
     }
   ],
   "Netch": [
@@ -1362,89 +1446,6 @@
       "publishedAt": "2026-12-15T10:05:49Z"
     }
   ],
-  "v2rayA": [
-    {
-      "tag": "v2.5.17",
-      "releaseUrl": "https://github.com/v2rayA/v2rayA/releases/tag/v2.5.17",
-      "assets": [
-        {
-          "platform": "windows",
-          "name": "installer_windows_inno_x64_2.5.17.exe",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/installer_windows_inno_x64_2.5.17.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "installer_windows_inno_arm64_2.5.17.exe",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/installer_windows_inno_arm64_2.5.17.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "v2raya_core_windows_x64_2.5.17.exe",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/v2raya_core_windows_x64_2.5.17.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "v2raya_windows_x64_2.5.17.exe",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/v2raya_windows_x64_2.5.17.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "v2raya_core_windows_arm64_2.5.17.exe",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/v2raya_core_windows_arm64_2.5.17.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "v2raya_windows_arm64_2.5.17.exe",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/v2raya_windows_arm64_2.5.17.exe"
-        },
-        {
-          "platform": "linux",
-          "name": "installer_alpine_x64_2.5.17.apk",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/installer_alpine_x64_2.5.17.apk"
-        },
-        {
-          "platform": "linux",
-          "name": "installer_archlinux_x64_2.5.17.pkg.tar.zst",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/installer_archlinux_x64_2.5.17.pkg.tar.zst"
-        },
-        {
-          "platform": "linux",
-          "name": "installer_debian_x64_2.5.17.deb",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/installer_debian_x64_2.5.17.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "installer_redhat_x64_2.5.17.rpm",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/installer_redhat_x64_2.5.17.rpm"
-        },
-        {
-          "platform": "linux",
-          "name": "installer_alpine_arm64_2.5.17.apk",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/installer_alpine_arm64_2.5.17.apk"
-        },
-        {
-          "platform": "linux",
-          "name": "installer_archlinux_arm64_2.5.17.pkg.tar.zst",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/installer_archlinux_arm64_2.5.17.pkg.tar.zst"
-        },
-        {
-          "platform": "linux",
-          "name": "installer_debian_arm64_2.5.17.deb",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/installer_debian_arm64_2.5.17.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "installer_redhat_arm64_2.5.17.rpm",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/installer_redhat_arm64_2.5.17.rpm"
-        },
-        {
-          "platform": "linux",
-          "name": "installer_alpine_armv7_2.5.17.apk",
-          "url": "https://github.com/v2rayA/v2rayA/releases/download/v2.5.17/installer_alpine_armv7_2.5.17.apk"
-        }
-      ]
-    }
-  ],
   "Shadowsocks Android": [
     {
       "tag": "v5.3.5-nightly",
@@ -1464,6 +1465,20 @@
       "publishedAt": "2026-02-10T06:47:17Z"
     }
   ],
+  "Shadowsocks Windows": [
+    {
+      "tag": "4.4.1.0",
+      "releaseUrl": "https://github.com/shadowsocks/shadowsocks-windows/releases/tag/4.4.1.0",
+      "assets": [
+        {
+          "platform": "windows",
+          "name": "Shadowsocks-4.4.1.0.zip",
+          "url": "https://github.com/shadowsocks/shadowsocks-windows/releases/download/4.4.1.0/Shadowsocks-4.4.1.0.zip"
+        }
+      ],
+      "publishedAt": "2022-02-08T11:03:16Z"
+    }
+  ],
   "ShadowsocksX-NG": [
     {
       "tag": "v2.0.0-rc.1",
@@ -1478,18 +1493,63 @@
       "publishedAt": "2026-12-05T21:02:17Z"
     }
   ],
-  "Shadowsocks Windows": [
+  "Lantern": [
     {
-      "tag": "4.4.1.0",
-      "releaseUrl": "https://github.com/shadowsocks/shadowsocks-windows/releases/tag/4.4.1.0",
+      "tag": "v11.0.1",
+      "releaseUrl": "https://github.com/getlantern/lantern/releases/tag/v11.0.1",
       "assets": [
         {
+          "platform": "android",
+          "name": "lantern-installer-armv7.apk",
+          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.1/lantern-installer-armv7.apk"
+        },
+        {
+          "platform": "android",
+          "name": "lantern-installer.apk",
+          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.1/lantern-installer.apk"
+        },
+        {
           "platform": "windows",
-          "name": "Shadowsocks-4.4.1.0.zip",
-          "url": "https://github.com/shadowsocks/shadowsocks-windows/releases/download/4.4.1.0/Shadowsocks-4.4.1.0.zip"
+          "name": "lantern-installer.exe",
+          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.1/lantern-installer.exe"
+        },
+        {
+          "platform": "macos",
+          "name": "lantern-installer.dmg",
+          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.1/lantern-installer.dmg"
+        },
+        {
+          "platform": "linux",
+          "name": "lantern-installer-arm64.deb",
+          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.1/lantern-installer-arm64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "lantern-installer-arm64.pkg.tar.zst",
+          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.1/lantern-installer-arm64.pkg.tar.zst"
+        },
+        {
+          "platform": "linux",
+          "name": "lantern-installer-arm64.rpm",
+          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.1/lantern-installer-arm64.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "lantern-installer.deb",
+          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.1/lantern-installer.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "lantern-installer.pkg.tar.zst",
+          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.1/lantern-installer.pkg.tar.zst"
+        },
+        {
+          "platform": "linux",
+          "name": "lantern-installer.rpm",
+          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.1/lantern-installer.rpm"
         }
       ],
-      "publishedAt": "2022-02-08T11:03:16Z"
+      "publishedAt": "2026-12-17T21:10:11Z"
     }
   ],
   "Orbot": [
@@ -1511,263 +1571,180 @@
       "publishedAt": "2026-12-04T19:41:13Z"
     }
   ],
-  "Lantern": [
+  "Amnezia VPN": [
     {
-      "tag": "v11.0.0",
-      "releaseUrl": "https://github.com/getlantern/lantern/releases/tag/v11.0.0",
+      "tag": "5.1.1.10",
+      "releaseUrl": "https://github.com/amnezia-vpn/amnezia-client/releases/tag/5.1.1.10",
       "assets": [
         {
           "platform": "android",
-          "name": "lantern-installer-armv7.apk",
-          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.0/lantern-installer-armv7.apk"
+          "name": "AmneziaVPN_5.1.1.10_android11+_arm64-v8a.apk",
+          "url": "https://github.com/amnezia-vpn/amnezia-client/releases/download/5.1.1.10/AmneziaVPN_5.1.1.10_android11%2B_arm64-v8a.apk"
         },
         {
           "platform": "android",
-          "name": "lantern-installer.apk",
-          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.0/lantern-installer.apk"
+          "name": "AmneziaVPN_5.1.1.10_android9-10_arm64-v8a.apk",
+          "url": "https://github.com/amnezia-vpn/amnezia-client/releases/download/5.1.1.10/AmneziaVPN_5.1.1.10_android9-10_arm64-v8a.apk"
+        },
+        {
+          "platform": "android",
+          "name": "AmneziaVPN_5.1.1.10_android11+_x86_64.apk",
+          "url": "https://github.com/amnezia-vpn/amnezia-client/releases/download/5.1.1.10/AmneziaVPN_5.1.1.10_android11%2B_x86_64.apk"
+        },
+        {
+          "platform": "android",
+          "name": "AmneziaVPN_5.1.1.10_android9-10_x86_64.apk",
+          "url": "https://github.com/amnezia-vpn/amnezia-client/releases/download/5.1.1.10/AmneziaVPN_5.1.1.10_android9-10_x86_64.apk"
+        },
+        {
+          "platform": "android",
+          "name": "AmneziaVPN_5.1.1.10_android11+_armeabi-v7a.apk",
+          "url": "https://github.com/amnezia-vpn/amnezia-client/releases/download/5.1.1.10/AmneziaVPN_5.1.1.10_android11%2B_armeabi-v7a.apk"
+        },
+        {
+          "platform": "android",
+          "name": "AmneziaVPN_5.1.1.10_android11+_x86.apk",
+          "url": "https://github.com/amnezia-vpn/amnezia-client/releases/download/5.1.1.10/AmneziaVPN_5.1.1.10_android11%2B_x86.apk"
+        },
+        {
+          "platform": "android",
+          "name": "AmneziaVPN_5.1.1.10_android9-10_armeabi-v7a.apk",
+          "url": "https://github.com/amnezia-vpn/amnezia-client/releases/download/5.1.1.10/AmneziaVPN_5.1.1.10_android9-10_armeabi-v7a.apk"
+        },
+        {
+          "platform": "android",
+          "name": "AmneziaVPN_5.1.1.10_android9-10_x86.apk",
+          "url": "https://github.com/amnezia-vpn/amnezia-client/releases/download/5.1.1.10/AmneziaVPN_5.1.1.10_android9-10_x86.apk"
         },
         {
           "platform": "windows",
-          "name": "lantern-installer.exe",
-          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.0/lantern-installer.exe"
+          "name": "AmneziaVPN_5.1.1.10_windows_x64.exe",
+          "url": "https://github.com/amnezia-vpn/amnezia-client/releases/download/5.1.1.10/AmneziaVPN_5.1.1.10_windows_x64.exe"
         },
         {
           "platform": "macos",
-          "name": "lantern-installer.dmg",
-          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.0/lantern-installer.dmg"
-        },
-        {
-          "platform": "linux",
-          "name": "lantern-installer-arm64.deb",
-          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.0/lantern-installer-arm64.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "lantern-installer-arm64.pkg.tar.zst",
-          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.0/lantern-installer-arm64.pkg.tar.zst"
-        },
-        {
-          "platform": "linux",
-          "name": "lantern-installer-arm64.rpm",
-          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.0/lantern-installer-arm64.rpm"
-        },
-        {
-          "platform": "linux",
-          "name": "lantern-installer.deb",
-          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.0/lantern-installer.deb"
-        },
-        {
-          "platform": "linux",
-          "name": "lantern-installer.pkg.tar.zst",
-          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.0/lantern-installer.pkg.tar.zst"
-        },
-        {
-          "platform": "linux",
-          "name": "lantern-installer.rpm",
-          "url": "https://github.com/getlantern/lantern/releases/download/v11.0.0/lantern-installer.rpm"
+          "name": "AmneziaVPN_5.1.1.10_macos_x64.pkg",
+          "url": "https://github.com/amnezia-vpn/amnezia-client/releases/download/5.1.1.10/AmneziaVPN_5.1.1.10_macos_x64.pkg"
         }
-      ]
+      ],
+      "publishedAt": "2026-11-19T04:40:43Z"
+    }
+  ],
+  "Mullvad VPN": [
+    {
+      "tag": "android/2026.14",
+      "releaseUrl": "https://github.com/mullvad/mullvadvpn-app/releases/tag/android/2026.14",
+      "assets": [
+        {
+          "platform": "android",
+          "name": "MullvadVPN-2026.14.apk",
+          "url": "https://github.com/mullvad/mullvadvpn-app/releases/download/android/2026.14/MullvadVPN-2026.14.apk"
+        }
+      ],
+      "publishedAt": "2026-12-16T13:59:33Z"
     }
   ],
   "Surfboard": [
     {
-      "tag": "mobile-2.37.0",
-      "releaseUrl": "https://github.com/getsurfboard/surfboard/releases/tag/mobile-2.37.0",
+      "tag": "mobile-2.38.0",
+      "releaseUrl": "https://github.com/getsurfboard/surfboard/releases/tag/mobile-2.38.0",
       "assets": [
         {
           "platform": "android",
           "name": "mobile-universal-release.apk",
-          "url": "https://github.com/getsurfboard/surfboard/releases/download/mobile-2.37.0/mobile-universal-release.apk"
+          "url": "https://github.com/getsurfboard/surfboard/releases/download/mobile-2.38.0/mobile-universal-release.apk"
         },
         {
           "platform": "android",
           "name": "mobile-arm64-v8a-release.apk",
-          "url": "https://github.com/getsurfboard/surfboard/releases/download/mobile-2.37.0/mobile-arm64-v8a-release.apk"
+          "url": "https://github.com/getsurfboard/surfboard/releases/download/mobile-2.38.0/mobile-arm64-v8a-release.apk"
         },
         {
           "platform": "android",
           "name": "mobile-x86_64-release.apk",
-          "url": "https://github.com/getsurfboard/surfboard/releases/download/mobile-2.37.0/mobile-x86_64-release.apk"
+          "url": "https://github.com/getsurfboard/surfboard/releases/download/mobile-2.38.0/mobile-x86_64-release.apk"
         },
         {
           "platform": "android",
           "name": "mobile-armeabi-v7a-release.apk",
-          "url": "https://github.com/getsurfboard/surfboard/releases/download/mobile-2.37.0/mobile-armeabi-v7a-release.apk"
+          "url": "https://github.com/getsurfboard/surfboard/releases/download/mobile-2.38.0/mobile-armeabi-v7a-release.apk"
         },
         {
           "platform": "android",
           "name": "mobile-x86-release.apk",
-          "url": "https://github.com/getsurfboard/surfboard/releases/download/mobile-2.37.0/mobile-x86-release.apk"
+          "url": "https://github.com/getsurfboard/surfboard/releases/download/mobile-2.38.0/mobile-x86-release.apk"
         }
       ],
-      "publishedAt": "2026-12-09T02:19:43Z"
+      "publishedAt": "2026-12-20T16:49:49Z"
     }
   ],
-  "Bettbox": [
+  "Windscribe": [
     {
-      "tag": "v1.20.4",
-      "releaseUrl": "https://github.com/appshubcc/Bettbox/releases/tag/v1.20.4",
+      "tag": "v2.26.9",
+      "releaseUrl": "https://github.com/Windscribe/Desktop-App/releases/tag/v2.26.9",
       "assets": [
         {
-          "platform": "android",
-          "name": "Bettbox-1.20.4-android-standard-universal.apk",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-android-standard-universal.apk"
-        },
-        {
-          "platform": "android",
-          "name": "Bettbox-1.20.4-android-universal.apk",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-android-universal.apk"
-        },
-        {
-          "platform": "android",
-          "name": "Bettbox-1.20.4-android-arm64-v8a.apk",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-android-arm64-v8a.apk"
-        },
-        {
-          "platform": "android",
-          "name": "Bettbox-1.20.4-android-standard-arm64-v8a.apk",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-android-standard-arm64-v8a.apk"
-        },
-        {
-          "platform": "android",
-          "name": "Bettbox-1.20.4-android-standard-x86_64.apk",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-android-standard-x86_64.apk"
-        },
-        {
-          "platform": "android",
-          "name": "Bettbox-1.20.4-android-x86_64.apk",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-android-x86_64.apk"
-        },
-        {
-          "platform": "android",
-          "name": "Bettbox-1.20.4-android-armeabi-v7a.apk",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-android-armeabi-v7a.apk"
-        },
-        {
-          "platform": "android",
-          "name": "Bettbox-1.20.4-android-standard-armeabi-v7a.apk",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-android-standard-armeabi-v7a.apk"
+          "platform": "windows",
+          "name": "Windscribe_2.26.9_amd64.exe",
+          "url": "https://github.com/Windscribe/Desktop-App/releases/download/v2.26.9/Windscribe_2.26.9_amd64.exe"
         },
         {
           "platform": "windows",
-          "name": "Bettbox-1.20.4-windows-amd64-setup.exe",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-windows-amd64-setup.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "Bettbox-1.20.4-windows-amd64-standard-setup.exe",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-windows-amd64-standard-setup.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "Bettbox-1.20.4-windows-arm64-setup.exe",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-windows-arm64-setup.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "Bettbox-1.20.4-windows-arm64-standard-setup.exe",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-windows-arm64-standard-setup.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "Bettbox-1.20.4-windows-amd64-compatible-setup.exe",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-windows-amd64-compatible-setup.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "Bettbox-1.20.4-windows-amd64-compatible-standard-setup.exe",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-windows-amd64-compatible-standard-setup.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "Bettbox-1.20.4-windows-amd64-portable.zip",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-windows-amd64-portable.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "Bettbox-1.20.4-windows-amd64-compatible-portable.zip",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-windows-amd64-compatible-portable.zip"
+          "name": "Windscribe_2.26.9_arm64.exe",
+          "url": "https://github.com/Windscribe/Desktop-App/releases/download/v2.26.9/Windscribe_2.26.9_arm64.exe"
         },
         {
           "platform": "macos",
-          "name": "Bettbox-1.20.4-macos-amd64-standard.dmg",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-macos-amd64-standard.dmg"
-        },
-        {
-          "platform": "macos",
-          "name": "Bettbox-1.20.4-macos-amd64.dmg",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-macos-amd64.dmg"
-        },
-        {
-          "platform": "macos",
-          "name": "Bettbox-1.20.4-macos-arm64-standard.dmg",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-macos-arm64-standard.dmg"
-        },
-        {
-          "platform": "macos",
-          "name": "Bettbox-1.20.4-macos-arm64.dmg",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-macos-arm64.dmg"
+          "name": "Windscribe_2.26.9_universal.dmg",
+          "url": "https://github.com/Windscribe/Desktop-App/releases/download/v2.26.9/Windscribe_2.26.9_universal.dmg"
         },
         {
           "platform": "linux",
-          "name": "Bettbox-1.20.4-linux-amd64-standard.AppImage",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-linux-amd64-standard.AppImage"
+          "name": "windscribe-cli_2.26.9_amd64.deb",
+          "url": "https://github.com/Windscribe/Desktop-App/releases/download/v2.26.9/windscribe-cli_2.26.9_amd64.deb"
         },
         {
           "platform": "linux",
-          "name": "Bettbox-1.20.4-linux-amd64-standard.deb",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-linux-amd64-standard.deb"
+          "name": "windscribe-cli_2.26.9_amd64.pkg.tar.zst",
+          "url": "https://github.com/Windscribe/Desktop-App/releases/download/v2.26.9/windscribe-cli_2.26.9_amd64.pkg.tar.zst"
         },
         {
           "platform": "linux",
-          "name": "Bettbox-1.20.4-linux-amd64-standard.rpm",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-linux-amd64-standard.rpm"
+          "name": "windscribe-cli_2.26.9_amd64_fedora.rpm",
+          "url": "https://github.com/Windscribe/Desktop-App/releases/download/v2.26.9/windscribe-cli_2.26.9_amd64_fedora.rpm"
         },
         {
           "platform": "linux",
-          "name": "Bettbox-1.20.4-linux-amd64.AppImage",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-linux-amd64.AppImage"
+          "name": "windscribe-cli_2.26.9_amd64_opensuse.rpm",
+          "url": "https://github.com/Windscribe/Desktop-App/releases/download/v2.26.9/windscribe-cli_2.26.9_amd64_opensuse.rpm"
         },
         {
           "platform": "linux",
-          "name": "Bettbox-1.20.4-linux-amd64.deb",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-linux-amd64.deb"
+          "name": "windscribe_2.26.9_amd64.deb",
+          "url": "https://github.com/Windscribe/Desktop-App/releases/download/v2.26.9/windscribe_2.26.9_amd64.deb"
         },
         {
           "platform": "linux",
-          "name": "Bettbox-1.20.4-linux-amd64.rpm",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-linux-amd64.rpm"
+          "name": "windscribe_2.26.9_amd64.pkg.tar.zst",
+          "url": "https://github.com/Windscribe/Desktop-App/releases/download/v2.26.9/windscribe_2.26.9_amd64.pkg.tar.zst"
         },
         {
           "platform": "linux",
-          "name": "Bettbox-1.20.4-linux-arm64-standard.deb",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-linux-arm64-standard.deb"
+          "name": "windscribe_2.26.9_amd64_fedora.rpm",
+          "url": "https://github.com/Windscribe/Desktop-App/releases/download/v2.26.9/windscribe_2.26.9_amd64_fedora.rpm"
         },
         {
           "platform": "linux",
-          "name": "Bettbox-1.20.4-linux-arm64.deb",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-linux-arm64.deb"
+          "name": "windscribe_2.26.9_amd64_opensuse.rpm",
+          "url": "https://github.com/Windscribe/Desktop-App/releases/download/v2.26.9/windscribe_2.26.9_amd64_opensuse.rpm"
         },
         {
           "platform": "linux",
-          "name": "Bettbox-1.20.4-linux-amd64-compatible-standard.AppImage",
-          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-linux-amd64-compatible-standard.AppImage"
-        }
-      ]
-    }
-  ],
-  "ClashBox": [
-    {
-      "tag": "1.7.4",
-      "releaseUrl": "https://github.com/xiaobaigroup/ClashBox/releases/tag/1.7.4",
-      "assets": [
-        {
-          "platform": "harmony",
-          "name": "ClashBox_LTS_V1_unsigned.hap",
-          "url": "https://github.com/xiaobaigroup/ClashBox/releases/download/1.7.4/ClashBox_LTS_V1_unsigned.hap"
+          "name": "windscribe-cli_2.26.9_arm64.deb",
+          "url": "https://github.com/Windscribe/Desktop-App/releases/download/v2.26.9/windscribe-cli_2.26.9_arm64.deb"
         }
       ],
-      "publishedAt": "2026-04-02T14:50:20Z"
+      "publishedAt": "2026-12-23T15:53:57Z"
     }
   ],
   "Diodos Android": [
@@ -1804,119 +1781,230 @@
       "publishedAt": "2026-12-08T08:23:43Z"
     }
   ],
-  "Matsuri": [
+  "Bettbox": [
     {
-      "tag": "0.6.5",
-      "releaseUrl": "https://github.com/MatsuriDayo/Matsuri/releases/tag/0.6.5",
+      "tag": "v1.20.6",
+      "releaseUrl": "https://github.com/appshubcc/Bettbox/releases/tag/v1.20.6",
       "assets": [
         {
           "platform": "android",
-          "name": "Matsuri-0.6.5-arm64-v8a.apk",
-          "url": "https://github.com/MatsuriDayo/Matsuri/releases/download/0.6.5/Matsuri-0.6.5-arm64-v8a.apk"
+          "name": "Bettbox-1.20.6-android-standard-universal.apk",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-android-standard-universal.apk"
         },
         {
           "platform": "android",
-          "name": "Matsuri-0.6.5-x86_64.apk",
-          "url": "https://github.com/MatsuriDayo/Matsuri/releases/download/0.6.5/Matsuri-0.6.5-x86_64.apk"
+          "name": "Bettbox-1.20.6-android-universal.apk",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-android-universal.apk"
         },
         {
           "platform": "android",
-          "name": "Matsuri-0.6.5-armeabi-v7a.apk",
-          "url": "https://github.com/MatsuriDayo/Matsuri/releases/download/0.6.5/Matsuri-0.6.5-armeabi-v7a.apk"
+          "name": "Bettbox-1.20.6-android-arm64-v8a.apk",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-android-arm64-v8a.apk"
         },
         {
           "platform": "android",
-          "name": "Matsuri-0.6.5-x86.apk",
-          "url": "https://github.com/MatsuriDayo/Matsuri/releases/download/0.6.5/Matsuri-0.6.5-x86.apk"
+          "name": "Bettbox-1.20.6-android-standard-arm64-v8a.apk",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-android-standard-arm64-v8a.apk"
+        },
+        {
+          "platform": "android",
+          "name": "Bettbox-1.20.6-android-standard-x86_64.apk",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-android-standard-x86_64.apk"
+        },
+        {
+          "platform": "android",
+          "name": "Bettbox-1.20.6-android-x86_64.apk",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-android-x86_64.apk"
+        },
+        {
+          "platform": "android",
+          "name": "Bettbox-1.20.6-android-armeabi-v7a.apk",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-android-armeabi-v7a.apk"
+        },
+        {
+          "platform": "android",
+          "name": "Bettbox-1.20.6-android-standard-armeabi-v7a.apk",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-android-standard-armeabi-v7a.apk"
+        },
+        {
+          "platform": "windows",
+          "name": "Bettbox-1.20.6-windows-amd64-setup.exe",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-windows-amd64-setup.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "Bettbox-1.20.6-windows-amd64-standard-setup.exe",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-windows-amd64-standard-setup.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "Bettbox-1.20.6-windows-arm64-setup.exe",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-windows-arm64-setup.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "Bettbox-1.20.6-windows-arm64-standard-setup.exe",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-windows-arm64-standard-setup.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "Bettbox-1.20.6-windows-amd64-compatible-setup.exe",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-windows-amd64-compatible-setup.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "Bettbox-1.20.6-windows-amd64-compatible-standard-setup.exe",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-windows-amd64-compatible-standard-setup.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "Bettbox-1.20.6-windows-amd64-portable.zip",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-windows-amd64-portable.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "Bettbox-1.20.6-windows-amd64-compatible-portable.zip",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-windows-amd64-compatible-portable.zip"
+        },
+        {
+          "platform": "macos",
+          "name": "Bettbox-1.20.6-macos-amd64-standard.dmg",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-macos-amd64-standard.dmg"
+        },
+        {
+          "platform": "macos",
+          "name": "Bettbox-1.20.6-macos-amd64.dmg",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-macos-amd64.dmg"
+        },
+        {
+          "platform": "macos",
+          "name": "Bettbox-1.20.6-macos-arm64-standard.dmg",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-macos-arm64-standard.dmg"
+        },
+        {
+          "platform": "macos",
+          "name": "Bettbox-1.20.6-macos-arm64.dmg",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-macos-arm64.dmg"
+        },
+        {
+          "platform": "linux",
+          "name": "Bettbox-1.20.6-linux-amd64-standard.AppImage",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-linux-amd64-standard.AppImage"
+        },
+        {
+          "platform": "linux",
+          "name": "Bettbox-1.20.6-linux-amd64-standard.deb",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-linux-amd64-standard.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "Bettbox-1.20.6-linux-amd64-standard.rpm",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-linux-amd64-standard.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "Bettbox-1.20.6-linux-amd64.AppImage",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-linux-amd64.AppImage"
+        },
+        {
+          "platform": "linux",
+          "name": "Bettbox-1.20.6-linux-amd64.deb",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-linux-amd64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "Bettbox-1.20.6-linux-amd64.rpm",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-linux-amd64.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "Bettbox-1.20.6-linux-arm64-standard.deb",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-linux-arm64-standard.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "Bettbox-1.20.6-linux-arm64.deb",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-linux-arm64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "Bettbox-1.20.6-linux-amd64-compatible-standard.AppImage",
+          "url": "https://github.com/appshubcc/Bettbox/releases/download/v1.20.6/Bettbox-1.20.6-linux-amd64-compatible-standard.AppImage"
         }
       ],
-      "publishedAt": "2023-06-30T09:15:30Z"
+      "publishedAt": "2026-12-24T06:19:42Z"
+    }
+  ],
+  "ClashBox": [
+    {
+      "tag": "1.7.4",
+      "releaseUrl": "https://github.com/xiaobaigroup/ClashBox/releases/tag/1.7.4",
+      "assets": [
+        {
+          "platform": "harmony",
+          "name": "ClashBox_LTS_V1_unsigned.hap",
+          "url": "https://github.com/xiaobaigroup/ClashBox/releases/download/1.7.4/ClashBox_LTS_V1_unsigned.hap"
+        }
+      ],
+      "publishedAt": "2026-04-02T14:50:20Z"
     }
   ],
   "Husi": [
     {
-      "tag": "v2.4.9",
-      "releaseUrl": "https://github.com/xchacha20-poly1305/husi/releases/tag/v2.4.9",
+      "tag": "v2.4.12",
+      "releaseUrl": "https://github.com/xchacha20-poly1305/husi/releases/tag/v2.4.12",
       "assets": [
         {
           "platform": "android",
-          "name": "husi-2.4.9-arm64-v8a.apk",
-          "url": "https://github.com/xchacha20-poly1305/husi/releases/download/v2.4.9/husi-2.4.9-arm64-v8a.apk"
+          "name": "husi-2.4.12-arm64-v8a.apk",
+          "url": "https://github.com/xchacha20-poly1305/husi/releases/download/v2.4.12/husi-2.4.12-arm64-v8a.apk"
         },
         {
           "platform": "android",
-          "name": "husi-2.4.9-x86_64.apk",
-          "url": "https://github.com/xchacha20-poly1305/husi/releases/download/v2.4.9/husi-2.4.9-x86_64.apk"
+          "name": "husi-2.4.12-x86_64.apk",
+          "url": "https://github.com/xchacha20-poly1305/husi/releases/download/v2.4.12/husi-2.4.12-x86_64.apk"
         },
         {
           "platform": "android",
-          "name": "husi-2.4.9-armeabi-v7a.apk",
-          "url": "https://github.com/xchacha20-poly1305/husi/releases/download/v2.4.9/husi-2.4.9-armeabi-v7a.apk"
+          "name": "husi-2.4.12-armeabi-v7a.apk",
+          "url": "https://github.com/xchacha20-poly1305/husi/releases/download/v2.4.12/husi-2.4.12-armeabi-v7a.apk"
         },
         {
           "platform": "android",
-          "name": "husi-2.4.9-x86.apk",
-          "url": "https://github.com/xchacha20-poly1305/husi/releases/download/v2.4.9/husi-2.4.9-x86.apk"
+          "name": "husi-2.4.12-x86.apk",
+          "url": "https://github.com/xchacha20-poly1305/husi/releases/download/v2.4.12/husi-2.4.12-x86.apk"
         }
-      ]
+      ],
+      "publishedAt": "2026-12-20T08:35:51Z"
     }
   ],
   "Exclave": [
     {
-      "tag": "0.17.85",
-      "releaseUrl": "https://github.com/ExclaveNetwork/Exclave/releases/tag/0.17.85",
+      "tag": "0.17.86",
+      "releaseUrl": "https://github.com/ExclaveNetwork/Exclave/releases/tag/0.17.86",
       "assets": [
         {
           "platform": "android",
-          "name": "Exclave-0.17.85-arm64-v8a.apk",
-          "url": "https://github.com/ExclaveNetwork/Exclave/releases/download/0.17.85/Exclave-0.17.85-arm64-v8a.apk"
+          "name": "Exclave-0.17.86-arm64-v8a.apk",
+          "url": "https://github.com/ExclaveNetwork/Exclave/releases/download/0.17.86/Exclave-0.17.86-arm64-v8a.apk"
         },
         {
           "platform": "android",
-          "name": "Exclave-0.17.85-x86_64.apk",
-          "url": "https://github.com/ExclaveNetwork/Exclave/releases/download/0.17.85/Exclave-0.17.85-x86_64.apk"
+          "name": "Exclave-0.17.86-x86_64.apk",
+          "url": "https://github.com/ExclaveNetwork/Exclave/releases/download/0.17.86/Exclave-0.17.86-x86_64.apk"
         },
         {
           "platform": "android",
-          "name": "Exclave-0.17.85-armeabi-v7a.apk",
-          "url": "https://github.com/ExclaveNetwork/Exclave/releases/download/0.17.85/Exclave-0.17.85-armeabi-v7a.apk"
+          "name": "Exclave-0.17.86-armeabi-v7a.apk",
+          "url": "https://github.com/ExclaveNetwork/Exclave/releases/download/0.17.86/Exclave-0.17.86-armeabi-v7a.apk"
         },
         {
           "platform": "android",
-          "name": "Exclave-0.17.85-x86.apk",
-          "url": "https://github.com/ExclaveNetwork/Exclave/releases/download/0.17.85/Exclave-0.17.85-x86.apk"
+          "name": "Exclave-0.17.86-x86.apk",
+          "url": "https://github.com/ExclaveNetwork/Exclave/releases/download/0.17.86/Exclave-0.17.86-x86.apk"
         }
       ],
-      "publishedAt": "2026-12-15T07:30:28Z"
-    }
-  ],
-  "SagerNet": [
-    {
-      "tag": "0.8.1-rc03",
-      "releaseUrl": "https://github.com/SagerNet/SagerNet/releases/tag/0.8.1-rc03",
-      "assets": [
-        {
-          "platform": "android",
-          "name": "SN-0.8.1-rc03-arm64-v8a.apk",
-          "url": "https://github.com/SagerNet/SagerNet/releases/download/0.8.1-rc03/SN-0.8.1-rc03-arm64-v8a.apk"
-        },
-        {
-          "platform": "android",
-          "name": "SN-0.8.1-rc03-x86_64.apk",
-          "url": "https://github.com/SagerNet/SagerNet/releases/download/0.8.1-rc03/SN-0.8.1-rc03-x86_64.apk"
-        },
-        {
-          "platform": "android",
-          "name": "SN-0.8.1-rc03-armeabi-v7a.apk",
-          "url": "https://github.com/SagerNet/SagerNet/releases/download/0.8.1-rc03/SN-0.8.1-rc03-armeabi-v7a.apk"
-        },
-        {
-          "platform": "android",
-          "name": "SN-0.8.1-rc03-x86.apk",
-          "url": "https://github.com/SagerNet/SagerNet/releases/download/0.8.1-rc03/SN-0.8.1-rc03-x86.apk"
-        }
-      ],
-      "publishedAt": "2022-11-05T02:27:58Z"
+      "publishedAt": "2026-12-23T18:03:18Z"
     }
   ],
   "Mahsa NG": [
@@ -1927,30 +2015,247 @@
         {
           "platform": "android",
           "name": "MahsaNG_19_universal.apk",
-          "url": "https://github.com/GFW-knocker/MahsaNG/releases/download/v19-(1405-9-7)/MahsaNG_19_universal.apk"
+          "url": "https://github.com/GFW-knocker/MahsaNG/releases/download/v19-%281405-9-7%29/MahsaNG_19_universal.apk"
         },
         {
           "platform": "android",
           "name": "MahsaNG_19_arm64-v8a.apk",
-          "url": "https://github.com/GFW-knocker/MahsaNG/releases/download/v19-(1405-9-7)/MahsaNG_19_arm64-v8a.apk"
+          "url": "https://github.com/GFW-knocker/MahsaNG/releases/download/v19-%281405-9-7%29/MahsaNG_19_arm64-v8a.apk"
         },
         {
           "platform": "android",
           "name": "MahsaNG_19_x86_64.apk",
-          "url": "https://github.com/GFW-knocker/MahsaNG/releases/download/v19-(1405-9-7)/MahsaNG_19_x86_64.apk"
+          "url": "https://github.com/GFW-knocker/MahsaNG/releases/download/v19-%281405-9-7%29/MahsaNG_19_x86_64.apk"
         },
         {
           "platform": "android",
           "name": "MahsaNG_19_armeabi-v7a.apk",
-          "url": "https://github.com/GFW-knocker/MahsaNG/releases/download/v19-(1405-9-7)/MahsaNG_19_armeabi-v7a.apk"
+          "url": "https://github.com/GFW-knocker/MahsaNG/releases/download/v19-%281405-9-7%29/MahsaNG_19_armeabi-v7a.apk"
         },
         {
           "platform": "android",
           "name": "MahsaNG_19_x86.apk",
-          "url": "https://github.com/GFW-knocker/MahsaNG/releases/download/v19-(1405-9-7)/MahsaNG_19_x86.apk"
+          "url": "https://github.com/GFW-knocker/MahsaNG/releases/download/v19-%281405-9-7%29/MahsaNG_19_x86.apk"
         }
       ],
       "publishedAt": "2026-11-29T07:24:59Z"
+    }
+  ],
+  "Hysteria": [
+    {
+      "tag": "app/v2.14.1",
+      "releaseUrl": "https://github.com/HyNetworks/hysteria/releases/tag/app/v2.14.1",
+      "assets": [
+        {
+          "platform": "windows",
+          "name": "hysteria-windows-amd64-avx.exe",
+          "url": "https://github.com/HyNetworks/hysteria/releases/download/app/v2.14.1/hysteria-windows-amd64-avx.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "hysteria-windows-amd64.exe",
+          "url": "https://github.com/HyNetworks/hysteria/releases/download/app/v2.14.1/hysteria-windows-amd64.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "hysteria-windows-arm64.exe",
+          "url": "https://github.com/HyNetworks/hysteria/releases/download/app/v2.14.1/hysteria-windows-arm64.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "hysteria-windows-386.exe",
+          "url": "https://github.com/HyNetworks/hysteria/releases/download/app/v2.14.1/hysteria-windows-386.exe"
+        }
+      ],
+      "publishedAt": "2026-12-16T00:46:19Z"
+    }
+  ],
+  "Xray-core": [
+    {
+      "tag": "v26.12.22",
+      "releaseUrl": "https://github.com/XTLS/Xray-core/releases/tag/v26.12.22",
+      "assets": [
+        {
+          "platform": "windows",
+          "name": "Xray-windows-arm64-v8a.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-windows-arm64-v8a.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "Xray-win7-32.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-win7-32.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "Xray-win7-64.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-win7-64.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "Xray-windows-32.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-windows-32.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "Xray-windows-64.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-windows-64.zip"
+        },
+        {
+          "platform": "macos",
+          "name": "Xray-macos-arm64-v8a.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-macos-arm64-v8a.zip"
+        },
+        {
+          "platform": "macos",
+          "name": "Xray-macos-64.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-macos-64.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "Xray-linux-arm64-v8a.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-linux-arm64-v8a.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "Xray-linux-32.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-linux-32.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "Xray-linux-64.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-linux-64.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "Xray-linux-arm32-v5.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-linux-arm32-v5.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "Xray-linux-arm32-v6.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-linux-arm32-v6.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "Xray-linux-arm32-v7a.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-linux-arm32-v7a.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "Xray-linux-loong64.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-linux-loong64.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "Xray-linux-mips32.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-linux-mips32.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "Xray-linux-mips32le.zip",
+          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-linux-mips32le.zip"
+        }
+      ],
+      "publishedAt": "2026-12-22T15:39:31Z"
+    }
+  ],
+  "Mihomo": [
+    {
+      "tag": "v1.19.36",
+      "releaseUrl": "https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.36",
+      "assets": [
+        {
+          "platform": "windows",
+          "name": "mihomo-windows-amd64-v1-go120-v1.19.36.zip",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-windows-amd64-v1-go120-v1.19.36.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "mihomo-windows-amd64-v1-go121-v1.19.36.zip",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-windows-amd64-v1-go121-v1.19.36.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "mihomo-windows-amd64-v1-go122-v1.19.36.zip",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-windows-amd64-v1-go122-v1.19.36.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "mihomo-windows-amd64-v1-go123-v1.19.36.zip",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-windows-amd64-v1-go123-v1.19.36.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "mihomo-windows-amd64-v1-go124-v1.19.36.zip",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-windows-amd64-v1-go124-v1.19.36.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "mihomo-windows-amd64-v1-go125-v1.19.36.zip",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-windows-amd64-v1-go125-v1.19.36.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "mihomo-windows-amd64-v1-v1.19.36.zip",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-windows-amd64-v1-v1.19.36.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "mihomo-windows-amd64-v1.19.36.zip",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-windows-amd64-v1.19.36.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "mihomo-windows-amd64-v2-go120-v1.19.36.zip",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-windows-amd64-v2-go120-v1.19.36.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "mihomo-linux-amd64-v1-v1.19.36.deb",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-amd64-v1-v1.19.36.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "mihomo-linux-amd64-v1-v1.19.36.pkg.tar.zst",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-amd64-v1-v1.19.36.pkg.tar.zst"
+        },
+        {
+          "platform": "linux",
+          "name": "mihomo-linux-amd64-v1-v1.19.36.rpm",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-amd64-v1-v1.19.36.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "mihomo-linux-amd64-v1.19.36.deb",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-amd64-v1.19.36.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "mihomo-linux-amd64-v1.19.36.pkg.tar.zst",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-amd64-v1.19.36.pkg.tar.zst"
+        },
+        {
+          "platform": "linux",
+          "name": "mihomo-linux-amd64-v1.19.36.rpm",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-amd64-v1.19.36.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "mihomo-linux-amd64-v2-v1.19.36.deb",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-amd64-v2-v1.19.36.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "mihomo-linux-amd64-v2-v1.19.36.pkg.tar.zst",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-amd64-v2-v1.19.36.pkg.tar.zst"
+        },
+        {
+          "platform": "linux",
+          "name": "mihomo-linux-amd64-v2-v1.19.36.rpm",
+          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-amd64-v2-v1.19.36.rpm"
+        }
+      ],
+      "publishedAt": "2026-12-24T13:46:01Z"
     }
   ],
   "OpenClash": [
@@ -1972,287 +2277,171 @@
       "publishedAt": "2026-10-12T03:40:07Z"
     }
   ],
-  "Xray-core": [
+  "shadowsocks-rust": [
     {
-      "tag": "v26.11.9",
-      "releaseUrl": "https://github.com/XTLS/Xray-core/releases/tag/v26.11.9",
+      "tag": "v1.25.0",
+      "releaseUrl": "https://github.com/shadowsocks/shadowsocks-rust/releases/tag/v1.25.0",
       "assets": [
         {
           "platform": "windows",
-          "name": "Xray-windows-arm64-v8a.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-windows-arm64-v8a.zip"
+          "name": "shadowsocks-v1.25.0.x86_64-pc-windows-gnu.zip",
+          "url": "https://github.com/shadowsocks/shadowsocks-rust/releases/download/v1.25.0/shadowsocks-v1.25.0.x86_64-pc-windows-gnu.zip"
         },
         {
           "platform": "windows",
-          "name": "Xray-win7-32.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-win7-32.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "Xray-win7-64.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-win7-64.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "Xray-windows-32.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-windows-32.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "Xray-windows-64.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-windows-64.zip"
+          "name": "shadowsocks-v1.25.0.x86_64-pc-windows-msvc.zip",
+          "url": "https://github.com/shadowsocks/shadowsocks-rust/releases/download/v1.25.0/shadowsocks-v1.25.0.x86_64-pc-windows-msvc.zip"
         },
         {
           "platform": "macos",
-          "name": "Xray-macos-arm64-v8a.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-macos-arm64-v8a.zip"
+          "name": "shadowsocks-v1.25.0.x86_64-apple-darwin.tar.xz",
+          "url": "https://github.com/shadowsocks/shadowsocks-rust/releases/download/v1.25.0/shadowsocks-v1.25.0.x86_64-apple-darwin.tar.xz"
         },
         {
           "platform": "macos",
-          "name": "Xray-macos-64.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-macos-64.zip"
+          "name": "shadowsocks-v1.25.0.aarch64-apple-darwin.tar.xz",
+          "url": "https://github.com/shadowsocks/shadowsocks-rust/releases/download/v1.25.0/shadowsocks-v1.25.0.aarch64-apple-darwin.tar.xz"
         },
         {
           "platform": "linux",
-          "name": "Xray-linux-arm64-v8a.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-arm64-v8a.zip"
+          "name": "shadowsocks-v1.25.0.x86_64-linux-android.tar.xz",
+          "url": "https://github.com/shadowsocks/shadowsocks-rust/releases/download/v1.25.0/shadowsocks-v1.25.0.x86_64-linux-android.tar.xz"
         },
         {
           "platform": "linux",
-          "name": "Xray-linux-32.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-32.zip"
+          "name": "shadowsocks-v1.25.0.x86_64-unknown-linux-gnu.tar.xz",
+          "url": "https://github.com/shadowsocks/shadowsocks-rust/releases/download/v1.25.0/shadowsocks-v1.25.0.x86_64-unknown-linux-gnu.tar.xz"
         },
         {
           "platform": "linux",
-          "name": "Xray-linux-64.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-64.zip"
+          "name": "shadowsocks-v1.25.0.x86_64-unknown-linux-musl.tar.xz",
+          "url": "https://github.com/shadowsocks/shadowsocks-rust/releases/download/v1.25.0/shadowsocks-v1.25.0.x86_64-unknown-linux-musl.tar.xz"
         },
         {
           "platform": "linux",
-          "name": "Xray-linux-arm32-v5.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-arm32-v5.zip"
+          "name": "shadowsocks-v1.25.0.aarch64-linux-android.tar.xz",
+          "url": "https://github.com/shadowsocks/shadowsocks-rust/releases/download/v1.25.0/shadowsocks-v1.25.0.aarch64-linux-android.tar.xz"
         },
         {
           "platform": "linux",
-          "name": "Xray-linux-arm32-v6.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-arm32-v6.zip"
+          "name": "shadowsocks-v1.25.0.aarch64-unknown-linux-gnu.tar.xz",
+          "url": "https://github.com/shadowsocks/shadowsocks-rust/releases/download/v1.25.0/shadowsocks-v1.25.0.aarch64-unknown-linux-gnu.tar.xz"
         },
         {
           "platform": "linux",
-          "name": "Xray-linux-arm32-v7a.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-arm32-v7a.zip"
+          "name": "shadowsocks-v1.25.0.aarch64-unknown-linux-musl.tar.xz",
+          "url": "https://github.com/shadowsocks/shadowsocks-rust/releases/download/v1.25.0/shadowsocks-v1.25.0.aarch64-unknown-linux-musl.tar.xz"
         },
         {
           "platform": "linux",
-          "name": "Xray-linux-loong64.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-loong64.zip"
+          "name": "shadowsocks-v1.25.0.arm-unknown-linux-gnueabi.tar.xz",
+          "url": "https://github.com/shadowsocks/shadowsocks-rust/releases/download/v1.25.0/shadowsocks-v1.25.0.arm-unknown-linux-gnueabi.tar.xz"
         },
         {
           "platform": "linux",
-          "name": "Xray-linux-mips32.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-mips32.zip"
+          "name": "shadowsocks-v1.25.0.arm-unknown-linux-gnueabihf.tar.xz",
+          "url": "https://github.com/shadowsocks/shadowsocks-rust/releases/download/v1.25.0/shadowsocks-v1.25.0.arm-unknown-linux-gnueabihf.tar.xz"
         },
         {
           "platform": "linux",
-          "name": "Xray-linux-mips32le.zip",
-          "url": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-mips32le.zip"
+          "name": "shadowsocks-v1.25.0.arm-unknown-linux-musleabi.tar.xz",
+          "url": "https://github.com/shadowsocks/shadowsocks-rust/releases/download/v1.25.0/shadowsocks-v1.25.0.arm-unknown-linux-musleabi.tar.xz"
         }
       ],
-      "publishedAt": "2026-11-09T05:31:16Z"
-    }
-  ],
-  "Hysteria": [
-    {
-      "tag": "app/v2.14.0",
-      "releaseUrl": "https://github.com/HyNetworks/hysteria/releases/tag/app/v2.14.0",
-      "assets": [
-        {
-          "platform": "windows",
-          "name": "hysteria-windows-amd64-avx.exe",
-          "url": "https://github.com/HyNetworks/hysteria/releases/download/app%2Fv2.14.0/hysteria-windows-amd64-avx.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "hysteria-windows-amd64.exe",
-          "url": "https://github.com/HyNetworks/hysteria/releases/download/app%2Fv2.14.0/hysteria-windows-amd64.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "hysteria-windows-arm64.exe",
-          "url": "https://github.com/HyNetworks/hysteria/releases/download/app%2Fv2.14.0/hysteria-windows-arm64.exe"
-        },
-        {
-          "platform": "windows",
-          "name": "hysteria-windows-386.exe",
-          "url": "https://github.com/HyNetworks/hysteria/releases/download/app%2Fv2.14.0/hysteria-windows-386.exe"
-        }
-      ]
+      "publishedAt": "2026-08-26T18:31:35Z"
     }
   ],
   "PassWall": [
     {
-      "tag": "26.12.13-1",
-      "releaseUrl": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/tag/26.12.13-1",
+      "tag": "26.12.26-1",
+      "releaseUrl": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/tag/26.12.26-1",
       "assets": [
         {
           "platform": "openwrt",
-          "name": "22.03-_luci-app-passwall_26.12.13_all.ipk",
-          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.13-1/22.03-_luci-app-passwall_26.12.13_all.ipk"
+          "name": "22.03-_luci-app-passwall_26.12.26_all.ipk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.26-1/22.03-_luci-app-passwall_26.12.26_all.ipk"
         },
         {
           "platform": "openwrt",
-          "name": "22.03-_luci-i18n-passwall-zh-cn_26.12.13_all.ipk",
-          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.13-1/22.03-_luci-i18n-passwall-zh-cn_26.12.13_all.ipk"
+          "name": "22.03-_luci-i18n-passwall-zh-cn_26.12.26_all.ipk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.26-1/22.03-_luci-i18n-passwall-zh-cn_26.12.26_all.ipk"
         },
         {
           "platform": "openwrt",
-          "name": "23.05-24.10_luci-app-passwall_26.12.13-r1_all.ipk",
-          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.13-1/23.05-24.10_luci-app-passwall_26.12.13-r1_all.ipk"
+          "name": "23.05-24.10_luci-app-passwall_26.12.26-r1_all.ipk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.26-1/23.05-24.10_luci-app-passwall_26.12.26-r1_all.ipk"
         },
         {
           "platform": "openwrt",
-          "name": "23.05-24.10_luci-i18n-passwall-zh-cn_26.12.13_all.ipk",
-          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.13-1/23.05-24.10_luci-i18n-passwall-zh-cn_26.12.13_all.ipk"
+          "name": "23.05-24.10_luci-i18n-passwall-zh-cn_26.12.26_all.ipk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.26-1/23.05-24.10_luci-i18n-passwall-zh-cn_26.12.26_all.ipk"
         },
         {
           "platform": "openwrt",
-          "name": "25.12+_luci-app-passwall-26.12.13-r1.apk",
-          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.13-1/25.12+_luci-app-passwall-26.12.13-r1.apk"
+          "name": "25.12+_luci-app-passwall-26.12.26-r1.apk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.26-1/25.12%2B_luci-app-passwall-26.12.26-r1.apk"
         },
         {
           "platform": "openwrt",
-          "name": "25.12+_luci-i18n-passwall-zh-cn-26.12.13.apk",
-          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.13-1/25.12+_luci-i18n-passwall-zh-cn-26.12.13.apk"
+          "name": "25.12+_luci-i18n-passwall-zh-cn-26.12.26.apk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.26-1/25.12%2B_luci-i18n-passwall-zh-cn-26.12.26.apk"
         }
       ],
-      "publishedAt": "2026-12-13T15:22:28Z"
+      "publishedAt": "2026-12-26T08:29:30Z"
     }
   ],
-  "Mihomo": [
+  "dae": [
     {
-      "tag": "v1.19.35",
-      "releaseUrl": "https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35",
+      "tag": "v2.1.3",
+      "releaseUrl": "https://github.com/daeuniverse/dae/releases/tag/v2.1.3",
       "assets": [
         {
-          "platform": "windows",
-          "name": "mihomo-windows-amd64-v1-go120-v1.19.35.zip",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-windows-amd64-v1-go120-v1.19.35.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "mihomo-windows-amd64-v1-go121-v1.19.35.zip",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-windows-amd64-v1-go121-v1.19.35.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "mihomo-windows-amd64-v1-go122-v1.19.35.zip",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-windows-amd64-v1-go122-v1.19.35.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "mihomo-windows-amd64-v1-go123-v1.19.35.zip",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-windows-amd64-v1-go123-v1.19.35.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "mihomo-windows-amd64-v1-go124-v1.19.35.zip",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-windows-amd64-v1-go124-v1.19.35.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "mihomo-windows-amd64-v1-go125-v1.19.35.zip",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-windows-amd64-v1-go125-v1.19.35.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "mihomo-windows-amd64-v1-v1.19.35.zip",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-windows-amd64-v1-v1.19.35.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "mihomo-windows-amd64-v1.19.35.zip",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-windows-amd64-v1.19.35.zip"
-        },
-        {
-          "platform": "windows",
-          "name": "mihomo-windows-amd64-v2-go120-v1.19.35.zip",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-windows-amd64-v2-go120-v1.19.35.zip"
+          "platform": "linux",
+          "name": "dae-linux-x86_64.deb",
+          "url": "https://github.com/daeuniverse/dae/releases/download/v2.1.3/dae-linux-x86_64.deb"
         },
         {
           "platform": "linux",
-          "name": "mihomo-linux-amd64-v1-v1.19.35.deb",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-v1-v1.19.35.deb"
+          "name": "dae-linux-x86_64.pkg.tar.zst",
+          "url": "https://github.com/daeuniverse/dae/releases/download/v2.1.3/dae-linux-x86_64.pkg.tar.zst"
         },
         {
           "platform": "linux",
-          "name": "mihomo-linux-amd64-v1-v1.19.35.pkg.tar.zst",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-v1-v1.19.35.pkg.tar.zst"
+          "name": "dae-linux-x86_64.rpm",
+          "url": "https://github.com/daeuniverse/dae/releases/download/v2.1.3/dae-linux-x86_64.rpm"
         },
         {
           "platform": "linux",
-          "name": "mihomo-linux-amd64-v1-v1.19.35.rpm",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-v1-v1.19.35.rpm"
+          "name": "dae-linux-x86_64.tar.xz",
+          "url": "https://github.com/daeuniverse/dae/releases/download/v2.1.3/dae-linux-x86_64.tar.xz"
         },
         {
           "platform": "linux",
-          "name": "mihomo-linux-amd64-v1.19.35.deb",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-v1.19.35.deb"
+          "name": "dae-linux-x86_64.zip",
+          "url": "https://github.com/daeuniverse/dae/releases/download/v2.1.3/dae-linux-x86_64.zip"
         },
         {
           "platform": "linux",
-          "name": "mihomo-linux-amd64-v1.19.35.pkg.tar.zst",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-v1.19.35.pkg.tar.zst"
+          "name": "dae-linux-x86_64_v2_sse.deb",
+          "url": "https://github.com/daeuniverse/dae/releases/download/v2.1.3/dae-linux-x86_64_v2_sse.deb"
         },
         {
           "platform": "linux",
-          "name": "mihomo-linux-amd64-v1.19.35.rpm",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-v1.19.35.rpm"
+          "name": "dae-linux-x86_64_v2_sse.pkg.tar.zst",
+          "url": "https://github.com/daeuniverse/dae/releases/download/v2.1.3/dae-linux-x86_64_v2_sse.pkg.tar.zst"
         },
         {
           "platform": "linux",
-          "name": "mihomo-linux-amd64-v2-v1.19.35.deb",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-v2-v1.19.35.deb"
+          "name": "dae-linux-x86_64_v2_sse.rpm",
+          "url": "https://github.com/daeuniverse/dae/releases/download/v2.1.3/dae-linux-x86_64_v2_sse.rpm"
         },
         {
           "platform": "linux",
-          "name": "mihomo-linux-amd64-v2-v1.19.35.pkg.tar.zst",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-v2-v1.19.35.pkg.tar.zst"
-        },
-        {
-          "platform": "linux",
-          "name": "mihomo-linux-amd64-v2-v1.19.35.rpm",
-          "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-v2-v1.19.35.rpm"
+          "name": "dae-linux-x86_64_v2_sse.tar.xz",
+          "url": "https://github.com/daeuniverse/dae/releases/download/v2.1.3/dae-linux-x86_64_v2_sse.tar.xz"
         }
       ],
-      "publishedAt": "2026-12-12T09:47:27Z"
-    }
-  ],
-  "Open-Box": [
-    {
-      "tag": "v0.1.515",
-      "releaseUrl": "https://github.com/liandu2024/Open-Box/releases/tag/v0.1.515",
-      "assets": [
-        {
-          "platform": "openwrt",
-          "name": "open-box-v0.1.515-openwrt-x64.apk",
-          "url": "https://github.com/liandu2024/Open-Box/releases/download/v0.1.515/open-box-v0.1.515-openwrt-x64.apk"
-        },
-        {
-          "platform": "openwrt",
-          "name": "open-box-v0.1.515-openwrt-x64.ipk",
-          "url": "https://github.com/liandu2024/Open-Box/releases/download/v0.1.515/open-box-v0.1.515-openwrt-x64.ipk"
-        },
-        {
-          "platform": "openwrt",
-          "name": "open-box-v0.1.515-openwrt-arm64.apk",
-          "url": "https://github.com/liandu2024/Open-Box/releases/download/v0.1.515/open-box-v0.1.515-openwrt-arm64.apk"
-        },
-        {
-          "platform": "openwrt",
-          "name": "open-box-v0.1.515-openwrt-arm64.ipk",
-          "url": "https://github.com/liandu2024/Open-Box/releases/download/v0.1.515/open-box-v0.1.515-openwrt-arm64.ipk"
-        }
-      ]
+      "publishedAt": "2026-11-21T06:20:08Z"
     }
   ],
   "GoodbyeDPI": [
@@ -2267,6 +2456,35 @@
         }
       ],
       "publishedAt": "2022-03-21T11:19:44Z"
+    }
+  ],
+  "Open-Box": [
+    {
+      "tag": "v0.1.526",
+      "releaseUrl": "https://github.com/liandu2024/Open-Box/releases/tag/v0.1.526",
+      "assets": [
+        {
+          "platform": "openwrt",
+          "name": "open-box-v0.1.526-openwrt-x64.apk",
+          "url": "https://github.com/liandu2024/Open-Box/releases/download/v0.1.526/open-box-v0.1.526-openwrt-x64.apk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "open-box-v0.1.526-openwrt-x64.ipk",
+          "url": "https://github.com/liandu2024/Open-Box/releases/download/v0.1.526/open-box-v0.1.526-openwrt-x64.ipk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "open-box-v0.1.526-openwrt-arm64.apk",
+          "url": "https://github.com/liandu2024/Open-Box/releases/download/v0.1.526/open-box-v0.1.526-openwrt-arm64.apk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "open-box-v0.1.526-openwrt-arm64.ipk",
+          "url": "https://github.com/liandu2024/Open-Box/releases/download/v0.1.526/open-box-v0.1.526-openwrt-arm64.ipk"
+        }
+      ],
+      "publishedAt": "2026-12-22T05:43:34Z"
     }
   ]
 }

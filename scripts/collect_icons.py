@@ -39,6 +39,12 @@ play_ids = {
     'OpenVPN Connect': 'net.openvpn.openvpn',
     '1.1.1.1 / WARP': 'com.cloudflare.onedotonedotonedotone',
     'Mahsa NG': 'com.MahsaNet.MahsaNG',
+    'Amnezia VPN': 'org.amnezia.vpn',
+    'Proton VPN': 'ch.protonvpn.android',
+    'Mullvad VPN': 'net.mullvad.mullvadvpn',
+    'Windscribe': 'com.windscribe.vpn',
+    'OneXray': 'net.yuandev.onexray',
+    'V2Box': 'dev.hexasoftware.v2box',
 }
 for name, package in play_ids.items():
     try:
@@ -49,7 +55,7 @@ for name, package in play_ids.items():
     except requests.RequestException as exc:
         print('Could not get Play artwork:', name, exc)
 
-for name in ('Shadowsocks Windows', 'ShadowsocksX-NG'):
+for name in ('Shadowsocks Windows', 'ShadowsocksX-NG', 'shadowsocks-rust'):
     entries[name] = entries['Shadowsocks Android']
 
 # Official project artwork or favicons for projects outside the directory.
@@ -57,8 +63,7 @@ entries.update({
     'Hysteria': 'https://v2.hysteria.network/assets/favicon.png',
     'Mihomo': 'https://wiki.metacubex.one/assets/images.jpeg',
     'Xray-core': 'https://xtls.github.io/logo-light.svg',
-    'Matsuri': 'https://raw.githubusercontent.com/MatsuriDayo/Matsuri/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png',
-    'SagerNet': 'https://raw.githubusercontent.com/SagerNet/SagerNet/HEAD/app/src/main/ic_launcher-playstore.png',
+    'dae': 'https://avatars.githubusercontent.com/u/126714249?v=4',
 })
 
 

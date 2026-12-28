@@ -1,15 +1,17 @@
 """Create a static snapshot of official GitHub release downloads.
 
-No GitHub API key is required. Direct links are version-pinned on purpose;
+Release data comes from the GitHub Releases API (releases/latest). No API key is
+required; set GITHUB_TOKEN to raise the rate limit when refreshing many apps.
+Direct links are version-pinned on purpose, so re-run this script to refresh them;
 release pages remain available in the UI for users who want newer builds.
 """
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 import json
+import os
 import re
 import requests
-from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADERS = {'User-Agent': 'Mozilla/5.0 (compatible; MatrixDirectory/1.0)'}
@@ -53,23 +55,39 @@ def asset_priority(item):
     return rank, name
 
 
+def github_api(path):
+    """GET a GitHub REST API path. GITHUB_TOKEN is optional and only raises the rate limit."""
+    headers = {**HEADERS, 'Accept': 'application/vnd.github+json'}
+    token = os.environ.get('GITHUB_TOKEN')
+    if token:
+        headers['Authorization'] = f'Bearer {token}'
+    return requests.get('https://api.github.com' + path, headers=headers, timeout=30)
+
+
 def scrape(task):
+    """Read the newest stable release from the GitHub Releases API.
+
+    The API returns the tag, the asset download URLs and the publish date in one
+    response, so the pinned links always match the release that is current when the
+    script runs. (The old HTML scrape of /releases/expanded_assets could return a
+    stale asset list, which left 404 links in the manifest after a new release.)
+    """
     name, repo_url, supported = task
-    latest = requests.get(repo_url.rstrip('/') + '/latest', headers=HEADERS, timeout=30)
-    if latest.status_code != 200 or '/releases/tag/' not in latest.url:
+    repo_path = '/'.join(repo_url.split('/releases')[0].split('github.com/', 1)[1].split('/')[:2])
+    api = github_api(f'/repos/{repo_path}/releases/latest')
+    if api.status_code == 404:
         return name, None, 'no stable release'
-    root, tag_encoded = latest.url.split('/releases/tag/', 1)
-    tag = unquote(tag_encoded.split('?', 1)[0])
-    expanded = requests.get(root + '/releases/expanded_assets/' + tag_encoded, headers=HEADERS, timeout=30)
-    expanded.raise_for_status()
-    html = BeautifulSoup(expanded.text, 'html.parser')
+    api.raise_for_status()
+    data = api.json()
+    tag = data.get('tag_name') or ''
+    if not tag or data.get('draft') or data.get('prerelease'):
+        return name, None, 'no stable release'
     items = []
-    for a in html.select('a[href*="/releases/download/"]'):
-        href = a.get('href', '')
-        filename = unquote(href.rsplit('/', 1)[-1])
+    for asset in data.get('assets') or []:
+        filename = asset.get('name') or unquote(asset['browser_download_url'].rsplit('/', 1)[-1])
         platform = classify(filename, supported)
         if platform:
-            items.append({'platform': platform, 'name': filename, 'url': 'https://github.com' + href})
+            items.append({'platform': platform, 'name': filename, 'url': asset['browser_download_url']})
     # Keep a broad choice without swamping the interface with obscure builds.
     chosen = []
     for platform in ('android', 'windows', 'macos', 'linux', 'openwrt', 'harmony'):
@@ -77,23 +95,11 @@ def scrape(task):
         chosen.extend(matches[:9])
     if not chosen:
         return name, None, 'no usable install assets'
-    # The release date comes from the GitHub API, never from a guess. If the API fails,
-    # the field is left out and the interface hides the date.
-    published = None
-    try:
-        repo_path = '/'.join(repo_url.split('/releases')[0].split('github.com/', 1)[1].split('/')[:2])
-        api = requests.get(f'https://api.github.com/repos/{repo_path}/releases/latest',
-                           headers={**HEADERS, 'Accept': 'application/vnd.github+json'}, timeout=30)
-        if api.ok:
-            data = api.json()
-            if data.get('tag_name') in (tag, 'v' + tag) or tag in (data.get('tag_name') or ''):
-                published = data.get('published_at')
-    except Exception:
-        published = None
-    release = {'tag': tag, 'releaseUrl': latest.url, 'assets': chosen}
-    if published:
-        release['publishedAt'] = published
-    return name, release, f'{tag}: {len(chosen)} files' + ('' if published else ' (no date)')
+    release = {'tag': tag, 'releaseUrl': data.get('html_url') or f'{repo_url.rstrip("/")}/tag/{quote(tag, safe="")}', 'assets': chosen}
+    # The release date comes from the GitHub API, never from a guess.
+    if data.get('published_at'):
+        release['publishedAt'] = data['published_at']
+    return name, release, f'{tag}: {len(chosen)} files' + ('' if data.get('published_at') else ' (no date)')
 
 
 tasks = []
