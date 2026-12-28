@@ -1843,7 +1843,15 @@ function Detail({
                   <>
                     <div className="download-label download-label--files">
                       <span>{t.filesLabel}</span>
-                      <span>{files.length ? t.filesFromGithub : t.filesFromSource}</span>
+                      {/* While the file search is active, say how many rows it kept, so the
+                          label matches the shortened list below it. */}
+                      <span>
+                        {fileTerm
+                          ? t.filesShown(visibleFiles.length + visibleDirectLinks.length, files.length + directLinks.length)
+                          : files.length
+                            ? t.filesFromGithub
+                            : t.filesFromSource}
+                      </span>
                     </div>
                     <div className="file-list">
                       {/* Direct downloads get the same treatment as release files: the anchor

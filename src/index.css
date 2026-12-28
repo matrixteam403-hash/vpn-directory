@@ -721,7 +721,8 @@ html[dir="rtl"] .detail-tabs{mask-image:linear-gradient(to left,#000 var(--fade-
 }
 .download-search-empty button:hover{border-color:#50545d}
 .file-list{display:flex;flex-direction:column;border:1px solid #313338;border-radius:12px;overflow:hidden}
-.file-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#18191b;min-width:0;min-height:62px;transition:background var(--dur-fast)}
+@keyframes fileRowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.file-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#18191b;min-width:0;min-height:62px;transition:background var(--dur-fast);animation:fileRowIn .3s var(--ease-out) both}
 .file-row+.file-row{border-top:1px solid #2d2f33}
 .file-row:hover{background:#222326}
 .file-row--recommended{background:#18191b}

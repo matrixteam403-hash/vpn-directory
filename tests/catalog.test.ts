@@ -190,6 +190,49 @@ test("isRecommendedFile follows the release architecture and the macOS installer
   );
 });
 
+test("an Android release with only a plain APK still gets one recommended row", () => {
+  // Happ and Lantern ship a generic APK with no architecture in the name. The old rule only
+  // accepted universal/arm64, so the Android tab of these apps had no recommended row at all.
+  const happ = [{ name: "Happ.apk" }, { name: "Happ_beta.apk" }];
+  assert.equal(isRecommendedFile("Happ.apk", "android", happ), true);
+  assert.equal(isRecommendedFile("Happ_beta.apk", "android", happ), false);
+  const lantern = [{ name: "lantern-installer-armv7.apk" }, { name: "lantern-installer.apk" }];
+  assert.equal(isRecommendedFile("lantern-installer.apk", "android", lantern), true);
+  assert.equal(isRecommendedFile("lantern-installer-armv7.apk", "android", lantern), false);
+  // A plain APK must not win when the release has an arm64 build: only the arm64 row is recommended.
+  const mixed = [{ name: "app.apk" }, { name: "app-arm64.apk" }];
+  assert.equal(isRecommendedFile("app.apk", "android", mixed), false);
+  assert.equal(isRecommendedFile("app-arm64.apk", "android", mixed), true);
+  // Two universal APKs in one release must not produce two badges.
+  const bettbox = [
+    { name: "Bettbox-1.20.4-android-standard-universal.apk" },
+    { name: "Bettbox-1.20.4-android-universal.apk" },
+  ];
+  assert.equal(isRecommendedFile("Bettbox-1.20.4-android-standard-universal.apk", "android", bettbox), true);
+  assert.equal(isRecommendedFile("Bettbox-1.20.4-android-universal.apk", "android", bettbox), false);
+  // A nightly-only release stays without a recommendation.
+  assert.equal(isRecommendedFile("shadowsocks-5.3.5-nightly.apk", "android", [{ name: "shadowsocks-5.3.5-nightly.apk" }]), false);
+});
+
+test("every stable Android release of the manifest offers a recommended file", () => {
+  const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
+    string,
+    { tag: string; assets: { platform: string; name: string }[] }[]
+  >;
+  const preview = /(?:beta|alpha|nightly|unsigned|(?:^|[-_. ])rc(?:[-_.0-9]|$))/;
+  let checked = 0;
+  for (const [name, list] of Object.entries(releases)) {
+    for (const release of list) {
+      const files = release.assets.filter((file) => file.platform === "android");
+      if (!files.length || files.every((file) => preview.test(file.name.toLowerCase()))) continue;
+      checked++;
+      const recommended = files.filter((file) => isRecommendedFile(file.name, "android", files));
+      assert.equal(recommended.length, 1, `${name} ${release.tag}: ${recommended.map((f) => f.name).join(", ")}`);
+    }
+  }
+  assert.ok(checked > 0, "the manifest must have a stable Android release");
+});
+
 test("no Windows release recommends an ARM64 installer when an x64 build exists", () => {
   const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
     string,

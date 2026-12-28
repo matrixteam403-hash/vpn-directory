@@ -202,9 +202,24 @@ export function isRecommendedFile(filename: string, os: OS, allFiles: { name: st
   const n = filename.toLowerCase();
   if (/(?:beta|alpha|nightly|unsigned|(?:^|[-_. ])rc(?:[-_.0-9]|$))/.test(n)) return false;
   if (os === "android") {
-    if (n.includes("universal")) return true;
-    const hasUniversal = allFiles.some((f) => f.name.toLowerCase().includes("universal"));
-    return !hasUniversal && (n.includes("arm64") || n.includes("aarch64"));
+    // A plain APK has no architecture token: one build that runs on every phone. Releases like
+    // Happ (Happ.apk) and Lantern (lantern-installer.apk) ship only that file, so the old rule
+    // (universal or arm64 only) left the whole Android tab with no recommended row at all.
+    const isPlain = (name: string) =>
+      name.endsWith(".apk") && !/(?:arm|aarch|x86|amd|universal|64|32)/.test(name.slice(0, -4));
+    const isArm64 = (name: string) => name.includes("arm64") || name.includes("aarch64");
+    // Bettbox ships both "android-universal.apk" and "android-standard-universal.apk", so the
+    // old universal test tagged two rows at once. Only the first build of each kind wins.
+    const stable = allFiles
+      .map((f) => f.name.toLowerCase())
+      .filter((name) => !/(?:beta|alpha|nightly|unsigned|(?:^|[-_. ])rc(?:[-_.0-9]|$))/.test(name));
+    const firstUniversal = stable.find((name) => name.includes("universal"));
+    if (firstUniversal) return firstUniversal === n;
+    const firstArm64 = stable.find(isArm64);
+    if (firstArm64) return firstArm64 === n;
+    // No architecture is named: recommend the first plain APK only.
+    const firstPlain = stable.find(isPlain);
+    return Boolean(firstPlain) && firstPlain === n;
   }
   if (os === "windows") {
     // A release often ships an ARM64 installer next to the x64 one. The old check took any
