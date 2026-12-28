@@ -74,5 +74,17 @@
   "OneXray": "onexray.webp",
   "V2Box": "v2box.webp",
   "dae": "dae.webp",
-  "shadowsocks-rust": "shadowsocks-android.webp"
+  "shadowsocks-rust": "shadowsocks-android.webp",
+  "Mozilla VPN": "mozilla-vpn.webp",
+  "IVPN": "ivpn.webp",
+  "TunnelBear": "tunnelbear.webp",
+  "v2RayTun": "v2raytun.webp",
+  "FoXray": "foxray.webp",
+  "InviZible Pro": "invizible-pro.webp",
+  "Rethink DNS + Firewall": "rethink-dns-firewall.webp",
+  "Passepartout": "passepartout.webp",
+  "Tunnelblick": "tunnelblick.webp",
+  "SoftEther VPN": "softether-vpn.webp",
+  "wg-easy": "wg-easy.webp",
+  "Remnawave": "remnawave.webp"
 }
