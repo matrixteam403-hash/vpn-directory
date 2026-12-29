@@ -1414,3 +1414,10 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
 /* ── Round 46: the row copy button pops and turns green when the copy works ── */
 @keyframes copyPop{0%{transform:scale(.78)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .file-copy-btn--done{color:#4ade80;border-color:#28ab58;background:#1d2a22;animation:copyPop .26s var(--ease-out)}
+
+/* ── Round 47: Windows High Contrast / forced-colors support ── */
+@media (forced-colors: active){
+  .app-card,.card-star,.star-toggle,.file-copy-btn,button,input,select{border:1px solid CanvasText}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible,.app-card:focus-visible,.download-content:focus-visible{outline:3px solid Highlight;outline-offset:2px}
+  .card-star[aria-pressed="true"],.star-toggle[aria-pressed="true"],.file-copy-btn--done{border-color:Highlight;color:Highlight;forced-color-adjust:auto}
+}
