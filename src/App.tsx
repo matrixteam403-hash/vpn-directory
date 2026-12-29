@@ -31,7 +31,7 @@ import {
 import { apps, type App as ClientApp, type Link, type OS } from "./data";
 import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
-import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchScore, shortFileName, slugify } from "./utils/catalog";
+import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchRanksByScore, searchScore, shortFileName, slugify } from "./utils/catalog";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
 
@@ -178,6 +178,15 @@ const defaultFilters: CatalogFilters = {
   sourceFilter: "all",
   sort: "default",
 };
+
+function sortModeLabel(sort: SortMode, t: Strings) {
+  if (sort === "name") return t.sortName;
+  if (sort === "platforms") return t.sortPlatforms;
+  if (sort === "direct") return t.sortDirect;
+  if (sort === "starred") return t.sortStarred;
+  if (sort === "recent") return t.sortRecent;
+  return t.sortDefault;
+}
 
 const FAVORITES_KEY = "matrix-vpn-favorites";
 function readFavorites(): string[] {
@@ -701,8 +710,9 @@ function Home({
       const tokens = term.split(" ").filter((token) => token.length >= 3);
       return tokens.length > 0 && tokens.every((token) => isNearToken(token, haystack));
     });
-    if (term && (sort === "default" || sort === "name")) {
-      // With a search term, rank by match quality first so the closest app is on top.
+    if (term && searchRanksByScore(sort)) {
+      // With a search term, rank by match quality first so the closest app is on top. Any explicit
+      // sort the visitor picked (A-Z, newest, ...) still wins while the search box has text.
       return [...matches].sort((a, b) => searchScore(b, term) - searchScore(a, term) || a.name.localeCompare(b.name));
     }
     if (sort === "name") return [...matches].sort((a, b) => a.name.localeCompare(b.name));
@@ -771,9 +781,9 @@ function Home({
 
   // A space-only query is "no query": it must not count as an active filter or draw a «» chip.
   const active = os !== "all" || cat !== "all" || sourceFilter !== "all" || query.trim() !== "" || sort !== "default";
-  // The chip row holds only one-click-removable filters. A sort-only state must not render an
-  // empty group: that leaves a phantom 16px gap and an ARIA group with nothing in it.
-  const hasFilterChips = os !== "all" || cat !== "all" || sourceFilter !== "all" || query.trim() !== "";
+  // The chip row holds only one-click-removable filters, including a non-default sort order, so it
+  // never renders an empty group or a phantom gap.
+  const hasFilterChips = os !== "all" || cat !== "all" || sourceFilter !== "all" || query.trim() !== "" || sort !== "default";
   const clear = () => setFilters(defaultFilters);
 
   const quickSelectOs = (targetOs: OS) => {
@@ -1099,6 +1109,11 @@ function Home({
                 <button type="button" style={{ animationDelay: "150ms" }} aria-label={t.removeFilter(query.trim())} onClick={() => setQuery("")}
 >
                   {t.fQuery} «{query.trim()}» <X size={12} aria-hidden="true" />
+                </button>
+              )}
+              {sort !== "default" && (
+                <button type="button" style={{ animationDelay: "200ms" }} aria-label={t.removeFilter(sortModeLabel(sort, t))} onClick={() => setSort("default")}>
+                  {t.fSort} {sortModeLabel(sort, t)} <X size={12} aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -1730,7 +1745,7 @@ function Detail({
                 <Star size={15} aria-hidden="true" fill={starred ? "currentColor" : "none"} />
                 {starred ? t.unstarApp(app.name) : t.starApp(app.name)}
               </button>
-              <button className="copy-link" type="button" onClick={onCopy} data-allow-copy>
+              <button className={`copy-link${copied ? " copy-link--done" : ""}`} type="button" onClick={onCopy} data-allow-copy>
                 {copied ? <Check size={15} /> : <Copy size={15} />}
                 {copied ? t.copied : t.copyLink}
               </button>

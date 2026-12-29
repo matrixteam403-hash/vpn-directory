@@ -132,6 +132,14 @@ export function searchScore(app: ClientApp, term: string) {
   return 1;
 }
 
+export type CatalogSortMode = "default" | "name" | "platforms" | "direct" | "starred" | "recent";
+// A search term ranks results by match quality only in the default sort. Any explicit sort the
+// visitor picked (for example A-Z) must win while the search box has text; before this, the A-Z
+// option was ignored during a search and the results stayed in match-score order.
+export function searchRanksByScore(sort: CatalogSortMode) {
+  return sort === "default";
+}
+
 // The tab an app page opens on. A shared or bookmarked `?os=` wins when the app really renders
 // that tab; otherwise the visitor's own OS is used, then the OpenWrt tab for a Linux visitor on
 // an app with no Linux tab (OpenWrt packages are built and flashed from a Linux desktop), then

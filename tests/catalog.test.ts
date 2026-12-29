@@ -20,6 +20,7 @@ import {
   normalize,
   normalizeOsHint,
   pickDetailOs,
+  searchRanksByScore,
   searchScore,
   shortFileName,
   slugify,
@@ -50,6 +51,13 @@ test("searchScore ranks a name match above a description match", () => {
   const byDesc = searchScore(hiddify, "proxy");
   assert.ok(byName > byDesc, `name ${byName} should beat description ${byDesc}`);
   assert.equal(searchScore(hiddify, "hiddify"), 120);
+});
+
+test("an explicit sort order wins over search ranking", () => {
+  assert.equal(searchRanksByScore("default"), true);
+  for (const sort of ["name", "platforms", "direct", "starred", "recent"] as const) {
+    assert.equal(searchRanksByScore(sort), false, `${sort} must keep its order during a search`);
+  }
 });
 
 test("English panel counter uses the singular for one option", () => {
