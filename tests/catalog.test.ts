@@ -12,6 +12,7 @@ import {
   editDistance,
   fileDescription,
   fileFormat,
+  fileMatchesQuery,
   isChecksumFile,
   isNearToken,
   isRecommendedFile,
@@ -19,6 +20,8 @@ import {
   normalize,
   normalizeOsHint,
   pickDetailOs,
+  recommendedFirst,
+  searchRanksByScore,
   searchScore,
   shortFileName,
   slugify,
@@ -49,6 +52,13 @@ test("searchScore ranks a name match above a description match", () => {
   const byDesc = searchScore(hiddify, "proxy");
   assert.ok(byName > byDesc, `name ${byName} should beat description ${byDesc}`);
   assert.equal(searchScore(hiddify, "hiddify"), 120);
+});
+
+test("an explicit sort order wins over search ranking", () => {
+  assert.equal(searchRanksByScore("default"), true);
+  for (const sort of ["name", "platforms", "direct", "starred", "recent"] as const) {
+    assert.equal(searchRanksByScore(sort), false, `${sort} must keep its order during a search`);
+  }
 });
 
 test("English panel counter uses the singular for one option", () => {
@@ -99,6 +109,57 @@ test("shortFileName drops the app name and version but keeps short or plain name
   assert.equal(shortFileName("app_1.0_a.apk"), "app_1.0_a.apk");
 });
 
+test("shortFileName keeps underscores that belong to an architecture or a non-version suffix", () => {
+  // The underscore inside x86_64 is not a Name_version separator; cutting at it showed "64.apk".
+  assert.equal(shortFileName("NekoBox-1.4.2-x86_64.apk"), "NekoBox-1.4.2-x86_64.apk");
+  assert.equal(shortFileName("Hiddify-Android-x86_64.apk"), "Hiddify-Android-x86_64.apk");
+  assert.equal(shortFileName("Clash.Verge-2.6.0-1.x86_64.rpm"), "Clash.Verge-2.6.0-1.x86_64.rpm");
+  assert.equal(shortFileName("Happ_beta.apk"), "Happ_beta.apk");
+  // A real version prefix is still removed.
+  assert.equal(shortFileName("sing-box_1.14.9_linux_x86_64.pkg.tar.zst"), "linux_x86_64.pkg.tar.zst");
+  assert.equal(shortFileName("v2rayNG_2.3.15_x86_64.apk"), "x86_64.apk");
+  // "_64_" after x86 is the architecture, not a version segment.
+  assert.equal(shortFileName("dae-linux-x86_64_v2_sse.deb"), "dae-linux-x86_64_v2_sse.deb");
+});
+
+test("no release asset loses x86_64 in its shown short name", () => {
+  const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
+    string,
+    { assets: { name: string }[] }[]
+  >;
+  let checked = 0;
+  for (const list of Object.values(releases)) {
+    for (const release of list) {
+      for (const asset of release.assets) {
+        if (!asset.name.includes("x86_64")) continue;
+        checked++;
+        assert.match(shortFileName(asset.name), /x86_64/, `${asset.name} lost its architecture`);
+      }
+    }
+  }
+  assert.ok(checked > 0, "expected at least one x86_64 asset in the manifest");
+});
+
+test("file search matches the release version shown on the row", () => {
+  const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
+    string,
+    { tag: string; assets: { name: string }[] }[]
+  >;
+  const release = releases["Happ Proxy"].find((item) => item.tag === "4.8.17");
+  assert.ok(release, "Happ Proxy 4.8.17 must exist in the manifest");
+  const deb = release.assets.find((asset) => asset.name === "Happ.linux.x64.deb");
+  assert.ok(deb, "Happ Linux deb must exist");
+  // The version column shows 4.8.17; searching that version must keep the row.
+  assert.equal(fileMatchesQuery(deb.name, release.tag, "", "4.8.17", dict.fa), true);
+  assert.equal(fileMatchesQuery(deb.name, release.tag, "", "۴.۸.۱۷", dict.en), true);
+  assert.equal(fileMatchesQuery(deb.name, release.tag, "", "4.9.0", dict.en), false);
+  // Name, format and label still match, and an empty query keeps every row.
+  assert.equal(fileMatchesQuery(deb.name, release.tag, "", "x64.deb", dict.en), true);
+  assert.equal(fileMatchesQuery(deb.name, release.tag, "", "deb", dict.en), true);
+  assert.equal(fileMatchesQuery(deb.name, release.tag, "Linux amd64 package", "amd64 package", dict.en), true);
+  assert.equal(fileMatchesQuery(deb.name, release.tag, "", "   ", dict.en), true);
+});
+
 test("fileFormat labels .app.tar.gz before .tar.gz and decimal IPK names last", () => {
   assert.equal(fileFormat("Hiddify.app.tar.gz"), "APP");
   assert.equal(fileFormat("Hiddify.tar.gz"), "TGZ");
@@ -138,6 +199,198 @@ test("isRecommendedFile follows the release architecture and the macOS installer
     isRecommendedFile("app-arm64.dmg", "macos", [{ name: "app-x64.dmg" }, { name: "app-arm64.dmg" }]),
     true,
   );
+});
+
+test("an Android release with only a plain APK still gets one recommended row", () => {
+  // Happ and Lantern ship a generic APK with no architecture in the name. The old rule only
+  // accepted universal/arm64, so the Android tab of these apps had no recommended row at all.
+  const happ = [{ name: "Happ.apk" }, { name: "Happ_beta.apk" }];
+  assert.equal(isRecommendedFile("Happ.apk", "android", happ), true);
+  assert.equal(isRecommendedFile("Happ_beta.apk", "android", happ), false);
+  const lantern = [{ name: "lantern-installer-armv7.apk" }, { name: "lantern-installer.apk" }];
+  assert.equal(isRecommendedFile("lantern-installer.apk", "android", lantern), true);
+  assert.equal(isRecommendedFile("lantern-installer-armv7.apk", "android", lantern), false);
+  // A plain APK must not win when the release has an arm64 build: only the arm64 row is recommended.
+  const mixed = [{ name: "app.apk" }, { name: "app-arm64.apk" }];
+  assert.equal(isRecommendedFile("app.apk", "android", mixed), false);
+  assert.equal(isRecommendedFile("app-arm64.apk", "android", mixed), true);
+  // Two universal APKs in one release must not produce two badges.
+  const bettbox = [
+    { name: "Bettbox-1.20.4-android-standard-universal.apk" },
+    { name: "Bettbox-1.20.4-android-universal.apk" },
+  ];
+  assert.equal(isRecommendedFile("Bettbox-1.20.4-android-standard-universal.apk", "android", bettbox), true);
+  assert.equal(isRecommendedFile("Bettbox-1.20.4-android-universal.apk", "android", bettbox), false);
+  // A nightly-only release stays without a recommendation.
+  assert.equal(isRecommendedFile("shadowsocks-5.3.5-nightly.apk", "android", [{ name: "shadowsocks-5.3.5-nightly.apk" }]), false);
+});
+
+test("Windows and macOS recommend the plain build when a release lists several", () => {
+  // Clash Party shipped four x64 installers and Nyanpasu three: only the plain setup is recommended.
+  const party = [
+    { name: "clash-party-win7-2.0.5-x64-setup.exe" },
+    { name: "clash-party-windows-2.0.5-x64-setup.exe" },
+    { name: "mihomo-party-win7-2.0.5-x64-setup.exe" },
+    { name: "mihomo-party-windows-2.0.5-x64-setup.exe" },
+  ];
+  assert.equal(isRecommendedFile("clash-party-windows-2.0.5-x64-setup.exe", "windows", party), true);
+  for (const file of party.filter((f) => f.name !== "clash-party-windows-2.0.5-x64-setup.exe")) {
+    assert.equal(isRecommendedFile(file.name, "windows", party), false, file.name);
+  }
+  const nyanpasu = [
+    { name: "Clash.Nyanpasu_2.0.1_fixed-webview-x64-setup.exe" },
+    { name: "Clash.Nyanpasu_2.0.1_x64-setup.exe" },
+    { name: "Clash.Nyanpasu_2.0.1_x64-updater.exe" },
+  ];
+  assert.equal(isRecommendedFile("Clash.Nyanpasu_2.0.1_x64-setup.exe", "windows", nyanpasu), true);
+  // An EXE beats an MSIX of the same build (Hiddify) and a plain build beats an AVX one (Hysteria).
+  const hiddifyWin = [{ name: "Hiddify-Windows-Setup-x64.exe" }, { name: "Hiddify-Windows-Setup-x64.Msix" }];
+  assert.equal(isRecommendedFile("Hiddify-Windows-Setup-x64.exe", "windows", hiddifyWin), true);
+  assert.equal(isRecommendedFile("Hiddify-Windows-Setup-x64.Msix", "windows", hiddifyWin), false);
+  const hysteria = [{ name: "hysteria-windows-amd64-avx.exe" }, { name: "hysteria-windows-amd64.exe" }];
+  assert.equal(isRecommendedFile("hysteria-windows-amd64.exe", "windows", hysteria), true);
+  assert.equal(isRecommendedFile("hysteria-windows-amd64-avx.exe", "windows", hysteria), false);
+  // macOS: a DMG beats its PKG twin (Karing), a PKG beats a tar.gz (sing-box), and a plain build
+  // beats a legacy or standard variant.
+  const karing = [{ name: "karing_1.2.28.3100_macos_universal.pkg" }, { name: "karing_1.2.28.3100_macos_universal.dmg" }];
+  assert.equal(isRecommendedFile("karing_1.2.28.3100_macos_universal.dmg", "macos", karing), true);
+  assert.equal(isRecommendedFile("karing_1.2.28.3100_macos_universal.pkg", "macos", karing), false);
+  const singbox = [{ name: "SFM-1.14.9-Universal.pkg" }, { name: "sing-box-1.14.9-darwin-arm64.tar.gz" }];
+  assert.equal(isRecommendedFile("SFM-1.14.9-Universal.pkg", "macos", singbox), true);
+  assert.equal(isRecommendedFile("sing-box-1.14.9-darwin-arm64.tar.gz", "macos", singbox), false);
+  const bettbox = [{ name: "Bettbox-1.20.4-macos-arm64-standard.dmg" }, { name: "Bettbox-1.20.4-macos-arm64.dmg" }];
+  assert.equal(isRecommendedFile("Bettbox-1.20.4-macos-arm64.dmg", "macos", bettbox), true);
+  assert.equal(isRecommendedFile("Bettbox-1.20.4-macos-arm64-standard.dmg", "macos", bettbox), false);
+});
+
+test("Windows and macOS recommend a portable build when a release has no installer", () => {
+  // ZIP-only releases (v2rayN, Xray-core, Mihomo, Nekoray, GUI.for.SingBox, Shadowsocks) and
+  // architecture-neutral installers (lantern-installer.exe, Throne universal installer) used to
+  // leave the whole Windows tab with no recommended row.
+  assert.equal(isRecommendedFile("v2rayN-windows-64-desktop.zip", "windows", v2rayN), true);
+  for (const file of v2rayN.filter((f) => f.name !== "v2rayN-windows-64-desktop.zip")) {
+    assert.equal(isRecommendedFile(file.name, "windows", v2rayN), false, file.name);
+  }
+  // The x64 archive beats the ARM64 installer, so an x64 user is never sent to an ARM build.
+  assert.equal(isRecommendedFile("sing-box-1.14.9-windows-amd64.zip", "windows", armNextToZip), true);
+  assert.equal(isRecommendedFile("sfw-1.14.9-arm64.exe", "windows", armNextToZip), false);
+  // A helper variant (win7, Go version) loses to the plain x64 archive.
+  assert.equal(isRecommendedFile("Xray-windows-64.zip", "windows", xray), true);
+  assert.equal(isRecommendedFile("Xray-win7-64.zip", "windows", xray), false);
+  assert.equal(isRecommendedFile("Xray-windows-32.zip", "windows", xray), false);
+  assert.equal(isRecommendedFile("mihomo-windows-amd64-v1-v1.19.35.zip", "windows", mihomo), true);
+  assert.equal(isRecommendedFile("mihomo-windows-amd64-v1-go120-v1.19.35.zip", "windows", mihomo), false);
+  // An installer without an architecture token is still the right file when nothing better exists.
+  const throne = [
+    { name: "Throne-1.4.6-windows-universal-installer.exe" },
+    { name: "Throne-1.4.6-windows64.zip" },
+    { name: "Throne-1.4.6-windows-arm64.zip" },
+  ];
+  assert.equal(isRecommendedFile("Throne-1.4.6-windows-universal-installer.exe", "windows", throne), true);
+  assert.equal(isRecommendedFile("Throne-1.4.6-windows64.zip", "windows", throne), false);
+  // macOS without an architecture token: a DMG-only release (Lantern) is recommended too.
+  const lantern = [{ name: "lantern-installer.dmg" }];
+  assert.equal(isRecommendedFile("lantern-installer.dmg", "macos", lantern), true);
+  // macOS with an explicit architecture still recommends the ARM64 build of a ZIP-only release.
+  const throneMac = [{ name: "Throne-1.4.6-macos-amd64.zip" }, { name: "Throne-1.4.6-macos-arm64.zip" }];
+  assert.equal(isRecommendedFile("Throne-1.4.6-macos-arm64.zip", "macos", throneMac), true);
+  assert.equal(isRecommendedFile("Throne-1.4.6-macos-amd64.zip", "macos", throneMac), false);
+});
+
+test("recommendedFirst puts the recommended file on top and keeps the other rows in order", () => {
+  const files = [
+    { name: "app-windows-86.zip" },
+    { name: "app-windows-64.zip" },
+    { name: "app-windows-arm64.zip" },
+  ];
+  assert.deepEqual(
+    recommendedFirst(files, "windows").map((file) => file.name),
+    ["app-windows-64.zip", "app-windows-86.zip", "app-windows-arm64.zip"],
+  );
+  // A row that is already first keeps its place without a copy, and an OS without any
+  // recommendation (iOS here) gets the same list back untouched.
+  assert.equal(recommendedFirst(files, "windows").includes(files[1]), true);
+  const ios = [{ name: "a.ipa" }, { name: "b.ipa" }];
+  assert.equal(recommendedFirst(ios, "ios"), ios);
+});
+
+test("every stable Windows and macOS release of the manifest offers a recommended file", () => {
+  const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
+    string,
+    { tag: string; assets: { platform: string; name: string }[] }[]
+  >;
+  const preview = /(?:beta|alpha|nightly|unsigned|(?:^|[-_. ])rc(?:[-_.0-9]|$))/;
+  let checked = 0;
+  for (const [name, list] of Object.entries(releases)) {
+    for (const release of list) {
+      for (const os of ["windows", "macos"] as const) {
+        const files = release.assets.filter((file) => file.platform === os);
+        if (!files.length || files.every((file) => preview.test(file.name.toLowerCase()))) continue;
+        checked++;
+        const recommended = files.filter((file) => isRecommendedFile(file.name, os, files));
+        assert.equal(recommended.length, 1, `${name} ${release.tag} ${os}: ${recommended.map((f) => f.name).join(", ")}`);
+      }
+    }
+  }
+  assert.ok(checked > 0, "the manifest must have stable Windows and macOS releases");
+});
+
+const v2rayN = [
+  { name: "v2rayN-windows-arm64-desktop.zip" },
+  { name: "v2rayN-windows-arm64.zip" },
+  { name: "v2rayN-windows-64-desktop.zip" },
+  { name: "v2rayN-windows-64.zip" },
+  { name: "v2rayN-windows-86-desktop.zip" },
+  { name: "v2rayN-windows-86.zip" },
+];
+const armNextToZip = [{ name: "sfw-1.14.9-arm64.exe" }, { name: "sing-box-1.14.9-windows-amd64.zip" }, { name: "sing-box-1.14.9-windows-arm64.zip" }];
+const xray = [
+  { name: "Xray-win7-32.zip" },
+  { name: "Xray-win7-64.zip" },
+  { name: "Xray-windows-32.zip" },
+  { name: "Xray-windows-64.zip" },
+];
+const mihomo = [
+  { name: "mihomo-windows-amd64-v1-go120-v1.19.35.zip" },
+  { name: "mihomo-windows-amd64-v1-v1.19.35.zip" },
+];
+
+test("no release in the manifest recommends more than one file per OS", () => {
+  const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
+    string,
+    { tag: string; assets: { platform: string; name: string }[] }[]
+  >;
+  let checked = 0;
+  for (const [name, list] of Object.entries(releases)) {
+    for (const release of list) {
+      for (const os of ["android", "windows", "macos"] as const) {
+        const files = release.assets.filter((file) => file.platform === os);
+        const recommended = files.filter((file) => isRecommendedFile(file.name, os, files));
+        assert.ok(recommended.length <= 1, `${name} ${release.tag} ${os}: ${recommended.map((f) => f.name).join(", ")}`);
+        checked += files.length;
+      }
+    }
+  }
+  assert.ok(checked > 0, "the manifest must have release assets to check");
+});
+
+test("every stable Android release of the manifest offers a recommended file", () => {
+  const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
+    string,
+    { tag: string; assets: { platform: string; name: string }[] }[]
+  >;
+  const preview = /(?:beta|alpha|nightly|unsigned|(?:^|[-_. ])rc(?:[-_.0-9]|$))/;
+  let checked = 0;
+  for (const [name, list] of Object.entries(releases)) {
+    for (const release of list) {
+      const files = release.assets.filter((file) => file.platform === "android");
+      if (!files.length || files.every((file) => preview.test(file.name.toLowerCase()))) continue;
+      checked++;
+      const recommended = files.filter((file) => isRecommendedFile(file.name, "android", files));
+      assert.equal(recommended.length, 1, `${name} ${release.tag}: ${recommended.map((f) => f.name).join(", ")}`);
+    }
+  }
+  assert.ok(checked > 0, "the manifest must have a stable Android release");
 });
 
 test("no Windows release recommends an ARM64 installer when an x64 build exists", () => {
@@ -261,5 +514,16 @@ test("every catalog OS survives a shared ?os= link and a saved last visit", () =
   assert.equal(
     pickDetailOs(["android", "ios", "harmony", "macos"], normalizeOsHint("HarmonyOS"), "windows", ["android", "ios", "harmony", "macos"]),
     "harmony",
+  );
+});
+
+test("an x86_64 Windows archive counts as 64-bit and MSVC beats MinGW", () => {
+  const files = [
+    { name: "shadowsocks-v1.25.0.x86_64-pc-windows-gnu.zip" },
+    { name: "shadowsocks-v1.25.0.x86_64-pc-windows-msvc.zip" },
+  ];
+  assert.deepEqual(
+    files.filter((file) => isRecommendedFile(file.name, "windows", files)).map((file) => file.name),
+    ["shadowsocks-v1.25.0.x86_64-pc-windows-msvc.zip"],
   );
 });
