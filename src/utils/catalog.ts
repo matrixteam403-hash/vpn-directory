@@ -163,7 +163,8 @@ export function shortFileName(filename: string) {
   // "NekoBox-1.4.2-x86_64.apk" became "64.apk" and "Clash.Verge-2.6.0-1.x86_64.rpm" became "64.rpm".
   // Folders like "Happ_beta.apk" also kept their full name now, because "beta" is not a version.
   const base = filename
-    .replace(/^[^_]+_\d+(?:\.\d+)*_/, "")
+    // "(?<!x86)" keeps "dae-linux-x86_64_v2_sse.deb" whole: "_64_" there is the architecture, not a version.
+    .replace(/^[^_]+(?<!x86)_\d+(?:\.\d+)*_/, "")
     .replace(/^\d+(?:\.\d+)*_/, "");
   return base.length >= 6 && base.length < filename.length ? base : filename;
 }
@@ -258,11 +259,16 @@ export function isRecommendedFile(filename: string, os: OS, allFiles: { name: st
     const has64 = (name: string) =>
       name.includes("x64") || name.includes("win64") || name.includes("amd64") || name.includes("64");
     // 32-bit builds are never recommended while a 64-bit build exists: "-86-", "-32.", "-386.".
-    const is32 = (name: string) => /(?:^|[^a-z0-9])(?:32|86|386|x86)(?:[^a-z0-9]|$)/.test(name);
+    // "x86_64" / "x86-64" is 64-bit: drop it first, or "shadowsocks-v1.25.0.x86_64-pc-windows-msvc.zip"
+    // reads as a 32-bit build and the release gets no recommended row.
+    const is32 = (name: string) =>
+      /(?:^|[^a-z0-9])(?:32|86|386|x86)(?:[^a-z0-9]|$)/.test(name.replace(/x86[_-]64/g, "x64"));
     // Helper builds, legacy builds, Go-version variants and MSIX lose to the plain build.
     const rank = (name: string) => {
       let score = 0;
       if (/(?:updater|core|fixed|compatible|avx|win7|legacy|go1\d\d)/.test(name)) score += 10;
+      // Rust releases ship a MinGW (-gnu) and an MSVC build of the same app; MSVC is the native one.
+      if (/[-_.]gnu(?:[-_.]|$)/.test(name)) score += 1;
       if (name.endsWith(".msix")) score += 4;
       else if (name.endsWith(".msi")) score += 2;
       return score;

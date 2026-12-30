@@ -118,6 +118,8 @@ test("shortFileName keeps underscores that belong to an architecture or a non-ve
   // A real version prefix is still removed.
   assert.equal(shortFileName("sing-box_1.14.9_linux_x86_64.pkg.tar.zst"), "linux_x86_64.pkg.tar.zst");
   assert.equal(shortFileName("v2rayNG_2.3.15_x86_64.apk"), "x86_64.apk");
+  // "_64_" after x86 is the architecture, not a version segment.
+  assert.equal(shortFileName("dae-linux-x86_64_v2_sse.deb"), "dae-linux-x86_64_v2_sse.deb");
 });
 
 test("no release asset loses x86_64 in its shown short name", () => {
@@ -512,5 +514,16 @@ test("every catalog OS survives a shared ?os= link and a saved last visit", () =
   assert.equal(
     pickDetailOs(["android", "ios", "harmony", "macos"], normalizeOsHint("HarmonyOS"), "windows", ["android", "ios", "harmony", "macos"]),
     "harmony",
+  );
+});
+
+test("an x86_64 Windows archive counts as 64-bit and MSVC beats MinGW", () => {
+  const files = [
+    { name: "shadowsocks-v1.25.0.x86_64-pc-windows-gnu.zip" },
+    { name: "shadowsocks-v1.25.0.x86_64-pc-windows-msvc.zip" },
+  ];
+  assert.deepEqual(
+    files.filter((file) => isRecommendedFile(file.name, "windows", files)).map((file) => file.name),
+    ["shadowsocks-v1.25.0.x86_64-pc-windows-msvc.zip"],
   );
 });
