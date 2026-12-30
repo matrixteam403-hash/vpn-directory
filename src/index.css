@@ -1478,3 +1478,10 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
   .hero.shell{width:100%;margin-inline:0;border-radius:0;box-shadow:none}
   .alert{border-radius:12px}
 }
+
+/* ── Windows High Contrast / forced-colors support ── */
+@media (forced-colors: active){
+  .app-card,.card-star,.star-toggle,.file-copy-btn,button,input,select{border:1px solid CanvasText}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible,.app-card:focus-visible,.download-content:focus-visible{outline:3px solid Highlight;outline-offset:2px}
+  .card-star[aria-pressed="true"],.star-toggle[aria-pressed="true"],.file-copy-btn--done{border-color:Highlight;color:Highlight;forced-color-adjust:auto}
+}
