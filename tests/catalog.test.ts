@@ -20,6 +20,7 @@ import {
   normalize,
   normalizeOsHint,
   pickDetailOs,
+  recommendedFirst,
   searchRanksByScore,
   searchScore,
   shortFileName,
@@ -259,6 +260,98 @@ test("Windows and macOS recommend the plain build when a release lists several",
   assert.equal(isRecommendedFile("Bettbox-1.20.4-macos-arm64.dmg", "macos", bettbox), true);
   assert.equal(isRecommendedFile("Bettbox-1.20.4-macos-arm64-standard.dmg", "macos", bettbox), false);
 });
+
+test("Windows and macOS recommend a portable build when a release has no installer", () => {
+  // ZIP-only releases (v2rayN, Xray-core, Mihomo, Nekoray, GUI.for.SingBox, Shadowsocks) and
+  // architecture-neutral installers (lantern-installer.exe, Throne universal installer) used to
+  // leave the whole Windows tab with no recommended row.
+  assert.equal(isRecommendedFile("v2rayN-windows-64-desktop.zip", "windows", v2rayN), true);
+  for (const file of v2rayN.filter((f) => f.name !== "v2rayN-windows-64-desktop.zip")) {
+    assert.equal(isRecommendedFile(file.name, "windows", v2rayN), false, file.name);
+  }
+  // The x64 archive beats the ARM64 installer, so an x64 user is never sent to an ARM build.
+  assert.equal(isRecommendedFile("sing-box-1.14.9-windows-amd64.zip", "windows", armNextToZip), true);
+  assert.equal(isRecommendedFile("sfw-1.14.9-arm64.exe", "windows", armNextToZip), false);
+  // A helper variant (win7, Go version) loses to the plain x64 archive.
+  assert.equal(isRecommendedFile("Xray-windows-64.zip", "windows", xray), true);
+  assert.equal(isRecommendedFile("Xray-win7-64.zip", "windows", xray), false);
+  assert.equal(isRecommendedFile("Xray-windows-32.zip", "windows", xray), false);
+  assert.equal(isRecommendedFile("mihomo-windows-amd64-v1-v1.19.35.zip", "windows", mihomo), true);
+  assert.equal(isRecommendedFile("mihomo-windows-amd64-v1-go120-v1.19.35.zip", "windows", mihomo), false);
+  // An installer without an architecture token is still the right file when nothing better exists.
+  const throne = [
+    { name: "Throne-1.4.6-windows-universal-installer.exe" },
+    { name: "Throne-1.4.6-windows64.zip" },
+    { name: "Throne-1.4.6-windows-arm64.zip" },
+  ];
+  assert.equal(isRecommendedFile("Throne-1.4.6-windows-universal-installer.exe", "windows", throne), true);
+  assert.equal(isRecommendedFile("Throne-1.4.6-windows64.zip", "windows", throne), false);
+  // macOS without an architecture token: a DMG-only release (Lantern) is recommended too.
+  const lantern = [{ name: "lantern-installer.dmg" }];
+  assert.equal(isRecommendedFile("lantern-installer.dmg", "macos", lantern), true);
+  // macOS with an explicit architecture still recommends the ARM64 build of a ZIP-only release.
+  const throneMac = [{ name: "Throne-1.4.6-macos-amd64.zip" }, { name: "Throne-1.4.6-macos-arm64.zip" }];
+  assert.equal(isRecommendedFile("Throne-1.4.6-macos-arm64.zip", "macos", throneMac), true);
+  assert.equal(isRecommendedFile("Throne-1.4.6-macos-amd64.zip", "macos", throneMac), false);
+});
+
+test("recommendedFirst puts the recommended file on top and keeps the other rows in order", () => {
+  const files = [
+    { name: "app-windows-86.zip" },
+    { name: "app-windows-64.zip" },
+    { name: "app-windows-arm64.zip" },
+  ];
+  assert.deepEqual(
+    recommendedFirst(files, "windows").map((file) => file.name),
+    ["app-windows-64.zip", "app-windows-86.zip", "app-windows-arm64.zip"],
+  );
+  // A row that is already first keeps its place without a copy, and an OS without any
+  // recommendation (iOS here) gets the same list back untouched.
+  assert.equal(recommendedFirst(files, "windows").includes(files[1]), true);
+  const ios = [{ name: "a.ipa" }, { name: "b.ipa" }];
+  assert.equal(recommendedFirst(ios, "ios"), ios);
+});
+
+test("every stable Windows and macOS release of the manifest offers a recommended file", () => {
+  const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
+    string,
+    { tag: string; assets: { platform: string; name: string }[] }[]
+  >;
+  const preview = /(?:beta|alpha|nightly|unsigned|(?:^|[-_. ])rc(?:[-_.0-9]|$))/;
+  let checked = 0;
+  for (const [name, list] of Object.entries(releases)) {
+    for (const release of list) {
+      for (const os of ["windows", "macos"] as const) {
+        const files = release.assets.filter((file) => file.platform === os);
+        if (!files.length || files.every((file) => preview.test(file.name.toLowerCase()))) continue;
+        checked++;
+        const recommended = files.filter((file) => isRecommendedFile(file.name, os, files));
+        assert.equal(recommended.length, 1, `${name} ${release.tag} ${os}: ${recommended.map((f) => f.name).join(", ")}`);
+      }
+    }
+  }
+  assert.ok(checked > 0, "the manifest must have stable Windows and macOS releases");
+});
+
+const v2rayN = [
+  { name: "v2rayN-windows-arm64-desktop.zip" },
+  { name: "v2rayN-windows-arm64.zip" },
+  { name: "v2rayN-windows-64-desktop.zip" },
+  { name: "v2rayN-windows-64.zip" },
+  { name: "v2rayN-windows-86-desktop.zip" },
+  { name: "v2rayN-windows-86.zip" },
+];
+const armNextToZip = [{ name: "sfw-1.14.9-arm64.exe" }, { name: "sing-box-1.14.9-windows-amd64.zip" }, { name: "sing-box-1.14.9-windows-arm64.zip" }];
+const xray = [
+  { name: "Xray-win7-32.zip" },
+  { name: "Xray-win7-64.zip" },
+  { name: "Xray-windows-32.zip" },
+  { name: "Xray-windows-64.zip" },
+];
+const mihomo = [
+  { name: "mihomo-windows-amd64-v1-go120-v1.19.35.zip" },
+  { name: "mihomo-windows-amd64-v1-v1.19.35.zip" },
+];
 
 test("no release in the manifest recommends more than one file per OS", () => {
   const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<

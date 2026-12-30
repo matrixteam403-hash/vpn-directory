@@ -251,32 +251,50 @@ export function isRecommendedFile(filename: string, os: OS, allFiles: { name: st
     // A release often ships an ARM64 installer next to the x64 one. The old check took any
     // "64" in the name, so "...-arm64-setup.exe" also got the recommended badge and a Windows
     // x64 user saw several "recommended" rows, one of them for the wrong processor. Now an x64
-    // installer wins and ARM64 is only recommended when the release has no x64 installer.
+    // installer wins and ARM64 is only recommended when the release has no x64 build at all.
     const isInstaller = (name: string) => name.endsWith(".exe") || name.endsWith(".msi") || name.endsWith(".msix");
+    const isArchive = (name: string) => /\.(?:zip|7z|rar|tar\.gz)$/.test(name);
     const isArm = (name: string) => /arm64|aarch64/.test(name);
-    const isX64 = (name: string) =>
-      isInstaller(name) && !isArm(name) && (name.includes("x64") || name.includes("win64") || name.includes("amd64") || name.includes("64"));
-    // Helper builds, legacy builds and MSIX lose to the plain EXE/MSI installer.
+    const has64 = (name: string) =>
+      name.includes("x64") || name.includes("win64") || name.includes("amd64") || name.includes("64");
+    // 32-bit builds are never recommended while a 64-bit build exists: "-86-", "-32.", "-386.".
+    const is32 = (name: string) => /(?:^|[^a-z0-9])(?:32|86|386|x86)(?:[^a-z0-9]|$)/.test(name);
+    // Helper builds, legacy builds, Go-version variants and MSIX lose to the plain build.
     const rank = (name: string) => {
       let score = 0;
-      if (/(?:updater|core|fixed|compatible|avx|win7|legacy)/.test(name)) score += 10;
+      if (/(?:updater|core|fixed|compatible|avx|win7|legacy|go1\d\d)/.test(name)) score += 10;
       if (name.endsWith(".msix")) score += 4;
       else if (name.endsWith(".msi")) score += 2;
       return score;
     };
-    const x64 = stable.filter(isX64);
-    if (x64.length) return pickLowest(x64, rank) === n;
-    // An ARM64-only release still recommends its installer (the only Windows download).
-    return pickLowest(stable.filter((name) => isInstaller(name) && isArm(name)), rank) === n;
+    // Tiers, best first: x64 installer, plain installer without an architecture token, x64
+    // archive, ARM64 installer, ARM64 archive, plain archive. The old rule stopped after the
+    // installers, so a release that ships only ZIP/7z builds (v2rayN, Xray-core, Mihomo, Nekoray,
+    // GUI.for.SingBox, GUI.for.Clash, Netch, GoodbyeDPI, Shadowsocks) or an installer without an
+    // architecture token (lantern-installer.exe, Throne-windows-universal-installer.exe) showed
+    // no recommended row in its Windows tab at all. An x64 archive beats an ARM64 installer so
+    // an x64 user is never sent to a build for the wrong processor.
+    const x64Installers = stable.filter((name) => isInstaller(name) && !isArm(name) && has64(name));
+    if (x64Installers.length) return pickLowest(x64Installers, rank) === n;
+    const plainInstallers = stable.filter((name) => isInstaller(name) && !isArm(name) && !has64(name) && !is32(name));
+    if (plainInstallers.length) return pickLowest(plainInstallers, rank) === n;
+    const x64Archives = stable.filter((name) => isArchive(name) && !isArm(name) && has64(name) && !is32(name));
+    if (x64Archives.length) return pickLowest(x64Archives, rank) === n;
+    const armInstallers = stable.filter((name) => isInstaller(name) && isArm(name));
+    if (armInstallers.length) return pickLowest(armInstallers, rank) === n;
+    const armArchives = stable.filter((name) => isArchive(name) && isArm(name));
+    if (armArchives.length) return pickLowest(armArchives, rank) === n;
+    const plainArchives = stable.filter((name) => isArchive(name) && !is32(name));
+    return pickLowest(plainArchives, rank) === n;
   }
   if (os === "macos") {
     // When the release names an architecture, recommend that build. When it does not (an
-    // installer-only release like Hiddify-MacOS-Installer.pkg), fall back to the native .pkg
-    // so the macOS panel is not left with no recommended row at all.
+    // installer-only release like Hiddify-MacOS-Installer.pkg or lantern-installer.dmg), fall
+    // back to the native installer (.dmg or .pkg) so the macOS panel is not left with no
+    // recommended row at all; a release with only archives still recommends its first archive.
     const hasExplicitArch = stable.some((name) => /universal|arm64|aarch64/.test(name));
-    const candidates = hasExplicitArch
-      ? stable.filter((name) => /universal|arm64|aarch64/.test(name))
-      : stable.filter((name) => name.endsWith(".pkg"));
+    const native = stable.filter((name) => name.endsWith(".dmg") || name.endsWith(".pkg"));
+    const candidates = hasExplicitArch ? stable.filter((name) => /universal|arm64|aarch64/.test(name)) : native;
     // A DMG beats its PKG twin, a PKG beats an archive (.zip/.tar.gz), and a plain build beats a
     // legacy or fixed variant.
     const rank = (name: string) => {
@@ -286,10 +304,18 @@ export function isRecommendedFile(filename: string, os: OS, allFiles: { name: st
       if (/(?:standard|compatible|catalina|legacy|fixed)/.test(name)) score += 5;
       return score;
     };
-    const best = pickLowest(candidates, rank);
+    const best = pickLowest(candidates.length ? candidates : stable, rank);
     return Boolean(best) && best === n;
   }
   return false;
+}
+// Put the recommended file on top of its OS tab, so the best download is the first row. Before
+// this the row with the «recommended» badge could sit deep in a long release list (v2rayN row 3,
+// Mihomo row 12) and on a phone it stayed below the fold. The other rows keep their order.
+export function recommendedFirst<T extends { name: string }>(files: T[], os: OS): T[] {
+  const index = files.findIndex((file) => isRecommendedFile(file.name, os, files));
+  if (index <= 0) return files;
+  return [files[index], ...files.slice(0, index), ...files.slice(index + 1)];
 }
 export function fileDescription(filename: string, releaseTag: string, t: Strings) {
   const n = filename.toLowerCase();

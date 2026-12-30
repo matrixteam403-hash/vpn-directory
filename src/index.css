@@ -1448,3 +1448,14 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
   .file-row--recommended::after{animation:none;opacity:0;content:none}
   .empty-suggestions--relax .empty-chip{animation:none}
 }
+
+/* ── Round 51: the file-search counter drops in with a green flash on every keystroke ── */
+.files-count{display:inline-block}
+.files-count--tick{animation:filesCountIn .28s var(--ease-out) both}
+@keyframes filesCountIn{
+  0%{opacity:0;transform:translateY(-5px);color:#86efac}
+  100%{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .files-count--tick{animation:none}
+}

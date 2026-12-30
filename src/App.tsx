@@ -31,7 +31,7 @@ import {
 import { apps, type App as ClientApp, type Link, type OS } from "./data";
 import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
-import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchRanksByScore, searchScore, shortFileName, slugify } from "./utils/catalog";
+import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, recommendedFirst, searchRanksByScore, searchScore, shortFileName, slugify } from "./utils/catalog";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
 
@@ -1637,7 +1637,9 @@ function Detail({
   // The query matches the name, the release version column, a link label, the format and the
   // short description. The release tag is included too, so a version the row shows is searchable.
   const matchesFile = (name: string, label = "", tag = "") => fileMatchesQuery(name, tag, label, fileQuery, t);
-  const visibleFiles = files.filter((file) => matchesFile(file.name, "", file.tag));
+  // The recommended row goes first in its tab; the rest of the rows keep the release order.
+  const orderedFiles = recommendedFirst(files, selectedOs);
+  const visibleFiles = orderedFiles.filter((file) => matchesFile(file.name, "", file.tag));
   const stores = storesFor(app, selectedOs);
   const directLinks = app.links.filter((link) => link.kind === "direct" && link.platform === platform);
   const visibleDirectLinks = directLinks.filter((link) => matchesFile(link.url, linkLabel(link, lang)));
@@ -1909,8 +1911,12 @@ function Detail({
                     <div className="download-label download-label--files">
                       <span>{t.filesLabel}</span>
                       {/* While the file search is active, say how many rows it kept, so the
-                          label matches the shortened list below it. */}
-                      <span>
+                          label matches the shortened list below it. The counter re-mounts on
+                          each change, so its small drop-in animation plays on every keystroke. */}
+                      <span
+                        key={fileTerm ? `${visibleFiles.length + visibleDirectLinks.length}/${files.length + directLinks.length}` : "all"}
+                        className={fileTerm ? "files-count files-count--tick" : "files-count"}
+                      >
                         {fileTerm
                           ? t.filesShown(visibleFiles.length + visibleDirectLinks.length, files.length + directLinks.length)
                           : files.length
