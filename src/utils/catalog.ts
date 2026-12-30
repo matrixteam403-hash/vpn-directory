@@ -313,6 +313,77 @@ export function isRecommendedFile(filename: string, os: OS, allFiles: { name: st
     const best = pickLowest(candidates.length ? candidates : stable, rank);
     return Boolean(best) && best === n;
   }
+  if (os === "linux") {
+    // Linux releases ship several package formats for two main architectures. A .deb package
+    // is the most common desktop install, then RPM, then AppImage; plain archives come last.
+    // A package with no architecture token (lantern-installer.deb, lantern-installer.rpm) is
+    // the portable fallback. The old rule stopped at the three desktop OSes above, so every
+    // Linux tab (23 apps) had no recommended row at all.
+    const isPackage = (name: string) => /\.(?:deb|rpm|appimage|pkg\.tar\.zst|apk)$/.test(name);
+    const isArchive = (name: string) => /\.(?:zip|7z|rar|tar\.(?:gz|xz|zst|bz2)|tgz|txz)$/.test(name);
+    const isArm = (name: string) => /arm64|aarch64/.test(name);
+    const isArm32 = (name: string) => /armhf|armhfp|armv7|arm32|armel/.test(name);
+    // Other 64-bit CPUs (LoongArch, RISC-V, MIPS, PowerPC) are not the x64 or arm64 build.
+    const isOtherArch = (name: string) => /loong|riscv|mips|ppc|s390/.test(name);
+    // "loong64" and "riscv64" contain "64", so drop them before looking for an x64 token.
+    // "v2rayN-linux-64.deb" and "dae-linux-x86_64.deb" both count as x64.
+    const hasX64 = (name: string) =>
+      /(?:x64|amd64|x86_64|(?:^|[^a-z0-9])64(?:[^a-z0-9]|$))/.test(
+        name.replace(/arm64|aarch64|loong64|riscv64/g, " "),
+      );
+    const is32 = (name: string) =>
+      isArm32(name) || /(?:^|[^a-z0-9])(?:32|86|386|x86)(?:[^a-z0-9]|$)/.test(name.replace(/x86_64/g, "x64"));
+    const rank = (name: string) => {
+      let score = 0;
+      if (isArchive(name)) score += 8;
+      if (/\.rpm$/.test(name)) score += 2;
+      if (/\.appimage$/.test(name)) score += 1;
+      if (/\.(?:apk|pkg\.tar\.zst)$/.test(name)) score += 2;
+      // Helper, legacy and microarchitecture builds lose to the plain package.
+      if (/(?:updater|core|fixed|compatible|avx|win7|legacy|go1\d\d|sse|standard)/.test(name)) score += 10;
+      if (/(?:^|[-_.])cli(?:[-_.]|$)/.test(name)) score += 1;
+      // A glibc build runs on the most distributions; musl and Android cross-builds lose.
+      if (/musl/.test(name)) score += 1;
+      if (/android/.test(name)) score += 10;
+      // x86-64-v2/v3 need a newer CPU than the baseline v1 build.
+      if (/[-_.]v[23](?:[-_.]|$)/.test(name)) score += 2;
+      return score;
+    };
+    const x64Packages = stable.filter((name) => isPackage(name) && !isArm(name) && !isOtherArch(name) && hasX64(name) && !is32(name));
+    if (x64Packages.length) return pickLowest(x64Packages, rank) === n;
+    const plainPackages = stable.filter((name) => isPackage(name) && !isArm(name) && !isOtherArch(name) && !hasX64(name) && !is32(name));
+    if (plainPackages.length) return pickLowest(plainPackages, rank) === n;
+    const armPackages = stable.filter((name) => isPackage(name) && isArm(name));
+    if (armPackages.length) return pickLowest(armPackages, rank) === n;
+    const x64Archives = stable.filter((name) => isArchive(name) && !isArm(name) && !isOtherArch(name) && hasX64(name) && !is32(name));
+    if (x64Archives.length) return pickLowest(x64Archives, rank) === n;
+    const plainArchives = stable.filter((name) => isArchive(name) && !isArm(name) && !isOtherArch(name) && !hasX64(name) && !is32(name));
+    if (plainArchives.length) return pickLowest(plainArchives, rank) === n;
+    const armArchives = stable.filter((name) => isArchive(name) && isArm(name));
+    return pickLowest(armArchives, rank) === n;
+  }
+  if (os === "openwrt") {
+    // OpenWrt releases list packages for many router CPUs plus a translation companion
+    // (luci-i18n-*). The old rule had no OpenWrt branch, so every OpenWrt tab (OpenClash,
+    // PassWall, Open-Box, sing-box) had no recommended row at all. Prefer the arch-neutral
+    // _all package, then x86_64, then aarch64; prefer the opkg .ipk package over the newer
+    // .apk package, and never recommend a translation package.
+    const rank = (name: string) => {
+      let score = 0;
+      if (name.endsWith(".apk")) score += 1;
+      if (/_all(?:\.|_|$)/.test(name)) score += 0;
+      else if (/x86_64|x64|amd64/.test(name)) score += 0.2;
+      else if (/aarch64|arm64/.test(name)) score += 0.4;
+      else score += 0.6;
+      if (/i18n/.test(name)) score += 10;
+      if (/(?:updater|fixed|compatible|go1\d\d)/.test(name)) score += 5;
+      // Prefer the package of the newest OpenWrt branch named in the file (23.05-24.10 over 22.03).
+      const branch = name.match(/(?:^|[-_])(\d{2}\.\d{2})(?=[-+_]|$)/);
+      if (branch) score -= Math.min(Number(branch[1]), 40) * 0.01;
+      return score;
+    };
+    return pickLowest(stable, rank) === n;
+  }
   return false;
 }
 // Put the recommended file on top of its OS tab, so the best download is the first row. Before
@@ -322,6 +393,24 @@ export function recommendedFirst<T extends { name: string }>(files: T[], os: OS)
   const index = files.findIndex((file) => isRecommendedFile(file.name, os, files));
   if (index <= 0) return files;
   return [files[index], ...files.slice(0, index), ...files.slice(index + 1)];
+}
+// An empty file search in one OS tab is not a dead end: the same term often matches files of
+// another tab of the same app (typing "deb" on the Windows tab of Hiddify). Return the other
+// tabs that have matches and how many, so the empty state can offer a one-click switch.
+export function otherTabMatches(
+  groups: { os: OS; files: { name: string; tag?: string }[] }[],
+  currentOs: OS,
+  query: string,
+  t: Strings,
+) {
+  if (!normalize(query.trim())) return [];
+  const found: { os: OS; count: number }[] = [];
+  for (const group of groups) {
+    if (group.os === currentOs) continue;
+    const count = group.files.filter((file) => fileMatchesQuery(file.name, file.tag || "", "", query, t)).length;
+    if (count > 0) found.push({ os: group.os, count });
+  }
+  return found;
 }
 export function fileDescription(filename: string, releaseTag: string, t: Strings) {
   const n = filename.toLowerCase();

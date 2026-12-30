@@ -31,7 +31,7 @@ import {
 import { apps, type App as ClientApp, type Link, type OS } from "./data";
 import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
-import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, recommendedFirst, searchRanksByScore, searchScore, shortFileName, slugify } from "./utils/catalog";
+import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, otherTabMatches, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, recommendedFirst, searchRanksByScore, searchScore, shortFileName, slugify } from "./utils/catalog";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
 
@@ -1629,8 +1629,15 @@ function Detail({
   const [fileQuery, setFileQuery] = useState("");
   // The file filter belongs to the OS tab it was typed in. Clearing it on tab switch stops a
   // stale query from filtering (or emptying) the new tab's list while its search box may not
-  // even be rendered there (tabs with two or fewer options hide the box).
+  // even be rendered there (tabs with two or fewer options hide the box). The one exception is
+  // the empty-state button that jumps to another tab with matches: it carries the same query.
+  const keepQueryRef = useRef<string | null>(null);
   useEffect(() => {
+    if (keepQueryRef.current !== null) {
+      setFileQuery(keepQueryRef.current);
+      keepQueryRef.current = null;
+      return;
+    }
     setFileQuery("");
   }, [selectedOs]);
   const fileTerm = normalize(fileQuery.trim());
@@ -1640,6 +1647,20 @@ function Detail({
   // The recommended row goes first in its tab; the rest of the rows keep the release order.
   const orderedFiles = recommendedFirst(files, selectedOs);
   const visibleFiles = orderedFiles.filter((file) => matchesFile(file.name, "", file.tag));
+  // When the filter hides every row in this tab, look for the same term in the other OS tabs.
+  const otherTabs = fileTerm
+    ? otherTabMatches(
+        osList.map((os) => ({
+          os,
+          files: appReleases.flatMap((release) =>
+            release.assets.filter((file) => file.platform === os).map((file) => ({ name: file.name, tag: release.tag })),
+          ),
+        })),
+        selectedOs,
+        fileQuery,
+        t,
+      )
+    : [];
   const stores = storesFor(app, selectedOs);
   const directLinks = app.links.filter((link) => link.kind === "direct" && link.platform === platform);
   const visibleDirectLinks = directLinks.filter((link) => matchesFile(link.url, linkLabel(link, lang)));
@@ -1924,7 +1945,7 @@ function Detail({
                             : t.filesFromSource}
                       </span>
                     </div>
-                    <div className="file-list">
+                    <div key={fileTerm ? `filter:${fileTerm}` : "all"} className={`file-list${fileTerm ? " file-list--live" : ""}`}>
                       {/* Direct downloads get the same treatment as release files: the anchor
                           wraps the row, the copy button stays a sibling (a <button> inside an <a>
                           is invalid nesting), and the long file name is shortened when it carries
@@ -1960,6 +1981,23 @@ function Detail({
                         <button type="button" onClick={() => setFileQuery("")}>
                           {t.clearSearch}
                         </button>
+                        {otherTabs.length > 0 && (
+                          <div className="download-search-jumps">
+                            {otherTabs.map((item) => (
+                              <button
+                                type="button"
+                                key={item.os}
+                                className="download-search-jump"
+                                onClick={() => {
+                                  keepQueryRef.current = fileQuery;
+                                  setSelectedOs(item.os);
+                                }}
+                              >
+                                {t.fileJumpToTab(osName(lang, item.os), item.count)}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
                     {files.length > 0 && (

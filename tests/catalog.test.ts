@@ -19,6 +19,7 @@ import {
   localeTags,
   normalize,
   normalizeOsHint,
+  otherTabMatches,
   pickDetailOs,
   recommendedFirst,
   searchRanksByScore,
@@ -314,7 +315,63 @@ test("recommendedFirst puts the recommended file on top and keeps the other rows
   assert.equal(recommendedFirst(ios, "ios"), ios);
 });
 
-test("every stable Windows and macOS release of the manifest offers a recommended file", () => {
+test("Linux and OpenWrt releases recommend one plain package for x64 and the newest branch", () => {
+  // Desktop Linux: a .deb beats RPM, AppImage and archives; x64 beats arm64; helper, CLI and
+  // microarchitecture builds lose. Before this, every Linux tab had no recommended row.
+  assert.equal(isRecommendedFile("Hiddify-Debian-x64.deb", "linux", hiddifyLinux), true);
+  assert.equal(isRecommendedFile("Hiddify-Linux-x64.AppImage", "linux", hiddifyLinux), false);
+  assert.equal(isRecommendedFile("Hiddify-rpm-x64.rpm", "linux", hiddifyLinux), false);
+  assert.equal(isRecommendedFile("Hiddify-Linux-x64.AppImage.tar.gz", "linux", hiddifyLinux), false);
+  assert.equal(isRecommendedFile("v2rayN-linux-64.deb", "linux", v2rayNLinux), true);
+  for (const name of ["v2rayN-linux-arm64.deb", "v2rayN-linux-loong64.deb", "v2rayN-linux-rhel-64.rpm", "v2rayN-linux-64.zip"]) {
+    assert.equal(isRecommendedFile(name, "linux", v2rayNLinux), false, name);
+  }
+  assert.equal(isRecommendedFile("FlClash-0.9.7-linux-amd64.deb", "linux", flclashLinux), true);
+  assert.equal(isRecommendedFile("FlClash-0.9.7-linux-amd64.AppImage", "linux", flclashLinux), false);
+  assert.equal(isRecommendedFile("FlClash-0.9.7-linux-arm64.deb", "linux", flclashLinux), false);
+  // x86-64-v2 and SSE builds need a newer CPU than the plain deb.
+  assert.equal(isRecommendedFile("dae-linux-x86_64.deb", "linux", daeLinux), true);
+  assert.equal(isRecommendedFile("dae-linux-x86_64_v2_sse.deb", "linux", daeLinux), false);
+  // A glibc archive beats the musl and Android cross-builds when the release has no package.
+  assert.equal(isRecommendedFile("shadowsocks-v1.25.0.x86_64-unknown-linux-gnu.tar.xz", "linux", shadowsocksLinux), true);
+  assert.equal(isRecommendedFile("shadowsocks-v1.25.0.x86_64-unknown-linux-musl.tar.xz", "linux", shadowsocksLinux), false);
+  assert.equal(isRecommendedFile("shadowsocks-v1.25.0.x86_64-linux-android.tar.xz", "linux", shadowsocksLinux), false);
+  // A package with no architecture token (Lantern) is the fallback when no x64 build exists.
+  assert.equal(isRecommendedFile("lantern-installer.deb", "linux", lanternLinux), true);
+  assert.equal(isRecommendedFile("lantern-installer-arm64.deb", "linux", lanternLinux), false);
+  // OpenWrt: the arch-neutral _all IPK wins, a translation package never does, and the newest
+  // named OpenWrt branch beats an older one.
+  assert.equal(isRecommendedFile("23.05-24.10_luci-app-passwall_26.12.26-r1_all.ipk", "openwrt", passwall), true);
+  assert.equal(isRecommendedFile("22.03-_luci-app-passwall_26.12.26_all.ipk", "openwrt", passwall), false);
+  assert.equal(isRecommendedFile("25.12+_luci-i18n-passwall-zh-cn-26.12.26.apk", "openwrt", passwall), false);
+  assert.equal(isRecommendedFile("luci-app-openclash_0.48.002_all.ipk", "openwrt", openclash), true);
+  assert.equal(isRecommendedFile("luci-app-openclash-0.48.002.apk", "openwrt", openclash), false);
+  assert.equal(isRecommendedFile("sing-box_1.14.11_openwrt_x86_64.ipk", "openwrt", singboxOpenwrt), true);
+  assert.equal(isRecommendedFile("sing-box_1.14.11_openwrt_aarch64_generic.ipk", "openwrt", singboxOpenwrt), false);
+  assert.equal(isRecommendedFile("open-box-v0.1.526-openwrt-x64.ipk", "openwrt", openbox), true);
+  assert.equal(isRecommendedFile("open-box-v0.1.526-openwrt-arm64.ipk", "openwrt", openbox), false);
+});
+
+test("an empty file filter points to the other tab that has the match", () => {
+  const groups = [
+    { os: "windows" as const, files: [{ name: "Hiddify-Windows-Setup-x64.exe", tag: "4.0.0" }] },
+    { os: "linux" as const, files: [{ name: "Hiddify-Debian-x64.deb", tag: "4.0.0" }, { name: "Hiddify-rpm-x64.rpm", tag: "4.0.0" }] },
+    { os: "macos" as const, files: [{ name: "Hiddify-MacOS-Installer.pkg", tag: "4.0.0" }] },
+  ];
+  // Typing "deb" on the Windows tab finds no row there, but the Linux tab has one.
+  assert.deepEqual(otherTabMatches(groups, "windows", "deb", dict.en), [{ os: "linux", count: 1 }]);
+  // The current tab is never suggested, and a term that matches nowhere returns no chips.
+  assert.deepEqual(otherTabMatches(groups, "linux", "deb", dict.en), []);
+  assert.deepEqual(otherTabMatches(groups, "windows", "zzz", dict.en), []);
+  assert.deepEqual(otherTabMatches(groups, "windows", "   ", dict.en), []);
+  // A version shared by other tabs is found too.
+  assert.deepEqual(otherTabMatches(groups, "windows", "4.0.0", dict.en), [
+    { os: "linux", count: 2 },
+    { os: "macos", count: 1 },
+  ]);
+});
+
+test("every stable Windows, macOS, Linux and OpenWrt release of the manifest offers a recommended file", () => {
   const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
     string,
     { tag: string; assets: { platform: string; name: string }[] }[]
@@ -323,7 +380,7 @@ test("every stable Windows and macOS release of the manifest offers a recommende
   let checked = 0;
   for (const [name, list] of Object.entries(releases)) {
     for (const release of list) {
-      for (const os of ["windows", "macos"] as const) {
+      for (const os of ["windows", "macos", "linux", "openwrt"] as const) {
         const files = release.assets.filter((file) => file.platform === os);
         if (!files.length || files.every((file) => preview.test(file.name.toLowerCase()))) continue;
         checked++;
@@ -354,6 +411,75 @@ const mihomo = [
   { name: "mihomo-windows-amd64-v1-go120-v1.19.35.zip" },
   { name: "mihomo-windows-amd64-v1-v1.19.35.zip" },
 ];
+const hiddifyLinux = [
+  { name: "Hiddify-Debian-x64.deb" },
+  { name: "Hiddify-Linux-x64.AppImage" },
+  { name: "Hiddify-Linux-x64.AppImage.tar.gz" },
+  { name: "Hiddify-rpm-x64.rpm" },
+  { name: "Hiddify-Debian-arm64.deb" },
+  { name: "Hiddify-Linux-arm64.AppImage" },
+];
+const v2rayNLinux = [
+  { name: "v2rayN-linux-arm64.deb" },
+  { name: "v2rayN-linux-arm64.zip" },
+  { name: "v2rayN-linux-rhel-arm64.rpm" },
+  { name: "v2rayN-linux-64.deb" },
+  { name: "v2rayN-linux-64.zip" },
+  { name: "v2rayN-linux-loong64.deb" },
+  { name: "v2rayN-linux-rhel-64.rpm" },
+  { name: "v2rayN-linux-rhel-loong64.rpm" },
+  { name: "v2rayN-linux-rhel-riscv64.rpm" },
+];
+const flclashLinux = [
+  { name: "FlClash-0.9.7-linux-amd64.AppImage" },
+  { name: "FlClash-0.9.7-linux-amd64.deb" },
+  { name: "FlClash-0.9.7-linux-amd64.rpm" },
+  { name: "FlClash-0.9.7-linux-arm64.AppImage" },
+  { name: "FlClash-0.9.7-linux-arm64.deb" },
+];
+const daeLinux = [
+  { name: "dae-linux-x86_64.deb" },
+  { name: "dae-linux-x86_64.pkg.tar.zst" },
+  { name: "dae-linux-x86_64.rpm" },
+  { name: "dae-linux-x86_64.tar.xz" },
+  { name: "dae-linux-x86_64_v2_sse.deb" },
+  { name: "dae-linux-x86_64_v2_sse.pkg.tar.zst" },
+];
+const shadowsocksLinux = [
+  { name: "shadowsocks-v1.25.0.x86_64-linux-android.tar.xz" },
+  { name: "shadowsocks-v1.25.0.x86_64-unknown-linux-gnu.tar.xz" },
+  { name: "shadowsocks-v1.25.0.x86_64-unknown-linux-musl.tar.xz" },
+  { name: "shadowsocks-v1.25.0.aarch64-unknown-linux-gnu.tar.xz" },
+];
+const lanternLinux = [
+  { name: "lantern-installer-arm64.deb" },
+  { name: "lantern-installer-arm64.pkg.tar.zst" },
+  { name: "lantern-installer-arm64.rpm" },
+  { name: "lantern-installer.deb" },
+  { name: "lantern-installer.pkg.tar.zst" },
+  { name: "lantern-installer.rpm" },
+];
+const passwall = [
+  { name: "22.03-_luci-app-passwall_26.12.26_all.ipk" },
+  { name: "22.03-_luci-i18n-passwall-zh-cn_26.12.26_all.ipk" },
+  { name: "23.05-24.10_luci-app-passwall_26.12.26-r1_all.ipk" },
+  { name: "23.05-24.10_luci-i18n-passwall-zh-cn_26.12.26_all.ipk" },
+  { name: "25.12+_luci-app-passwall-26.12.26-r1.apk" },
+  { name: "25.12+_luci-i18n-passwall-zh-cn-26.12.26.apk" },
+];
+const openclash = [{ name: "luci-app-openclash-0.48.002.apk" }, { name: "luci-app-openclash_0.48.002_all.ipk" }];
+const singboxOpenwrt = [
+  { name: "sing-box_1.14.11_openwrt_x86_64.apk" },
+  { name: "sing-box_1.14.11_openwrt_x86_64.ipk" },
+  { name: "sing-box_1.14.11_openwrt_aarch64_cortex-a53.ipk" },
+  { name: "sing-box_1.14.11_openwrt_aarch64_generic.ipk" },
+];
+const openbox = [
+  { name: "open-box-v0.1.526-openwrt-x64.apk" },
+  { name: "open-box-v0.1.526-openwrt-x64.ipk" },
+  { name: "open-box-v0.1.526-openwrt-arm64.apk" },
+  { name: "open-box-v0.1.526-openwrt-arm64.ipk" },
+];
 
 test("no release in the manifest recommends more than one file per OS", () => {
   const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
@@ -363,7 +489,7 @@ test("no release in the manifest recommends more than one file per OS", () => {
   let checked = 0;
   for (const [name, list] of Object.entries(releases)) {
     for (const release of list) {
-      for (const os of ["android", "windows", "macos"] as const) {
+      for (const os of ["android", "windows", "macos", "linux", "openwrt"] as const) {
         const files = release.assets.filter((file) => file.platform === os);
         const recommended = files.filter((file) => isRecommendedFile(file.name, os, files));
         assert.ok(recommended.length <= 1, `${name} ${release.tag} ${os}: ${recommended.map((f) => f.name).join(", ")}`);

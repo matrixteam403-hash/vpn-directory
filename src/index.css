@@ -1460,6 +1460,28 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
   .files-count--tick{animation:none}
 }
 
+/* ── Round 52: filtered file rows drop in with a short stagger, and the jump chip leads to the tab that has the file ── */
+.file-list--live .file-row{animation:fileFilterIn .28s var(--ease-out) both}
+.file-list--live .file-row:nth-child(2){animation-delay:.04s}
+.file-list--live .file-row:nth-child(3){animation-delay:.08s}
+.file-list--live .file-row:nth-child(4){animation-delay:.12s}
+.file-list--live .file-row:nth-child(5){animation-delay:.16s}
+.file-list--live .file-row:nth-child(6){animation-delay:.2s}
+.file-list--live .file-row:nth-child(n+7){animation-delay:.24s}
+@keyframes fileFilterIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+/* The recommended-row sheen plays once when the tab opens; while typing a filter it would
+   replay on every keystroke, so keep it off during a live filter. */
+.file-list--live .file-row--recommended::after{animation:none;content:none}
+.download-search-jumps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;margin-top:4px}
+.download-search-empty .download-search-jump{display:inline-flex;align-items:center;width:auto;height:auto;min-height:34px;margin-inline-start:0;padding:7px 12px;border-radius:999px;border:1px solid #2f6b45;background:#16241c;color:#86efac;font-size:12px;font-weight:700;cursor:pointer;transition:background var(--dur-fast),transform var(--dur-fast)}
+.download-search-empty .download-search-jump:hover{border-color:#2f6b45;background:#1c3024}
+.download-search-empty .download-search-jump:active{transform:scale(.97)}
+.download-search-empty .download-search-jump:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  .file-list--live .file-row{animation:none}
+  .download-search-jump{transition:none}
+}
+
 /* ============================================================
    Design pass 2026-12-29: fewer frames, edge-to-edge mobile.
    Outline borders that only boxed a surface are dropped; tone
