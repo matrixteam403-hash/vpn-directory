@@ -31,7 +31,7 @@ import {
 import { apps, type App as ClientApp, type Link, type OS } from "./data";
 import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
-import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, searchScore, shortFileName, slugify } from "./utils/catalog";
+import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, recommendedFirst, searchRanksByScore, searchScore, shortFileName, slugify } from "./utils/catalog";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
 
@@ -178,6 +178,15 @@ const defaultFilters: CatalogFilters = {
   sourceFilter: "all",
   sort: "default",
 };
+
+function sortModeLabel(sort: SortMode, t: Strings) {
+  if (sort === "name") return t.sortName;
+  if (sort === "platforms") return t.sortPlatforms;
+  if (sort === "direct") return t.sortDirect;
+  if (sort === "starred") return t.sortStarred;
+  if (sort === "recent") return t.sortRecent;
+  return t.sortDefault;
+}
 
 const FAVORITES_KEY = "matrix-vpn-favorites";
 function readFavorites(): string[] {
@@ -669,16 +678,20 @@ function Home({
     return () => window.removeEventListener("keydown", onKey);
   }, [query, setFilters]);
 
-  const results = useMemo(() => {
+  // The catalog filter as one function. The empty state calls it again with one filter skipped,
+  // so it can tell the visitor which single filter hides the results for the typed search.
+  const filterApps = (skip?: "os" | "cat" | "source") => {
     const term = normalize(query);
-    const matches = apps.filter((app) => {
-      if (sourceFilter === "favorites" && !favorites.includes(app.name)) return false;
-      if (os !== "all" && !app.os.includes(os)) return false;
-      if (cat !== "all" && app.cat !== cat) return false;
-      if (sourceFilter === "play" && !app.links.some((l) => l.kind === "play")) return false;
-      if (sourceFilter === "appstore" && !app.links.some((l) => l.kind === "appstore")) return false;
-      if (sourceFilter === "github-files" && !hasReleaseFiles(app.name)) return false;
-      if (sourceFilter === "fresh" && !isFresh(app.name)) return false;
+    return apps.filter((app) => {
+      if (skip !== "source") {
+        if (sourceFilter === "favorites" && !favorites.includes(app.name)) return false;
+        if (sourceFilter === "play" && !app.links.some((l) => l.kind === "play")) return false;
+        if (sourceFilter === "appstore" && !app.links.some((l) => l.kind === "appstore")) return false;
+        if (sourceFilter === "github-files" && !hasReleaseFiles(app.name)) return false;
+        if (sourceFilter === "fresh" && !isFresh(app.name)) return false;
+      }
+      if (skip !== "os" && os !== "all" && !app.os.includes(os)) return false;
+      if (skip !== "cat" && cat !== "all" && app.cat !== cat) return false;
       if (!term) return true;
       const haystack = normalize(
         [
@@ -701,8 +714,14 @@ function Home({
       const tokens = term.split(" ").filter((token) => token.length >= 3);
       return tokens.length > 0 && tokens.every((token) => isNearToken(token, haystack));
     });
-    if (term && (sort === "default" || sort === "name")) {
-      // With a search term, rank by match quality first so the closest app is on top.
+  };
+
+  const results = useMemo(() => {
+    const term = normalize(query);
+    const matches = filterApps();
+    if (term && searchRanksByScore(sort)) {
+      // With a search term, rank by match quality first so the closest app is on top. Any explicit
+      // sort the visitor picked (A-Z, newest, ...) still wins while the search box has text.
       return [...matches].sort((a, b) => searchScore(b, term) - searchScore(a, term) || a.name.localeCompare(b.name));
     }
     if (sort === "name") return [...matches].sort((a, b) => a.name.localeCompare(b.name));
@@ -739,6 +758,27 @@ function Home({
     return [...new Set(names)].slice(0, 3);
   }, [query, results]);
 
+  // A search with extra filters can find nothing while the same search alone finds apps. Name the
+  // single filter whose removal brings results back, so the visitor keeps the typed query, the
+  // sort order and the starred list instead of clearing every filter and typing again.
+  const relaxOptions = useMemo(() => {
+    const options: { key: "os" | "cat" | "source"; label: string; count: number }[] = [];
+    if (results.length || !query.trim()) return options;
+    if (os !== "all") {
+      const count = filterApps("os").length;
+      if (count) options.push({ key: "os", label: t.emptyRelaxOs, count });
+    }
+    if (cat !== "all") {
+      const count = filterApps("cat").length;
+      if (count) options.push({ key: "cat", label: t.emptyRelaxCat, count });
+    }
+    if (sourceFilter !== "all") {
+      const count = filterApps("source").length;
+      if (count) options.push({ key: "source", label: t.emptyRelaxSource, count });
+    }
+    return options;
+  }, [results, query, os, cat, sourceFilter, lang, t, favorites]);
+
   const counts = useMemo(
     () =>
       Object.fromEntries(osOrder.map((item) => [item, apps.filter((app) => app.os.includes(item)).length])) as Record<
@@ -771,9 +811,9 @@ function Home({
 
   // A space-only query is "no query": it must not count as an active filter or draw a «» chip.
   const active = os !== "all" || cat !== "all" || sourceFilter !== "all" || query.trim() !== "" || sort !== "default";
-  // The chip row holds only one-click-removable filters. A sort-only state must not render an
-  // empty group: that leaves a phantom 16px gap and an ARIA group with nothing in it.
-  const hasFilterChips = os !== "all" || cat !== "all" || sourceFilter !== "all" || query.trim() !== "";
+  // The chip row holds only one-click-removable filters, including a non-default sort order, so it
+  // never renders an empty group or a phantom gap.
+  const hasFilterChips = os !== "all" || cat !== "all" || sourceFilter !== "all" || query.trim() !== "" || sort !== "default";
   const clear = () => setFilters(defaultFilters);
 
   const quickSelectOs = (targetOs: OS) => {
@@ -1101,6 +1141,11 @@ function Home({
                   {t.fQuery} «{query.trim()}» <X size={12} aria-hidden="true" />
                 </button>
               )}
+              {sort !== "default" && (
+                <button type="button" style={{ animationDelay: "200ms" }} aria-label={t.removeFilter(sortModeLabel(sort, t))} onClick={() => setSort("default")}>
+                  {t.fSort} {sortModeLabel(sort, t)} <X size={12} aria-hidden="true" />
+                </button>
+              )}
             </div>
           )}
 
@@ -1131,6 +1176,26 @@ function Home({
                 <p className="empty-query" dir="auto">
                   {t.emptyFor} <strong>«{query.trim()}»</strong>
                 </p>
+              )}
+              {relaxOptions.length > 0 && (
+                <div className="empty-suggestions empty-suggestions--relax">
+                  <span className="empty-suggestions-label">{t.emptyRelaxHint}</span>
+                  {relaxOptions.map((option, index) => (
+                    <button
+                      type="button"
+                      key={option.key}
+                      className="empty-chip empty-chip--relax"
+                      style={{ animationDelay: `${index * 45}ms` }}
+                      onClick={() => {
+                        if (option.key === "os") setOs("all");
+                        else if (option.key === "cat") setCat("all");
+                        else setSourceFilter("all");
+                      }}
+                    >
+                      {option.label} <small>{num(option.count, lang)}</small>
+                    </button>
+                  ))}
+                </div>
               )}
               {nearbyTerms.length > 0 && (
                 <div className="empty-suggestions empty-suggestions--near">
@@ -1572,7 +1637,9 @@ function Detail({
   // The query matches the name, the release version column, a link label, the format and the
   // short description. The release tag is included too, so a version the row shows is searchable.
   const matchesFile = (name: string, label = "", tag = "") => fileMatchesQuery(name, tag, label, fileQuery, t);
-  const visibleFiles = files.filter((file) => matchesFile(file.name, "", file.tag));
+  // The recommended row goes first in its tab; the rest of the rows keep the release order.
+  const orderedFiles = recommendedFirst(files, selectedOs);
+  const visibleFiles = orderedFiles.filter((file) => matchesFile(file.name, "", file.tag));
   const stores = storesFor(app, selectedOs);
   const directLinks = app.links.filter((link) => link.kind === "direct" && link.platform === platform);
   const visibleDirectLinks = directLinks.filter((link) => matchesFile(link.url, linkLabel(link, lang)));
@@ -1730,7 +1797,7 @@ function Detail({
                 <Star size={15} aria-hidden="true" fill={starred ? "currentColor" : "none"} />
                 {starred ? t.unstarApp(app.name) : t.starApp(app.name)}
               </button>
-              <button className="copy-link" type="button" onClick={onCopy} data-allow-copy>
+              <button className={`copy-link${copied ? " copy-link--done" : ""}`} type="button" onClick={onCopy} data-allow-copy>
                 {copied ? <Check size={15} /> : <Copy size={15} />}
                 {copied ? t.copied : t.copyLink}
               </button>
@@ -1844,8 +1911,12 @@ function Detail({
                     <div className="download-label download-label--files">
                       <span>{t.filesLabel}</span>
                       {/* While the file search is active, say how many rows it kept, so the
-                          label matches the shortened list below it. */}
-                      <span>
+                          label matches the shortened list below it. The counter re-mounts on
+                          each change, so its small drop-in animation plays on every keystroke. */}
+                      <span
+                        key={fileTerm ? `${visibleFiles.length + visibleDirectLinks.length}/${files.length + directLinks.length}` : "all"}
+                        className={fileTerm ? "files-count files-count--tick" : "files-count"}
+                      >
                         {fileTerm
                           ? t.filesShown(visibleFiles.length + visibleDirectLinks.length, files.length + directLinks.length)
                           : files.length

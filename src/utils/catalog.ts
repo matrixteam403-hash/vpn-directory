@@ -132,6 +132,14 @@ export function searchScore(app: ClientApp, term: string) {
   return 1;
 }
 
+export type CatalogSortMode = "default" | "name" | "platforms" | "direct" | "starred" | "recent";
+// A search term ranks results by match quality only in the default sort. Any explicit sort the
+// visitor picked (for example A-Z) must win while the search box has text; before this, the A-Z
+// option was ignored during a search and the results stayed in match-score order.
+export function searchRanksByScore(sort: CatalogSortMode) {
+  return sort === "default";
+}
+
 // The tab an app page opens on. A shared or bookmarked `?os=` wins when the app really renders
 // that tab; otherwise the visitor's own OS is used, then the OpenWrt tab for a Linux visitor on
 // an app with no Linux tab (OpenWrt packages are built and flashed from a Linux desktop), then
@@ -155,7 +163,8 @@ export function shortFileName(filename: string) {
   // "NekoBox-1.4.2-x86_64.apk" became "64.apk" and "Clash.Verge-2.6.0-1.x86_64.rpm" became "64.rpm".
   // Folders like "Happ_beta.apk" also kept their full name now, because "beta" is not a version.
   const base = filename
-    .replace(/^[^_]+_\d+(?:\.\d+)*_/, "")
+    // "(?<!x86)" keeps "dae-linux-x86_64_v2_sse.deb" whole: "_64_" there is the architecture, not a version.
+    .replace(/^[^_]+(?<!x86)_\d+(?:\.\d+)*_/, "")
     .replace(/^\d+(?:\.\d+)*_/, "");
   return base.length >= 6 && base.length < filename.length ? base : filename;
 }
@@ -198,9 +207,30 @@ export function isChecksumFile(filename: string) {
   // and the same with .txt); without it the most common checksum file name is not recognized.
   return /(?:sha(?:1|256|512)(?:sums?)?|md5(?:sums?)?|checksums?|sig|asc)(?:\.(?:txt|sum|json))?$/i.test(filename.trim());
 }
+const PREVIEW_NAME = /(?:beta|alpha|nightly|unsigned|(?:^|[-_. ])rc(?:[-_.0-9]|$))/;
+// Pick one name from the candidates: the lowest priority score wins, and a tie goes to the first
+// file in the release, so the same file is recommended on every render.
+function pickLowest(candidates: string[], score: (name: string) => number) {
+  let best = "";
+  let bestScore = Infinity;
+  for (const name of candidates) {
+    const value = score(name);
+    if (value < bestScore) {
+      best = name;
+      bestScore = value;
+    }
+  }
+  return best;
+}
+// A release can list several archive builds of the same app in one OS tab, so every OS must pick
+// exactly one recommended row. Before this, Windows tagged every x64 installer (Clash Party
+// showed four recommended rows, Hiddify showed both an EXE and an MSIX, Hysteria showed an AVX
+// and a plain build) and macOS tagged every universal/arm64 file (Karing showed a DMG and a PKG,
+// Clash Party showed a Catalina and a macOS PKG, sing-box showed a PKG and a tar.gz).
 export function isRecommendedFile(filename: string, os: OS, allFiles: { name: string }[]) {
   const n = filename.toLowerCase();
-  if (/(?:beta|alpha|nightly|unsigned|(?:^|[-_. ])rc(?:[-_.0-9]|$))/.test(n)) return false;
+  if (PREVIEW_NAME.test(n)) return false;
+  const stable = allFiles.map((f) => f.name.toLowerCase()).filter((name) => !PREVIEW_NAME.test(name));
   if (os === "android") {
     // A plain APK has no architecture token: one build that runs on every phone. Releases like
     // Happ (Happ.apk) and Lantern (lantern-installer.apk) ship only that file, so the old rule
@@ -210,9 +240,6 @@ export function isRecommendedFile(filename: string, os: OS, allFiles: { name: st
     const isArm64 = (name: string) => name.includes("arm64") || name.includes("aarch64");
     // Bettbox ships both "android-universal.apk" and "android-standard-universal.apk", so the
     // old universal test tagged two rows at once. Only the first build of each kind wins.
-    const stable = allFiles
-      .map((f) => f.name.toLowerCase())
-      .filter((name) => !/(?:beta|alpha|nightly|unsigned|(?:^|[-_. ])rc(?:[-_.0-9]|$))/.test(name));
     const firstUniversal = stable.find((name) => name.includes("universal"));
     if (firstUniversal) return firstUniversal === n;
     const firstArm64 = stable.find(isArm64);
@@ -225,27 +252,76 @@ export function isRecommendedFile(filename: string, os: OS, allFiles: { name: st
     // A release often ships an ARM64 installer next to the x64 one. The old check took any
     // "64" in the name, so "...-arm64-setup.exe" also got the recommended badge and a Windows
     // x64 user saw several "recommended" rows, one of them for the wrong processor. Now an x64
-    // installer wins and ARM64 is only recommended when the release has no x64 installer.
+    // installer wins and ARM64 is only recommended when the release has no x64 build at all.
     const isInstaller = (name: string) => name.endsWith(".exe") || name.endsWith(".msi") || name.endsWith(".msix");
+    const isArchive = (name: string) => /\.(?:zip|7z|rar|tar\.gz)$/.test(name);
     const isArm = (name: string) => /arm64|aarch64/.test(name);
-    const isX64 = (name: string) =>
-      isInstaller(name) && !isArm(name) && (name.includes("x64") || name.includes("win64") || name.includes("amd64") || name.includes("64"));
-    if (isX64(n)) return true;
-    if (allFiles.some((f) => isX64(f.name.toLowerCase()))) return false;
-    return isInstaller(n) && (n.includes("64") || n.includes("x86_64"));
+    const has64 = (name: string) =>
+      name.includes("x64") || name.includes("win64") || name.includes("amd64") || name.includes("64");
+    // 32-bit builds are never recommended while a 64-bit build exists: "-86-", "-32.", "-386.".
+    // "x86_64" / "x86-64" is 64-bit: drop it first, or "shadowsocks-v1.25.0.x86_64-pc-windows-msvc.zip"
+    // reads as a 32-bit build and the release gets no recommended row.
+    const is32 = (name: string) =>
+      /(?:^|[^a-z0-9])(?:32|86|386|x86)(?:[^a-z0-9]|$)/.test(name.replace(/x86[_-]64/g, "x64"));
+    // Helper builds, legacy builds, Go-version variants and MSIX lose to the plain build.
+    const rank = (name: string) => {
+      let score = 0;
+      if (/(?:updater|core|fixed|compatible|avx|win7|legacy|go1\d\d)/.test(name)) score += 10;
+      // Rust releases ship a MinGW (-gnu) and an MSVC build of the same app; MSVC is the native one.
+      if (/[-_.]gnu(?:[-_.]|$)/.test(name)) score += 1;
+      if (name.endsWith(".msix")) score += 4;
+      else if (name.endsWith(".msi")) score += 2;
+      return score;
+    };
+    // Tiers, best first: x64 installer, plain installer without an architecture token, x64
+    // archive, ARM64 installer, ARM64 archive, plain archive. The old rule stopped after the
+    // installers, so a release that ships only ZIP/7z builds (v2rayN, Xray-core, Mihomo, Nekoray,
+    // GUI.for.SingBox, GUI.for.Clash, Netch, GoodbyeDPI, Shadowsocks) or an installer without an
+    // architecture token (lantern-installer.exe, Throne-windows-universal-installer.exe) showed
+    // no recommended row in its Windows tab at all. An x64 archive beats an ARM64 installer so
+    // an x64 user is never sent to a build for the wrong processor.
+    const x64Installers = stable.filter((name) => isInstaller(name) && !isArm(name) && has64(name));
+    if (x64Installers.length) return pickLowest(x64Installers, rank) === n;
+    const plainInstallers = stable.filter((name) => isInstaller(name) && !isArm(name) && !has64(name) && !is32(name));
+    if (plainInstallers.length) return pickLowest(plainInstallers, rank) === n;
+    const x64Archives = stable.filter((name) => isArchive(name) && !isArm(name) && has64(name) && !is32(name));
+    if (x64Archives.length) return pickLowest(x64Archives, rank) === n;
+    const armInstallers = stable.filter((name) => isInstaller(name) && isArm(name));
+    if (armInstallers.length) return pickLowest(armInstallers, rank) === n;
+    const armArchives = stable.filter((name) => isArchive(name) && isArm(name));
+    if (armArchives.length) return pickLowest(armArchives, rank) === n;
+    const plainArchives = stable.filter((name) => isArchive(name) && !is32(name));
+    return pickLowest(plainArchives, rank) === n;
   }
   if (os === "macos") {
     // When the release names an architecture, recommend that build. When it does not (an
-    // installer-only release like Hiddify-MacOS-Installer.pkg), fall back to the native .pkg
-    // so the macOS panel is not left with no recommended row at all.
-    const hasExplicitArch = allFiles.some((f) => {
-      const m = f.name.toLowerCase();
-      return m.includes("universal") || m.includes("arm64") || m.includes("aarch64");
-    });
-    if (hasExplicitArch) return n.includes("universal") || n.includes("arm64") || n.includes("aarch64");
-    return n.endsWith(".pkg");
+    // installer-only release like Hiddify-MacOS-Installer.pkg or lantern-installer.dmg), fall
+    // back to the native installer (.dmg or .pkg) so the macOS panel is not left with no
+    // recommended row at all; a release with only archives still recommends its first archive.
+    const hasExplicitArch = stable.some((name) => /universal|arm64|aarch64/.test(name));
+    const native = stable.filter((name) => name.endsWith(".dmg") || name.endsWith(".pkg"));
+    const candidates = hasExplicitArch ? stable.filter((name) => /universal|arm64|aarch64/.test(name)) : native;
+    // A DMG beats its PKG twin, a PKG beats an archive (.zip/.tar.gz), and a plain build beats a
+    // legacy or fixed variant.
+    const rank = (name: string) => {
+      let score = 0;
+      if (/\.(?:zip|tar\.gz|tgz|7z|zst)$/.test(name)) score += 8;
+      if (name.endsWith(".pkg")) score += 2;
+      if (/(?:standard|compatible|catalina|legacy|fixed)/.test(name)) score += 5;
+      return score;
+    };
+    const best = pickLowest(candidates.length ? candidates : stable, rank);
+    return Boolean(best) && best === n;
   }
   return false;
+}
+// Put the recommended file on top of its OS tab, so the best download is the first row. Before
+// this the row with the «recommended» badge could sit deep in a long release list (v2rayN row 3,
+// Mihomo row 12) and on a phone it stayed below the fold. The other rows keep their order.
+export function recommendedFirst<T extends { name: string }>(files: T[], os: OS): T[] {
+  const index = files.findIndex((file) => isRecommendedFile(file.name, os, files));
+  if (index <= 0) return files;
+  return [files[index], ...files.slice(0, index), ...files.slice(index + 1)];
 }
 export function fileDescription(filename: string, releaseTag: string, t: Strings) {
   const n = filename.toLowerCase();

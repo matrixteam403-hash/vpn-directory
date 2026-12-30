@@ -1415,7 +1415,71 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
 @keyframes copyPop{0%{transform:scale(.78)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .file-copy-btn--done{color:#4ade80;border-color:#28ab58;background:#1d2a22;animation:copyPop .26s var(--ease-out)}
 
-/* ── Round 47: Windows High Contrast / forced-colors support ── */
+/* ── Round 49: the page-link copy button pops with a fading green ring and a bouncing check ── */
+@keyframes linkCopied{
+  0%{transform:scale(.94);box-shadow:0 0 0 0 rgba(34,197,94,.5)}
+  55%{transform:scale(1.04);box-shadow:0 0 0 4px rgba(34,197,94,.22)}
+  100%{transform:scale(1);box-shadow:0 0 0 8px rgba(34,197,94,0)}
+}
+@keyframes copyCheckPop{0%{transform:scale(.35) rotate(-20deg);opacity:.25}60%{transform:scale(1.2) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+.copy-link--done{color:#4ade80;border-color:#22c55e;background:#1c2a21;animation:linkCopied .42s var(--ease-out)}
+.copy-link--done svg{animation:copyCheckPop .36s var(--ease-out)}
+@media (prefers-reduced-motion:reduce){
+  .copy-link--done,.copy-link--done svg{animation:none}
+}
+
+/* ── Round 50: the single recommended file row sweeps a soft green sheen when its tab opens ── */
+.file-row{position:relative}
+.file-row--recommended::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(105deg,transparent 38%,rgba(74,222,128,.13) 47%,rgba(74,222,128,.26) 50%,rgba(74,222,128,.13) 53%,transparent 62%);
+  background-size:260% 100%;background-repeat:no-repeat;
+  animation:recSweep 1.25s .2s var(--ease-out) both;
+}
+@keyframes recSweep{
+  0%{background-position:180% 0;opacity:1}
+  70%{opacity:1}
+  100%{background-position:-80% 0;opacity:0}
+}
+/* Empty-state chips that remove one filter enter with a short stagger. */
+.empty-suggestions--relax .empty-chip{animation:chip-in .26s var(--ease-out) both}
+.empty-chip small{color:#86efac;font-size:10.5px;font-weight:700;margin-inline-start:2px}
+@media (prefers-reduced-motion:reduce){
+  .file-row--recommended::after{animation:none;opacity:0;content:none}
+  .empty-suggestions--relax .empty-chip{animation:none}
+}
+
+/* ── Round 51: the file-search counter drops in with a green flash on every keystroke ── */
+.files-count{display:inline-block}
+.files-count--tick{animation:filesCountIn .28s var(--ease-out) both}
+@keyframes filesCountIn{
+  0%{opacity:0;transform:translateY(-5px);color:#86efac}
+  100%{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .files-count--tick{animation:none}
+}
+
+/* ============================================================
+   Design pass 2026-12-29: fewer frames, edge-to-edge mobile.
+   Outline borders that only boxed a surface are dropped; tone
+   separates surfaces, and hover/focus keep the green ring.
+   ============================================================ */
+.hero{border:0}
+.alert{border:0;background:linear-gradient(135deg,#221d12,#1a1813)}
+.intro-card{border-color:transparent;background:#16181b}
+.app-card{border-color:transparent}
+.app-card:hover,.app-card:focus-within{border-color:#2f6b45}
+.search-box,.sort-box{border-color:transparent;background:#1a1c20}
+.search-box:focus-within,.sort-box:focus-within{border-color:#2f6b45;box-shadow:0 0 0 3px rgba(74,222,128,.14)}
+.card-bottom{border-top-color:rgba(255,255,255,.05)}
+.site-header{border-bottom-color:rgba(255,255,255,.05)}
+@media (max-width:650px){
+  .hero.shell{width:100%;margin-inline:0;border-radius:0;box-shadow:none}
+  .alert{border-radius:12px}
+}
+
+/* ── Windows High Contrast / forced-colors support ── */
 @media (forced-colors: active){
   .app-card,.card-star,.star-toggle,.file-copy-btn,button,input,select{border:1px solid CanvasText}
   button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible,.app-card:focus-visible,.download-content:focus-visible{outline:3px solid Highlight;outline-offset:2px}
