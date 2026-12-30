@@ -222,6 +222,63 @@ test("an Android release with only a plain APK still gets one recommended row", 
   assert.equal(isRecommendedFile("shadowsocks-5.3.5-nightly.apk", "android", [{ name: "shadowsocks-5.3.5-nightly.apk" }]), false);
 });
 
+test("Windows and macOS recommend the plain build when a release lists several", () => {
+  // Clash Party shipped four x64 installers and Nyanpasu three: only the plain setup is recommended.
+  const party = [
+    { name: "clash-party-win7-2.0.5-x64-setup.exe" },
+    { name: "clash-party-windows-2.0.5-x64-setup.exe" },
+    { name: "mihomo-party-win7-2.0.5-x64-setup.exe" },
+    { name: "mihomo-party-windows-2.0.5-x64-setup.exe" },
+  ];
+  assert.equal(isRecommendedFile("clash-party-windows-2.0.5-x64-setup.exe", "windows", party), true);
+  for (const file of party.filter((f) => f.name !== "clash-party-windows-2.0.5-x64-setup.exe")) {
+    assert.equal(isRecommendedFile(file.name, "windows", party), false, file.name);
+  }
+  const nyanpasu = [
+    { name: "Clash.Nyanpasu_2.0.1_fixed-webview-x64-setup.exe" },
+    { name: "Clash.Nyanpasu_2.0.1_x64-setup.exe" },
+    { name: "Clash.Nyanpasu_2.0.1_x64-updater.exe" },
+  ];
+  assert.equal(isRecommendedFile("Clash.Nyanpasu_2.0.1_x64-setup.exe", "windows", nyanpasu), true);
+  // An EXE beats an MSIX of the same build (Hiddify) and a plain build beats an AVX one (Hysteria).
+  const hiddifyWin = [{ name: "Hiddify-Windows-Setup-x64.exe" }, { name: "Hiddify-Windows-Setup-x64.Msix" }];
+  assert.equal(isRecommendedFile("Hiddify-Windows-Setup-x64.exe", "windows", hiddifyWin), true);
+  assert.equal(isRecommendedFile("Hiddify-Windows-Setup-x64.Msix", "windows", hiddifyWin), false);
+  const hysteria = [{ name: "hysteria-windows-amd64-avx.exe" }, { name: "hysteria-windows-amd64.exe" }];
+  assert.equal(isRecommendedFile("hysteria-windows-amd64.exe", "windows", hysteria), true);
+  assert.equal(isRecommendedFile("hysteria-windows-amd64-avx.exe", "windows", hysteria), false);
+  // macOS: a DMG beats its PKG twin (Karing), a PKG beats a tar.gz (sing-box), and a plain build
+  // beats a legacy or standard variant.
+  const karing = [{ name: "karing_1.2.28.3100_macos_universal.pkg" }, { name: "karing_1.2.28.3100_macos_universal.dmg" }];
+  assert.equal(isRecommendedFile("karing_1.2.28.3100_macos_universal.dmg", "macos", karing), true);
+  assert.equal(isRecommendedFile("karing_1.2.28.3100_macos_universal.pkg", "macos", karing), false);
+  const singbox = [{ name: "SFM-1.14.9-Universal.pkg" }, { name: "sing-box-1.14.9-darwin-arm64.tar.gz" }];
+  assert.equal(isRecommendedFile("SFM-1.14.9-Universal.pkg", "macos", singbox), true);
+  assert.equal(isRecommendedFile("sing-box-1.14.9-darwin-arm64.tar.gz", "macos", singbox), false);
+  const bettbox = [{ name: "Bettbox-1.20.4-macos-arm64-standard.dmg" }, { name: "Bettbox-1.20.4-macos-arm64.dmg" }];
+  assert.equal(isRecommendedFile("Bettbox-1.20.4-macos-arm64.dmg", "macos", bettbox), true);
+  assert.equal(isRecommendedFile("Bettbox-1.20.4-macos-arm64-standard.dmg", "macos", bettbox), false);
+});
+
+test("no release in the manifest recommends more than one file per OS", () => {
+  const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
+    string,
+    { tag: string; assets: { platform: string; name: string }[] }[]
+  >;
+  let checked = 0;
+  for (const [name, list] of Object.entries(releases)) {
+    for (const release of list) {
+      for (const os of ["android", "windows", "macos"] as const) {
+        const files = release.assets.filter((file) => file.platform === os);
+        const recommended = files.filter((file) => isRecommendedFile(file.name, os, files));
+        assert.ok(recommended.length <= 1, `${name} ${release.tag} ${os}: ${recommended.map((f) => f.name).join(", ")}`);
+        checked += files.length;
+      }
+    }
+  }
+  assert.ok(checked > 0, "the manifest must have release assets to check");
+});
+
 test("every stable Android release of the manifest offers a recommended file", () => {
   const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
     string,

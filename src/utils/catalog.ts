@@ -206,9 +206,30 @@ export function isChecksumFile(filename: string) {
   // and the same with .txt); without it the most common checksum file name is not recognized.
   return /(?:sha(?:1|256|512)(?:sums?)?|md5(?:sums?)?|checksums?|sig|asc)(?:\.(?:txt|sum|json))?$/i.test(filename.trim());
 }
+const PREVIEW_NAME = /(?:beta|alpha|nightly|unsigned|(?:^|[-_. ])rc(?:[-_.0-9]|$))/;
+// Pick one name from the candidates: the lowest priority score wins, and a tie goes to the first
+// file in the release, so the same file is recommended on every render.
+function pickLowest(candidates: string[], score: (name: string) => number) {
+  let best = "";
+  let bestScore = Infinity;
+  for (const name of candidates) {
+    const value = score(name);
+    if (value < bestScore) {
+      best = name;
+      bestScore = value;
+    }
+  }
+  return best;
+}
+// A release can list several archive builds of the same app in one OS tab, so every OS must pick
+// exactly one recommended row. Before this, Windows tagged every x64 installer (Clash Party
+// showed four recommended rows, Hiddify showed both an EXE and an MSIX, Hysteria showed an AVX
+// and a plain build) and macOS tagged every universal/arm64 file (Karing showed a DMG and a PKG,
+// Clash Party showed a Catalina and a macOS PKG, sing-box showed a PKG and a tar.gz).
 export function isRecommendedFile(filename: string, os: OS, allFiles: { name: string }[]) {
   const n = filename.toLowerCase();
-  if (/(?:beta|alpha|nightly|unsigned|(?:^|[-_. ])rc(?:[-_.0-9]|$))/.test(n)) return false;
+  if (PREVIEW_NAME.test(n)) return false;
+  const stable = allFiles.map((f) => f.name.toLowerCase()).filter((name) => !PREVIEW_NAME.test(name));
   if (os === "android") {
     // A plain APK has no architecture token: one build that runs on every phone. Releases like
     // Happ (Happ.apk) and Lantern (lantern-installer.apk) ship only that file, so the old rule
@@ -218,9 +239,6 @@ export function isRecommendedFile(filename: string, os: OS, allFiles: { name: st
     const isArm64 = (name: string) => name.includes("arm64") || name.includes("aarch64");
     // Bettbox ships both "android-universal.apk" and "android-standard-universal.apk", so the
     // old universal test tagged two rows at once. Only the first build of each kind wins.
-    const stable = allFiles
-      .map((f) => f.name.toLowerCase())
-      .filter((name) => !/(?:beta|alpha|nightly|unsigned|(?:^|[-_. ])rc(?:[-_.0-9]|$))/.test(name));
     const firstUniversal = stable.find((name) => name.includes("universal"));
     if (firstUniversal) return firstUniversal === n;
     const firstArm64 = stable.find(isArm64);
@@ -238,20 +256,38 @@ export function isRecommendedFile(filename: string, os: OS, allFiles: { name: st
     const isArm = (name: string) => /arm64|aarch64/.test(name);
     const isX64 = (name: string) =>
       isInstaller(name) && !isArm(name) && (name.includes("x64") || name.includes("win64") || name.includes("amd64") || name.includes("64"));
-    if (isX64(n)) return true;
-    if (allFiles.some((f) => isX64(f.name.toLowerCase()))) return false;
-    return isInstaller(n) && (n.includes("64") || n.includes("x86_64"));
+    // Helper builds, legacy builds and MSIX lose to the plain EXE/MSI installer.
+    const rank = (name: string) => {
+      let score = 0;
+      if (/(?:updater|core|fixed|compatible|avx|win7|legacy)/.test(name)) score += 10;
+      if (name.endsWith(".msix")) score += 4;
+      else if (name.endsWith(".msi")) score += 2;
+      return score;
+    };
+    const x64 = stable.filter(isX64);
+    if (x64.length) return pickLowest(x64, rank) === n;
+    // An ARM64-only release still recommends its installer (the only Windows download).
+    return pickLowest(stable.filter((name) => isInstaller(name) && isArm(name)), rank) === n;
   }
   if (os === "macos") {
     // When the release names an architecture, recommend that build. When it does not (an
     // installer-only release like Hiddify-MacOS-Installer.pkg), fall back to the native .pkg
     // so the macOS panel is not left with no recommended row at all.
-    const hasExplicitArch = allFiles.some((f) => {
-      const m = f.name.toLowerCase();
-      return m.includes("universal") || m.includes("arm64") || m.includes("aarch64");
-    });
-    if (hasExplicitArch) return n.includes("universal") || n.includes("arm64") || n.includes("aarch64");
-    return n.endsWith(".pkg");
+    const hasExplicitArch = stable.some((name) => /universal|arm64|aarch64/.test(name));
+    const candidates = hasExplicitArch
+      ? stable.filter((name) => /universal|arm64|aarch64/.test(name))
+      : stable.filter((name) => name.endsWith(".pkg"));
+    // A DMG beats its PKG twin, a PKG beats an archive (.zip/.tar.gz), and a plain build beats a
+    // legacy or fixed variant.
+    const rank = (name: string) => {
+      let score = 0;
+      if (/\.(?:zip|tar\.gz|tgz|7z|zst)$/.test(name)) score += 8;
+      if (name.endsWith(".pkg")) score += 2;
+      if (/(?:standard|compatible|catalina|legacy|fixed)/.test(name)) score += 5;
+      return score;
+    };
+    const best = pickLowest(candidates, rank);
+    return Boolean(best) && best === n;
   }
   return false;
 }

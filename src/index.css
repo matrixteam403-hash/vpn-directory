@@ -1427,3 +1427,24 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
 @media (prefers-reduced-motion:reduce){
   .copy-link--done,.copy-link--done svg{animation:none}
 }
+
+/* ── Round 50: the single recommended file row sweeps a soft green sheen when its tab opens ── */
+.file-row{position:relative}
+.file-row--recommended::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(105deg,transparent 38%,rgba(74,222,128,.13) 47%,rgba(74,222,128,.26) 50%,rgba(74,222,128,.13) 53%,transparent 62%);
+  background-size:260% 100%;background-repeat:no-repeat;
+  animation:recSweep 1.25s .2s var(--ease-out) both;
+}
+@keyframes recSweep{
+  0%{background-position:180% 0;opacity:1}
+  70%{opacity:1}
+  100%{background-position:-80% 0;opacity:0}
+}
+/* Empty-state chips that remove one filter enter with a short stagger. */
+.empty-suggestions--relax .empty-chip{animation:chip-in .26s var(--ease-out) both}
+.empty-chip small{color:#86efac;font-size:10.5px;font-weight:700;margin-inline-start:2px}
+@media (prefers-reduced-motion:reduce){
+  .file-row--recommended::after{animation:none;opacity:0;content:none}
+  .empty-suggestions--relax .empty-chip{animation:none}
+}

@@ -678,16 +678,20 @@ function Home({
     return () => window.removeEventListener("keydown", onKey);
   }, [query, setFilters]);
 
-  const results = useMemo(() => {
+  // The catalog filter as one function. The empty state calls it again with one filter skipped,
+  // so it can tell the visitor which single filter hides the results for the typed search.
+  const filterApps = (skip?: "os" | "cat" | "source") => {
     const term = normalize(query);
-    const matches = apps.filter((app) => {
-      if (sourceFilter === "favorites" && !favorites.includes(app.name)) return false;
-      if (os !== "all" && !app.os.includes(os)) return false;
-      if (cat !== "all" && app.cat !== cat) return false;
-      if (sourceFilter === "play" && !app.links.some((l) => l.kind === "play")) return false;
-      if (sourceFilter === "appstore" && !app.links.some((l) => l.kind === "appstore")) return false;
-      if (sourceFilter === "github-files" && !hasReleaseFiles(app.name)) return false;
-      if (sourceFilter === "fresh" && !isFresh(app.name)) return false;
+    return apps.filter((app) => {
+      if (skip !== "source") {
+        if (sourceFilter === "favorites" && !favorites.includes(app.name)) return false;
+        if (sourceFilter === "play" && !app.links.some((l) => l.kind === "play")) return false;
+        if (sourceFilter === "appstore" && !app.links.some((l) => l.kind === "appstore")) return false;
+        if (sourceFilter === "github-files" && !hasReleaseFiles(app.name)) return false;
+        if (sourceFilter === "fresh" && !isFresh(app.name)) return false;
+      }
+      if (skip !== "os" && os !== "all" && !app.os.includes(os)) return false;
+      if (skip !== "cat" && cat !== "all" && app.cat !== cat) return false;
       if (!term) return true;
       const haystack = normalize(
         [
@@ -710,6 +714,11 @@ function Home({
       const tokens = term.split(" ").filter((token) => token.length >= 3);
       return tokens.length > 0 && tokens.every((token) => isNearToken(token, haystack));
     });
+  };
+
+  const results = useMemo(() => {
+    const term = normalize(query);
+    const matches = filterApps();
     if (term && searchRanksByScore(sort)) {
       // With a search term, rank by match quality first so the closest app is on top. Any explicit
       // sort the visitor picked (A-Z, newest, ...) still wins while the search box has text.
@@ -748,6 +757,27 @@ function Home({
       .sort((a, b) => a.length - b.length);
     return [...new Set(names)].slice(0, 3);
   }, [query, results]);
+
+  // A search with extra filters can find nothing while the same search alone finds apps. Name the
+  // single filter whose removal brings results back, so the visitor keeps the typed query, the
+  // sort order and the starred list instead of clearing every filter and typing again.
+  const relaxOptions = useMemo(() => {
+    const options: { key: "os" | "cat" | "source"; label: string; count: number }[] = [];
+    if (results.length || !query.trim()) return options;
+    if (os !== "all") {
+      const count = filterApps("os").length;
+      if (count) options.push({ key: "os", label: t.emptyRelaxOs, count });
+    }
+    if (cat !== "all") {
+      const count = filterApps("cat").length;
+      if (count) options.push({ key: "cat", label: t.emptyRelaxCat, count });
+    }
+    if (sourceFilter !== "all") {
+      const count = filterApps("source").length;
+      if (count) options.push({ key: "source", label: t.emptyRelaxSource, count });
+    }
+    return options;
+  }, [results, query, os, cat, sourceFilter, lang, t, favorites]);
 
   const counts = useMemo(
     () =>
@@ -1146,6 +1176,26 @@ function Home({
                 <p className="empty-query" dir="auto">
                   {t.emptyFor} <strong>«{query.trim()}»</strong>
                 </p>
+              )}
+              {relaxOptions.length > 0 && (
+                <div className="empty-suggestions empty-suggestions--relax">
+                  <span className="empty-suggestions-label">{t.emptyRelaxHint}</span>
+                  {relaxOptions.map((option, index) => (
+                    <button
+                      type="button"
+                      key={option.key}
+                      className="empty-chip empty-chip--relax"
+                      style={{ animationDelay: `${index * 45}ms` }}
+                      onClick={() => {
+                        if (option.key === "os") setOs("all");
+                        else if (option.key === "cat") setCat("all");
+                        else setSourceFilter("all");
+                      }}
+                    >
+                      {option.label} <small>{num(option.count, lang)}</small>
+                    </button>
+                  ))}
+                </div>
               )}
               {nearbyTerms.length > 0 && (
                 <div className="empty-suggestions empty-suggestions--near">
