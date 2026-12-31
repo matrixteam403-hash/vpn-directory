@@ -1516,3 +1516,8 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
   button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible,.app-card:focus-visible,.download-content:focus-visible{outline:3px solid Highlight;outline-offset:2px}
   .card-star[aria-pressed="true"],.star-toggle[aria-pressed="true"],.file-copy-btn--done{border-color:Highlight;color:Highlight;forced-color-adjust:auto}
 }
+
+/* 2026-12-31: "New" badge for apps added in the last 45 days. Soft fill, no border, so it sits
+   with the platform chips without adding another frame. */
+.card-new{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:4px 8px;background:rgba(74,222,128,.14);color:#86efac;font:700 10px Arial,Vazirmatn,sans-serif;white-space:nowrap}
+.card-new svg{flex-shrink:0}

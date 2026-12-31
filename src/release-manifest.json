@@ -2486,5 +2486,417 @@
       ],
       "publishedAt": "2026-12-22T05:43:34Z"
     }
+  ],
+  "WG Tunnel": [
+    {
+      "tag": "5.14.0",
+      "releaseUrl": "https://github.com/wgtunnel/android/releases/tag/5.14.0",
+      "assets": [
+        {
+          "platform": "android",
+          "name": "wgtunnel-standalone-v5.14.0-arm64.apk",
+          "url": "https://github.com/wgtunnel/android/releases/download/5.14.0/wgtunnel-standalone-v5.14.0-arm64.apk"
+        },
+        {
+          "platform": "android",
+          "name": "wgtunnel-standalone-v5.14.0-armv7.apk",
+          "url": "https://github.com/wgtunnel/android/releases/download/5.14.0/wgtunnel-standalone-v5.14.0-armv7.apk"
+        },
+        {
+          "platform": "android",
+          "name": "wgtunnel-standalone-v5.14.0.apk",
+          "url": "https://github.com/wgtunnel/android/releases/download/5.14.0/wgtunnel-standalone-v5.14.0.apk"
+        }
+      ],
+      "publishedAt": "2026-12-16T08:18:59Z"
+    }
+  ],
+  "AmneziaWG": [
+    {
+      "tag": "v3.1.20260814",
+      "releaseUrl": "https://github.com/amnezia-vpn/amneziawg-android/releases/tag/v3.1.20260814",
+      "assets": [
+        {
+          "platform": "android",
+          "name": "AmneziaWG-3.1.202060814.apk",
+          "url": "https://github.com/amnezia-vpn/amneziawg-android/releases/download/v3.1.20260814/AmneziaWG-3.1.202060814.apk"
+        }
+      ],
+      "publishedAt": "2026-08-14T02:41:14Z"
+    }
+  ],
+  "ByeByeDPI": [
+    {
+      "tag": "v.1.8.3",
+      "releaseUrl": "https://github.com/romanvht/ByeByeDPI/releases/tag/v.1.8.3",
+      "assets": [
+        {
+          "platform": "android",
+          "name": "ByeByeDPI-v1.8.3-universal-release.apk",
+          "url": "https://github.com/romanvht/ByeByeDPI/releases/download/v.1.8.3/ByeByeDPI-v1.8.3-universal-release.apk"
+        },
+        {
+          "platform": "android",
+          "name": "ByeByeDPI-v1.8.3-arm64-v8a-release.apk",
+          "url": "https://github.com/romanvht/ByeByeDPI/releases/download/v.1.8.3/ByeByeDPI-v1.8.3-arm64-v8a-release.apk"
+        },
+        {
+          "platform": "android",
+          "name": "ByeByeDPI-v1.8.3-x86_64-release.apk",
+          "url": "https://github.com/romanvht/ByeByeDPI/releases/download/v.1.8.3/ByeByeDPI-v1.8.3-x86_64-release.apk"
+        },
+        {
+          "platform": "android",
+          "name": "ByeByeDPI-v1.8.3-armeabi-v7a-release.apk",
+          "url": "https://github.com/romanvht/ByeByeDPI/releases/download/v.1.8.3/ByeByeDPI-v1.8.3-armeabi-v7a-release.apk"
+        },
+        {
+          "platform": "android",
+          "name": "ByeByeDPI-v1.8.3-x86-release.apk",
+          "url": "https://github.com/romanvht/ByeByeDPI/releases/download/v.1.8.3/ByeByeDPI-v1.8.3-x86-release.apk"
+        }
+      ],
+      "publishedAt": "2026-12-10T15:39:34Z"
+    }
+  ],
+  "sing-box-windows": [
+    {
+      "tag": "v2.5.0",
+      "releaseUrl": "https://github.com/xinggaoya/sing-box-windows/releases/tag/v2.5.0",
+      "assets": [
+        {
+          "platform": "windows",
+          "name": "sing-box-windows_2.5.0_x64-setup.exe",
+          "url": "https://github.com/xinggaoya/sing-box-windows/releases/download/v2.5.0/sing-box-windows_2.5.0_x64-setup.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "sing-box-windows_2.5.0_arm64-setup.exe",
+          "url": "https://github.com/xinggaoya/sing-box-windows/releases/download/v2.5.0/sing-box-windows_2.5.0_arm64-setup.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "sing-box-windows_2.5.0_x64_en-US.msi",
+          "url": "https://github.com/xinggaoya/sing-box-windows/releases/download/v2.5.0/sing-box-windows_2.5.0_x64_en-US.msi"
+        },
+        {
+          "platform": "windows",
+          "name": "sing-box-windows_2.5.0_arm64_en-US.msi",
+          "url": "https://github.com/xinggaoya/sing-box-windows/releases/download/v2.5.0/sing-box-windows_2.5.0_arm64_en-US.msi"
+        },
+        {
+          "platform": "windows",
+          "name": "sing-box-windows-arm64-portable.zip",
+          "url": "https://github.com/xinggaoya/sing-box-windows/releases/download/v2.5.0/sing-box-windows-arm64-portable.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "sing-box-windows-portable.zip",
+          "url": "https://github.com/xinggaoya/sing-box-windows/releases/download/v2.5.0/sing-box-windows-portable.zip"
+        },
+        {
+          "platform": "macos",
+          "name": "sing-box-windows_2.5.0_x64-macos-intel.dmg",
+          "url": "https://github.com/xinggaoya/sing-box-windows/releases/download/v2.5.0/sing-box-windows_2.5.0_x64-macos-intel.dmg"
+        },
+        {
+          "platform": "macos",
+          "name": "sing-box-windows_2.5.0_aarch64-macos-arm64.dmg",
+          "url": "https://github.com/xinggaoya/sing-box-windows/releases/download/v2.5.0/sing-box-windows_2.5.0_aarch64-macos-arm64.dmg"
+        },
+        {
+          "platform": "linux",
+          "name": "sing-box-windows-2.5.0-1.x86_64.rpm",
+          "url": "https://github.com/xinggaoya/sing-box-windows/releases/download/v2.5.0/sing-box-windows-2.5.0-1.x86_64.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "sing-box-windows_2.5.0_amd64.AppImage",
+          "url": "https://github.com/xinggaoya/sing-box-windows/releases/download/v2.5.0/sing-box-windows_2.5.0_amd64.AppImage"
+        },
+        {
+          "platform": "linux",
+          "name": "sing-box-windows_2.5.0_amd64.deb",
+          "url": "https://github.com/xinggaoya/sing-box-windows/releases/download/v2.5.0/sing-box-windows_2.5.0_amd64.deb"
+        }
+      ],
+      "publishedAt": "2026-12-11T15:31:21Z"
+    }
+  ],
+  "Koala Clash": [
+    {
+      "tag": "1.7.5",
+      "releaseUrl": "https://github.com/coolcoala/koala-clash/releases/tag/1.7.5",
+      "assets": [
+        {
+          "platform": "windows",
+          "name": "Koala.Clash_x64-setup.exe",
+          "url": "https://github.com/coolcoala/koala-clash/releases/download/1.7.5/Koala.Clash_x64-setup.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "Koala.Clash_arm64-setup.exe",
+          "url": "https://github.com/coolcoala/koala-clash/releases/download/1.7.5/Koala.Clash_arm64-setup.exe"
+        },
+        {
+          "platform": "macos",
+          "name": "Koala.Clash_x64.pkg",
+          "url": "https://github.com/coolcoala/koala-clash/releases/download/1.7.5/Koala.Clash_x64.pkg"
+        },
+        {
+          "platform": "macos",
+          "name": "Koala.Clash_arm64.pkg",
+          "url": "https://github.com/coolcoala/koala-clash/releases/download/1.7.5/Koala.Clash_arm64.pkg"
+        },
+        {
+          "platform": "linux",
+          "name": "Koala.Clash_amd64.deb",
+          "url": "https://github.com/coolcoala/koala-clash/releases/download/1.7.5/Koala.Clash_amd64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "Koala.Clash_x86_64.rpm",
+          "url": "https://github.com/coolcoala/koala-clash/releases/download/1.7.5/Koala.Clash_x86_64.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "Koala.Clash_aarch64.rpm",
+          "url": "https://github.com/coolcoala/koala-clash/releases/download/1.7.5/Koala.Clash_aarch64.rpm"
+        },
+        {
+          "platform": "linux",
+          "name": "Koala.Clash_arm64.deb",
+          "url": "https://github.com/coolcoala/koala-clash/releases/download/1.7.5/Koala.Clash_arm64.deb"
+        }
+      ],
+      "publishedAt": "2026-12-20T00:36:32Z"
+    }
+  ],
+  "PassWall 2": [
+    {
+      "tag": "26.12.1-1",
+      "releaseUrl": "https://github.com/Openwrt-Passwall/openwrt-passwall2/releases/tag/26.12.1-1",
+      "assets": [
+        {
+          "platform": "openwrt",
+          "name": "luci-app-passwall2-26.12.1-r1.apk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall2/releases/download/26.12.1-1/luci-app-passwall2-26.12.1-r1.apk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "luci-app-passwall2_26.12.1-r1_all.ipk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall2/releases/download/26.12.1-1/luci-app-passwall2_26.12.1-r1_all.ipk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "luci-i18n-passwall2-fa-26.12.1.apk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall2/releases/download/26.12.1-1/luci-i18n-passwall2-fa-26.12.1.apk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "luci-i18n-passwall2-fa_26.12.1_all.ipk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall2/releases/download/26.12.1-1/luci-i18n-passwall2-fa_26.12.1_all.ipk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "luci-i18n-passwall2-ru-26.12.1.apk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall2/releases/download/26.12.1-1/luci-i18n-passwall2-ru-26.12.1.apk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "luci-i18n-passwall2-ru_26.12.1_all.ipk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall2/releases/download/26.12.1-1/luci-i18n-passwall2-ru_26.12.1_all.ipk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "luci-i18n-passwall2-zh-cn-26.12.1.apk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall2/releases/download/26.12.1-1/luci-i18n-passwall2-zh-cn-26.12.1.apk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "luci-i18n-passwall2-zh-cn_26.12.1_all.ipk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall2/releases/download/26.12.1-1/luci-i18n-passwall2-zh-cn_26.12.1_all.ipk"
+        },
+        {
+          "platform": "openwrt",
+          "name": "luci-i18n-passwall2-zh-tw-26.12.1.apk",
+          "url": "https://github.com/Openwrt-Passwall/openwrt-passwall2/releases/download/26.12.1-1/luci-i18n-passwall2-zh-tw-26.12.1.apk"
+        }
+      ],
+      "publishedAt": "2026-12-01T15:12:33Z"
+    }
+  ],
+  "NaiveProxy": [
+    {
+      "tag": "v154.0.8037.49-5",
+      "releaseUrl": "https://github.com/klzgrad/naiveproxy/releases/tag/v154.0.8037.49-5",
+      "assets": [
+        {
+          "platform": "android",
+          "name": "naiveproxy-plugin-v154.0.8037.49-5-arm64-v8a.apk",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-plugin-v154.0.8037.49-5-arm64-v8a.apk"
+        },
+        {
+          "platform": "android",
+          "name": "naiveproxy-plugin-v154.0.8037.49-5-x86_64.apk",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-plugin-v154.0.8037.49-5-x86_64.apk"
+        },
+        {
+          "platform": "android",
+          "name": "naiveproxy-plugin-v154.0.8037.49-5-armeabi-v7a.apk",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-plugin-v154.0.8037.49-5-armeabi-v7a.apk"
+        },
+        {
+          "platform": "android",
+          "name": "naiveproxy-plugin-v154.0.8037.49-5-x86.apk",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-plugin-v154.0.8037.49-5-x86.apk"
+        },
+        {
+          "platform": "windows",
+          "name": "naiveproxy-v154.0.8037.49-5-win-x64.zip",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-v154.0.8037.49-5-win-x64.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "naiveproxy-v154.0.8037.49-5-win-arm64.zip",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-v154.0.8037.49-5-win-arm64.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "naiveproxy-v154.0.8037.49-5-win-x86.zip",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-v154.0.8037.49-5-win-x86.zip"
+        },
+        {
+          "platform": "macos",
+          "name": "naiveproxy-v154.0.8037.49-5-mac-x64-x64.tar.xz",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-v154.0.8037.49-5-mac-x64-x64.tar.xz"
+        },
+        {
+          "platform": "macos",
+          "name": "naiveproxy-v154.0.8037.49-5-mac-arm64-arm64.tar.xz",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-v154.0.8037.49-5-mac-arm64-arm64.tar.xz"
+        },
+        {
+          "platform": "linux",
+          "name": "naiveproxy-v154.0.8037.49-5-linux-x64.tar.xz",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-v154.0.8037.49-5-linux-x64.tar.xz"
+        },
+        {
+          "platform": "linux",
+          "name": "naiveproxy-v154.0.8037.49-5-linux-arm64.tar.xz",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-v154.0.8037.49-5-linux-arm64.tar.xz"
+        },
+        {
+          "platform": "linux",
+          "name": "naiveproxy-v154.0.8037.49-5-linux-arm.tar.xz",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-v154.0.8037.49-5-linux-arm.tar.xz"
+        },
+        {
+          "platform": "linux",
+          "name": "naiveproxy-v154.0.8037.49-5-linux-loong64.tar.xz",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-v154.0.8037.49-5-linux-loong64.tar.xz"
+        },
+        {
+          "platform": "linux",
+          "name": "naiveproxy-v154.0.8037.49-5-linux-mips64el.tar.xz",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-v154.0.8037.49-5-linux-mips64el.tar.xz"
+        },
+        {
+          "platform": "linux",
+          "name": "naiveproxy-v154.0.8037.49-5-linux-mipsel.tar.xz",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-v154.0.8037.49-5-linux-mipsel.tar.xz"
+        },
+        {
+          "platform": "linux",
+          "name": "naiveproxy-v154.0.8037.49-5-linux-riscv64.tar.xz",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-v154.0.8037.49-5-linux-riscv64.tar.xz"
+        },
+        {
+          "platform": "linux",
+          "name": "naiveproxy-v154.0.8037.49-5-linux-x86.tar.xz",
+          "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-v154.0.8037.49-5-linux-x86.tar.xz"
+        }
+      ],
+      "publishedAt": "2026-10-22T17:17:39Z"
+    }
+  ],
+  "V2Ray (v2fly)": [
+    {
+      "tag": "v5.53.0",
+      "releaseUrl": "https://github.com/v2fly/v2ray-core/releases/tag/v5.53.0",
+      "assets": [
+        {
+          "platform": "windows",
+          "name": "v2ray-windows-arm64-v8a.zip",
+          "url": "https://github.com/v2fly/v2ray-core/releases/download/v5.53.0/v2ray-windows-arm64-v8a.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "v2ray-windows-32.zip",
+          "url": "https://github.com/v2fly/v2ray-core/releases/download/v5.53.0/v2ray-windows-32.zip"
+        },
+        {
+          "platform": "windows",
+          "name": "v2ray-windows-64.zip",
+          "url": "https://github.com/v2fly/v2ray-core/releases/download/v5.53.0/v2ray-windows-64.zip"
+        },
+        {
+          "platform": "macos",
+          "name": "v2ray-macos-arm64-v8a.zip",
+          "url": "https://github.com/v2fly/v2ray-core/releases/download/v5.53.0/v2ray-macos-arm64-v8a.zip"
+        },
+        {
+          "platform": "macos",
+          "name": "v2ray-macos-64.zip",
+          "url": "https://github.com/v2fly/v2ray-core/releases/download/v5.53.0/v2ray-macos-64.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "v2ray-linux-arm64-v8a-pie.zip",
+          "url": "https://github.com/v2fly/v2ray-core/releases/download/v5.53.0/v2ray-linux-arm64-v8a-pie.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "v2ray-linux-arm64-v8a.zip",
+          "url": "https://github.com/v2fly/v2ray-core/releases/download/v5.53.0/v2ray-linux-arm64-v8a.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "v2ray-linux-32.zip",
+          "url": "https://github.com/v2fly/v2ray-core/releases/download/v5.53.0/v2ray-linux-32.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "v2ray-linux-64-pie.zip",
+          "url": "https://github.com/v2fly/v2ray-core/releases/download/v5.53.0/v2ray-linux-64-pie.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "v2ray-linux-64.zip",
+          "url": "https://github.com/v2fly/v2ray-core/releases/download/v5.53.0/v2ray-linux-64.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "v2ray-linux-arm32-v5.zip",
+          "url": "https://github.com/v2fly/v2ray-core/releases/download/v5.53.0/v2ray-linux-arm32-v5.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "v2ray-linux-arm32-v6.zip",
+          "url": "https://github.com/v2fly/v2ray-core/releases/download/v5.53.0/v2ray-linux-arm32-v6.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "v2ray-linux-arm32-v7a.zip",
+          "url": "https://github.com/v2fly/v2ray-core/releases/download/v5.53.0/v2ray-linux-arm32-v7a.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "v2ray-linux-loong64.zip",
+          "url": "https://github.com/v2fly/v2ray-core/releases/download/v5.53.0/v2ray-linux-loong64.zip"
+        }
+      ],
+      "publishedAt": "2026-08-02T22:46:29Z"
+    }
   ]
 }

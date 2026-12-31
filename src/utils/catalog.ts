@@ -4,6 +4,19 @@ import type { Strings } from "../i18n";
 // Pure helpers for search, addresses and release files. They have no React dependency,
 // so `npm test` can check them directly with the Node test runner.
 
+// An app counts as open source when its price line says so in English ("Free · Open source").
+export function isOpenSource(app: Pick<ClientApp, "priceEn">) {
+  return /open source/i.test(app.priceEn);
+}
+// Apps that joined the directory in the last NEW_DAYS days carry a "New" badge and have their
+// own source filter. The date is the `added` field in data.ts; apps without it are never new.
+export const NEW_DAYS = 45;
+export function isNewInDirectory(app: Pick<ClientApp, "added">, now = Date.now()) {
+  if (!app.added) return false;
+  const time = Date.parse(app.added);
+  return Number.isFinite(time) && now - time >= 0 && now - time <= NEW_DAYS * 864e5;
+}
+
 export const SITE_BASE = "https://matrixteam.cv/vpn-directory/";
 
 // Help and UI text is free to copy. The copy guard and the right-click guard share this list, so
@@ -166,6 +179,10 @@ export function shortFileName(filename: string) {
     // "(?<!x86)" keeps "dae-linux-x86_64_v2_sse.deb" whole: "_64_" there is the architecture, not a version.
     .replace(/^[^_]+(?<!x86)_\d+(?:\.\d+)*_/, "")
     .replace(/^\d+(?:\.\d+)*_/, "");
+  // An arch-neutral tail alone ("all.ipk", "noarch.rpm") says nothing: OpenWrt translation
+  // packages like "luci-i18n-passwall2-fa_26.12.1_all.ipk" all collapsed to "all.ipk" and the
+  // language disappeared from every row. Keep the full name in that case.
+  if (/^(?:all|noarch|any)\.[a-z0-9]+$/i.test(base)) return filename;
   return base.length >= 6 && base.length < filename.length ? base : filename;
 }
 
@@ -188,6 +205,8 @@ export function fileFormat(filename: string) {
   // and an app bundle inside a tarball is labeled as a plain tarball.
   if (n.endsWith(".app.tar.gz")) return "APP";
   if (n.endsWith(".tar.gz")) return "TGZ";
+  // xz tarballs (NaiveProxy, many Linux and OpenWrt builds) were labeled FILE.
+  if (n.endsWith(".tar.xz") || n.endsWith(".txz")) return "TXZ";
   if (n.endsWith(".7z")) return "7Z";
   // Release files also come as signatures, checksums and updater metadata. Name them, so the
   // badge never says FILE for a file the user can read.
@@ -347,6 +366,8 @@ export function isRecommendedFile(filename: string, os: OS, allFiles: { name: st
       if (/android/.test(name)) score += 10;
       // x86-64-v2/v3 need a newer CPU than the baseline v1 build.
       if (/[-_.]v[23](?:[-_.]|$)/.test(name)) score += 2;
+      // A position-independent variant ("v2ray-linux-64-pie.zip") loses to the plain build.
+      if (/[-_.]pie(?:[-_.]|$)/.test(name)) score += 1;
       return score;
     };
     const x64Packages = stable.filter((name) => isPackage(name) && !isArm(name) && !isOtherArch(name) && hasX64(name) && !is32(name));
@@ -426,10 +447,13 @@ export function fileDescription(filename: string, releaseTag: string, t: Strings
   let architecture = "";
   if (n.includes("universal")) architecture = t.archUniversal;
   else if (n.includes("arm64") || n.includes("aarch64") || n.includes("apple.pkg")) architecture = t.archArm64;
-  else if (n.includes("armeabi") || n.includes("armv7") || n.includes("arm7")) architecture = t.archArm32;
-  else if (n.includes("x86_64") || n.includes("x64") || n.includes("amd64") || n.includes("intel.pkg") || /[-_]64\./.test(n))
+  // 32-bit ARM also comes as arm32-v5/v6/v7a, armhf, armel or a bare "-arm." build (V2Ray, NaiveProxy);
+  // those rows showed no architecture at all.
+  else if (/armeabi|armv[567]|arm7|arm32|armhf|armel|[-_.]arm[-_.]/.test(n)) architecture = t.archArm32;
+  // "v2ray-linux-64-pie.zip": a bare 64 followed by another segment is the x64 build too.
+  else if (n.includes("x86_64") || n.includes("x64") || n.includes("amd64") || n.includes("intel.pkg") || /[-_]64[-_.]/.test(n))
     architecture = t.archX64;
-  else if (n.includes("x86") || n.includes("win32") || /[-_]32\./.test(n)) architecture = t.archX86;
+  else if (n.includes("x86") || n.includes("win32") || /[-_]32[-_.]/.test(n)) architecture = t.archX86;
   const isPreview = /(?:beta|alpha|nightly|(?:^|[-_. ])rc(?:[-_.0-9]|$))/.test(releaseChannel);
   const notes = [
     architecture,
