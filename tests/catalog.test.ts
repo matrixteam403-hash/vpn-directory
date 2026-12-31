@@ -734,3 +734,11 @@ test("newly added apps with release files have a release from the last six month
   }
   assert.ok(checked >= 8, "expected dated releases for the new apps");
 });
+
+test("document is RTL Persian with a mobile viewport and reduced-motion support", () => {
+  const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const stylesheet = fs.readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
+  assert.match(html, /<html lang="fa" dir="rtl">/);
+  assert.match(html, /name="viewport"[^>]*width=device-width/);
+  assert.match(stylesheet, /prefers-reduced-motion/);
+});
