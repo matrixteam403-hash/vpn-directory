@@ -14,6 +14,8 @@ import {
   fileFormat,
   fileMatchesQuery,
   isChecksumFile,
+  isNewInDirectory,
+  isOpenSource,
   isNearToken,
   isRecommendedFile,
   localeTags,
@@ -666,4 +668,69 @@ test("an x86_64 Windows archive counts as 64-bit and MSVC beats MinGW", () => {
     files.filter((file) => isRecommendedFile(file.name, "windows", files)).map((file) => file.name),
     ["shadowsocks-v1.25.0.x86_64-pc-windows-msvc.zip"],
   );
+});
+
+test("arch-neutral OpenWrt packages keep their full name, so translation rows stay distinct", () => {
+  assert.equal(shortFileName("luci-i18n-passwall2-fa_26.12.1_all.ipk"), "luci-i18n-passwall2-fa_26.12.1_all.ipk");
+  assert.equal(shortFileName("luci-app-openclash_0.48.002_all.ipk"), "luci-app-openclash_0.48.002_all.ipk");
+  // A real tail after the version is still shortened.
+  assert.equal(shortFileName("v2rayNG_2.3.15_x86_64.apk"), "x86_64.apk");
+});
+
+test("xz tarballs get a format badge and 32-bit ARM / bare-64 builds get an architecture", () => {
+  assert.equal(fileFormat("naiveproxy-v154.0.8037.49-5-linux-x64.tar.xz"), "TXZ");
+  assert.equal(fileFormat("dae-linux-x86_64.txz"), "TXZ");
+  assert.match(fileDescription("v2ray-linux-arm32-v7a.zip", "v5.53.0", dict.en), /ARM 32-bit/);
+  assert.match(fileDescription("naiveproxy-v1-linux-arm.tar.xz", "v1", dict.en), /ARM 32-bit/);
+  assert.match(fileDescription("shadowsocks-v1.25.0.arm-unknown-linux-gnueabihf.tar.xz", "v1.25.0", dict.en), /ARM 32-bit/);
+  assert.match(fileDescription("Clash.Verge_2.6.0_armhf.deb", "v2.6.0", dict.en), /ARM 32-bit/);
+  assert.match(fileDescription("v2ray-linux-64-pie.zip", "v5.53.0", dict.en), /64-bit \/ x64/);
+  assert.match(fileDescription("v2rayN-windows-64-desktop.zip", "7.0", dict.en), /64-bit \/ x64/);
+  // arm64 is still ARM64, not ARM 32-bit, and loong64 is not x64.
+  assert.match(fileDescription("v2ray-linux-arm64-v8a.zip", "v5.53.0", dict.en), /ARM64/);
+  assert.doesNotMatch(fileDescription("v2ray-linux-loong64.zip", "v5.53.0", dict.en), /x64|ARM/);
+});
+
+test("a plain Linux build beats its position-independent (pie) twin", () => {
+  const files = [{ name: "v2ray-linux-64-pie.zip" }, { name: "v2ray-linux-64.zip" }, { name: "v2ray-linux-arm64-v8a.zip" }];
+  assert.equal(isRecommendedFile("v2ray-linux-64.zip", "linux", files), true);
+  assert.equal(isRecommendedFile("v2ray-linux-64-pie.zip", "linux", files), false);
+});
+
+test("open-source and new-in-directory filters follow the data", () => {
+  assert.equal(isOpenSource({ priceEn: "Free · Open source" }), true);
+  assert.equal(isOpenSource({ priceEn: "Paid" }), false);
+  const now = Date.parse("2027-01-10T00:00:00Z");
+  assert.equal(isNewInDirectory({ added: "2026-12-31" }, now), true);
+  assert.equal(isNewInDirectory({ added: "2026-10-01" }, now), false);
+  assert.equal(isNewInDirectory({}, now), false);
+  assert.equal(isNewInDirectory({ added: "not a date" }, now), false);
+  const added = apps.filter((app) => app.added);
+  assert.ok(added.length >= 10, "the 2026-12-31 update adds at least ten apps");
+  for (const app of added) {
+    assert.match(app.added!, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(isOpenSource(app), true, `${app.name} should be open source`);
+    assert.ok(app.links.some((link) => link.kind === "github"), `${app.name} needs its GitHub link`);
+  }
+});
+
+test("archived NekoBox stays out of the catalog", () => {
+  assert.equal(apps.some((app) => /^nekobox/i.test(app.name)), false);
+});
+
+test("newly added apps with release files have a release from the last six months", () => {
+  const releases = JSON.parse(fs.readFileSync(new URL("../src/release-manifest.json", import.meta.url), "utf8")) as Record<
+    string,
+    { publishedAt?: string }[]
+  >;
+  let checked = 0;
+  for (const app of apps.filter((a) => a.added)) {
+    for (const release of releases[app.name] || []) {
+      if (!release.publishedAt) continue;
+      const age = Date.parse(app.added!) - Date.parse(release.publishedAt);
+      assert.ok(age <= 184 * 864e5, `${app.name}: release ${release.publishedAt} is older than six months at ${app.added}`);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 8, "expected dated releases for the new apps");
 });

@@ -26,11 +26,13 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  CodeXml,
   X,
 } from "lucide-react";
 import { apps, type App as ClientApp, type Link, type OS } from "./data";
 import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
+import { isNewInDirectory, isOpenSource } from "./utils/catalog";
 import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, otherTabMatches, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, recommendedFirst, searchRanksByScore, searchScore, shortFileName, showFileSearch, slugify } from "./utils/catalog";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
@@ -154,13 +156,15 @@ function agoLabel(date: string, lang: Lang) {
   return `${days.toLocaleString("fa-IR")} روز پیش`;
 }
 type FileAsset = Release["assets"][number] & { tag: string };
-type SourceFilter = "all" | "play" | "appstore" | "github-files" | "favorites" | "fresh";
+type SourceFilter = "all" | "play" | "appstore" | "github-files" | "favorites" | "fresh" | "open" | "new";
 function sourceFilterLabel(filter: SourceFilter, t: Strings) {
   if (filter === "github-files") return t.sourceGithub;
   if (filter === "play") return t.sourcePlay;
   if (filter === "appstore") return t.sourceAppstore;
   if (filter === "favorites") return t.sourceFavorites;
   if (filter === "fresh") return t.sourceFresh;
+  if (filter === "open") return t.sourceOpen;
+  if (filter === "new") return t.sourceNew;
   return t.allSources;
 }
 type SortMode = "default" | "name" | "platforms" | "direct" | "starred" | "recent";
@@ -478,6 +482,12 @@ function AppCard({
       </div>
       <p className="card-description">{lang === "fa" ? app.desc : app.descEn}</p>
       <div className="card-platforms" role="group" aria-label={t.cardPlatformsAria}>
+        {isNewInDirectory(app) && (
+          <span className="card-new" title={t.newBadgeTitle}>
+            <Sparkles size={11} aria-hidden="true" />
+            {t.newBadge}
+          </span>
+        )}
         {displayOs.map((os) => {
           const Icon = OsIcon[os];
           return (
@@ -693,6 +703,8 @@ function Home({
         if (sourceFilter === "appstore" && !app.links.some((l) => l.kind === "appstore")) return false;
         if (sourceFilter === "github-files" && !hasReleaseFiles(app.name)) return false;
         if (sourceFilter === "fresh" && !isFresh(app.name)) return false;
+        if (sourceFilter === "open" && !isOpenSource(app)) return false;
+        if (sourceFilter === "new" && !isNewInDirectory(app)) return false;
       }
       if (skip !== "os" && os !== "all" && !app.os.includes(os)) return false;
       if (skip !== "cat" && cat !== "all" && app.cat !== cat) return false;
@@ -796,6 +808,8 @@ function Home({
   const appStoreTotal = useMemo(() => apps.filter((a) => a.links.some((l) => l.kind === "appstore")).length, []);
   const directTotal = useMemo(() => apps.filter((a) => hasReleaseFiles(a.name)).length, []);
   const freshTotal = useMemo(() => apps.filter((a) => isFresh(a.name)).length, []);
+  const openTotal = useMemo(() => apps.filter((a) => isOpenSource(a)).length, []);
+  const newTotal = useMemo(() => apps.filter((a) => isNewInDirectory(a)).length, []);
   // Count only starred names that still exist in the catalog: a renamed or removed app would
   // otherwise keep inflating the chip, while the filter itself only matches catalog apps.
   const favoritesTotal = useMemo(() => apps.filter((a) => favorites.includes(a.name)).length, [favorites]);
@@ -1091,6 +1105,24 @@ function Home({
                     onClick={() => setSourceFilter(sourceFilter === "fresh" ? "all" : "fresh")}
                   >
                     <Clock size={13} aria-hidden="true" /> {t.sourceFresh} <small>{num(freshTotal, lang)}</small>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={sourceFilter === "open" ? "active" : ""}
+                  aria-pressed={sourceFilter === "open"}
+                  onClick={() => setSourceFilter(sourceFilter === "open" ? "all" : "open")}
+                >
+                  <CodeXml size={13} aria-hidden="true" /> {t.sourceOpen} <small>{num(openTotal, lang)}</small>
+                </button>
+                {newTotal > 0 && (
+                  <button
+                    type="button"
+                    className={sourceFilter === "new" ? "active" : ""}
+                    aria-pressed={sourceFilter === "new"}
+                    onClick={() => setSourceFilter(sourceFilter === "new" ? "all" : "new")}
+                  >
+                    <Sparkles size={13} aria-hidden="true" /> {t.sourceNew} <small>{num(newTotal, lang)}</small>
                   </button>
                 )}
               </div>
