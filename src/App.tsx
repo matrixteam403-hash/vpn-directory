@@ -367,6 +367,10 @@ function Header({
             <Users size={14} />
             <span>{t.navTeam}</span>
           </button>
+          <a href={SUB_CHECKER} target="_blank" rel="noreferrer noopener" aria-label={t.navChecker} title={t.navChecker}>
+            <ShieldCheck size={14} aria-hidden="true" />
+            <span>{t.navChecker}</span>
+          </a>
         </nav>
         <span className="header-spacer" />
         <div className="lang-switch" role="group" aria-label={t.langLabel}>
