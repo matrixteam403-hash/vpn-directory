@@ -23,6 +23,7 @@ import {
   normalizeOsHint,
   otherTabMatches,
   pickDetailOs,
+  queryMatchesLiterally,
   recommendedFirst,
   searchRanksByScore,
   searchScore,
@@ -48,6 +49,24 @@ test("typo tolerance finds near names and keeps short words exact", () => {
   assert.equal(isNearToken("v2ryang", "v2rayng android"), true);
   assert.equal(isNearToken("pc", "windows pc computer"), true);
   assert.equal(isNearToken("xyz", "windows pc computer"), false);
+});
+
+test("typo tolerance also works for Persian words", () => {
+  assert.ok(hiddify);
+  const haystack = normalize(`${hiddify.name} ${hiddify.fa} ${hiddify.desc}`);
+  // One wrong or missing letter in a Persian query used to return no result: the haystack was
+  // split on ASCII only, so every Persian word was dropped before editDistance ran.
+  assert.equal(isNearToken("هدیفای", haystack), true);
+  assert.equal(isNearToken("هیدیفی", haystack), true);
+  assert.equal(isNearToken("ناشناخته", haystack), false);
+});
+
+test("a literal query hit is told apart from a typo-tolerant hit", () => {
+  const text = "Hiddify هیدیفای کلاینت";
+  assert.equal(queryMatchesLiterally(text, "hiddify"), true);
+  assert.equal(queryMatchesLiterally(text, "هیدیفای"), true);
+  assert.equal(queryMatchesLiterally(text, "هدیفای"), false);
+  assert.equal(queryMatchesLiterally(text, "   "), false);
 });
 
 test("searchScore ranks a name match above a description match", () => {

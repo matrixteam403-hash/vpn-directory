@@ -120,9 +120,19 @@ export function editDistance(a: string, b: string) {
 export function isNearToken(token: string, haystack: string) {
   if (token.length < 4) return haystack.includes(token);
   const limit = token.length >= 8 ? 2 : 1;
+  // Words are split on Unicode letters and digits, not only a-z0-9: the old ASCII-only split
+  // dropped every Persian word, so a one-letter Persian typo ("هدیفای" for "هیدیفای") never
+  // reached editDistance while its Latin twin ("hidify") did.
   return haystack
-    .split(/[^a-z0-9+]+/)
+    .split(/[^\p{L}\p{N}+]+/u)
     .some((word) => word && editDistance(token, word) <= limit);
+}
+// True when the whole query appears as typed inside the text, after the same normalization the
+// catalog search uses. The catalog uses it to tell a direct hit from a typo-tolerant hit, so the
+// page must tell the visitor "closest spelling shown" instead of silently showing a surprise.
+export function queryMatchesLiterally(text: string, query: string) {
+  const term = normalize(query).replace(/ /g, "");
+  return Boolean(term) && normalize(text).replace(/ /g, "").includes(term);
 }
 // Score a match so the best result comes first: name > alias > category/core > description.
 export function searchScore(app: ClientApp, term: string) {

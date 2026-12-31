@@ -33,7 +33,7 @@ import { apps, type App as ClientApp, type Link, type OS } from "./data";
 import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
 import { isNewInDirectory, isOpenSource } from "./utils/catalog";
-import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, otherTabMatches, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, recommendedFirst, searchRanksByScore, searchScore, shortFileName, showFileSearch, slugify } from "./utils/catalog";
+import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, otherTabMatches, queryMatchesLiterally, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, recommendedFirst, searchRanksByScore, searchScore, shortFileName, showFileSearch, slugify } from "./utils/catalog";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
 
@@ -692,6 +692,26 @@ function Home({
     return () => window.removeEventListener("keydown", onKey);
   }, [query, setFilters]);
 
+  // Every field the catalog search reads, normalized once so the filter and the typo note share
+  // exactly the same text.
+  const appHaystack = (app: ClientApp) =>
+    normalize(
+      [
+        app.name,
+        app.fa,
+        app.alias || "",
+        app.desc,
+        app.descEn,
+        app.core,
+        app.coreEn,
+        app.price,
+        app.priceEn,
+        ...app.os,
+        ...app.os.map(
+          (o) => `${osName("fa", o)} ${osName("en", o)} ${searchAliases[o].fa} ${searchAliases[o].en}`,
+        ),
+      ].join(" "),
+    );
   // The catalog filter as one function. The empty state calls it again with one filter skipped,
   // so it can tell the visitor which single filter hides the results for the typed search.
   const filterApps = (skip?: "os" | "cat" | "source") => {
@@ -709,23 +729,7 @@ function Home({
       if (skip !== "os" && os !== "all" && !app.os.includes(os)) return false;
       if (skip !== "cat" && cat !== "all" && app.cat !== cat) return false;
       if (!term) return true;
-      const haystack = normalize(
-        [
-          app.name,
-          app.fa,
-          app.alias || "",
-          app.desc,
-          app.descEn,
-          app.core,
-          app.coreEn,
-          app.price,
-          app.priceEn,
-          ...app.os,
-          ...app.os.map(
-            (o) => `${osName("fa", o)} ${osName("en", o)} ${searchAliases[o].fa} ${searchAliases[o].en}`,
-          ),
-        ].join(" "),
-      );
+      const haystack = appHaystack(app);
       if (haystack.replace(/ /g, "").includes(term.replace(/ /g, ""))) return true;
       const tokens = term.split(" ").filter((token) => token.length >= 3);
       return tokens.length > 0 && tokens.every((token) => isNearToken(token, haystack));
@@ -761,6 +765,14 @@ function Home({
     }
     return matches;
   }, [query, os, cat, sourceFilter, sort, favorites]);
+
+  // A query that reaches its results only through typo tolerance ("هدیفای" for Hiddify) has no
+  // literal hit in any card. Say that the closest spelling is shown, so a surprise match does not
+  // look like a wrong result; a direct hit clears the note.
+  const nearQuery = useMemo(() => {
+    if (!normalize(query).trim() || !results.length) return "";
+    return results.some((app) => queryMatchesLiterally(appHaystack(app), query)) ? "" : query.trim();
+  }, [results, query]);
 
   // When nothing matches, suggest real app names that share a prefix with the typed text.
   const nearbyTerms = useMemo(() => {
@@ -1000,6 +1012,13 @@ function Home({
               <ChevronDown size={14} />
             </label>
           </div>
+
+          {nearQuery && (
+            <p key={nearQuery} className="search-near-note">
+              <Sparkles size={14} aria-hidden="true" />
+              <span>{t.searchNear(nearQuery)}</span>
+            </p>
+          )}
 
           <div className="filter-block filter-dock">
             <div className="filter-label">

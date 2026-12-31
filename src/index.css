@@ -1491,6 +1491,19 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
   .download-search--pulse{animation:none}
 }
 
+/* ── Round 54: a typo-tolerant search hit says so, and the note slides in with a soft green sweep ── */
+.search-near-note{display:flex;align-items:center;gap:7px;margin:-4px 0 14px;padding:8px 12px;border-radius:10px;background:rgba(74,222,128,.08);color:#a7f3c0;font-size:12.5px;line-height:1.6;animation:nearNoteIn .34s var(--ease-out) both}
+.search-near-note svg{flex-shrink:0;color:#4ade80;animation:nearSpark .7s var(--ease-out) both}
+.search-near-note span{position:relative}
+.search-near-note span::after{content:"";position:absolute;inset-inline:0;bottom:1px;height:1px;background:linear-gradient(90deg,transparent,#4ade80,transparent);transform:scaleX(0);transform-origin:center;animation:nearUnderline .9s var(--ease-out) .15s both}
+@keyframes nearNoteIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes nearSpark{0%{transform:scale(.6) rotate(-20deg);opacity:0}60%{transform:scale(1.15) rotate(6deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes nearUnderline{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .search-near-note,.search-near-note svg,.search-near-note span::after{animation:none}
+  .search-near-note span::after{transform:scaleX(1);opacity:1}
+}
+
 /* ============================================================
    Design pass 2026-12-29: fewer frames, edge-to-edge mobile.
    Outline borders that only boxed a surface are dropped; tone
