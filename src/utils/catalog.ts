@@ -412,6 +412,13 @@ export function otherTabMatches(
   }
   return found;
 }
+// The file search box is shown when a tab has more than two rows, so a short tab stays clean.
+// A carried query (the jump chip of round 52) must still show the box even in a two-row tab:
+// before this, the target tab filtered its list to one row and labeled it "1 of 2" with no
+// visible search box and no clear button, so the visitor was stuck with a hidden filter.
+export function showFileSearch(fileCount: number, directCount: number, query: string) {
+  return fileCount > 2 || directCount > 2 || normalize(query.trim()) !== "";
+}
 export function fileDescription(filename: string, releaseTag: string, t: Strings) {
   const n = filename.toLowerCase();
   const releaseChannel = `${n} ${releaseTag.toLowerCase()}`;

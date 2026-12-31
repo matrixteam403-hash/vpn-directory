@@ -31,7 +31,7 @@ import {
 import { apps, type App as ClientApp, type Link, type OS } from "./data";
 import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
-import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, otherTabMatches, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, recommendedFirst, searchRanksByScore, searchScore, shortFileName, slugify } from "./utils/catalog";
+import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, otherTabMatches, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, recommendedFirst, searchRanksByScore, searchScore, shortFileName, showFileSearch, slugify } from "./utils/catalog";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
 
@@ -1636,6 +1636,32 @@ function Detail({
   // even be rendered there (tabs with two or fewer options hide the box). The one exception is
   // the empty-state button that jumps to another tab with matches: it carries the same query.
   const keepQueryRef = useRef<string | null>(null);
+  // After a jump to another tab or a clear, move focus to the file search box (or the active
+  // tab when the box is hidden) and flash its frame, so keyboard and screen-reader users do not
+  // land on <body> when the panel they were on remounts.
+  const wantSearchFocus = useRef(false);
+  const pulseFileSearch = (os: OS) => {
+    const box = document.querySelector<HTMLElement>(".download-search");
+    const input = box?.querySelector<HTMLInputElement>("input");
+    if (box && input) {
+      input.focus({ preventScroll: true });
+      box.classList.remove("download-search--pulse");
+      void box.offsetWidth;
+      box.classList.add("download-search--pulse");
+      window.setTimeout(() => box.classList.remove("download-search--pulse"), 650);
+    } else {
+      document.getElementById(`os-tab-${os}`)?.focus();
+    }
+  };
+  const clearFileSearch = () => {
+    wantSearchFocus.current = true;
+    setFileQuery("");
+  };
+  useEffect(() => {
+    if (!wantSearchFocus.current) return;
+    wantSearchFocus.current = false;
+    pulseFileSearch(selectedOs);
+  }, [selectedOs, fileQuery]);
   useEffect(() => {
     if (keepQueryRef.current !== null) {
       setFileQuery(keepQueryRef.current);
@@ -1888,7 +1914,7 @@ function Detail({
                     {t.paths(stores.length + visibleFiles.length + visibleDirectLinks.length)}
                   </span>
                 </div>
-                {(files.length > 2 || directLinks.length > 2) && (
+                {showFileSearch(files.length, directLinks.length, fileQuery) && (
                   <div className="download-search">
                     <Search size={15} aria-hidden="true" />
                     <input
@@ -1901,7 +1927,7 @@ function Detail({
                           // First press clears; don't let the app-level "back" fire on the same
                           // press. With an empty search the event bubbles and Escape goes back.
                           event.stopPropagation();
-                          setFileQuery("");
+                          clearFileSearch();
                         }
                       }}
                       placeholder={t.downloadSearchPlaceholder}
@@ -1910,7 +1936,7 @@ function Detail({
                       spellCheck={false}
                     />
                     {fileQuery && (
-                      <button type="button" onClick={() => setFileQuery("")} aria-label={t.clearSearch}>
+                      <button type="button" onClick={clearFileSearch} aria-label={t.clearSearch}>
                         <X size={14} />
                       </button>
                     )}
@@ -1982,7 +2008,7 @@ function Detail({
                       <div className="download-search-empty">
                         <CircleHelp size={18} aria-hidden="true" />
                         <span>{t.downloadSearchEmpty(fileQuery.trim())}</span>
-                        <button type="button" onClick={() => setFileQuery("")}>
+                        <button type="button" onClick={clearFileSearch}>
                           {t.clearSearch}
                         </button>
                         {otherTabs.length > 0 && (
@@ -1994,6 +2020,7 @@ function Detail({
                                 className="download-search-jump"
                                 onClick={() => {
                                   keepQueryRef.current = fileQuery;
+                                  wantSearchFocus.current = true;
                                   setSelectedOs(item.os);
                                 }}
                               >

@@ -25,6 +25,7 @@ import {
   searchRanksByScore,
   searchScore,
   shortFileName,
+  showFileSearch,
   slugify,
   tabFadeEdges,
 } from "../src/utils/catalog.ts";
@@ -369,6 +370,19 @@ test("an empty file filter points to the other tab that has the match", () => {
     { os: "linux", count: 2 },
     { os: "macos", count: 1 },
   ]);
+});
+
+test("a carried file filter keeps the search box visible in a short two-row tab", () => {
+  // Tabs with more than two rows always show the search box.
+  assert.equal(showFileSearch(3, 0, ""), true);
+  assert.equal(showFileSearch(0, 3, ""), true);
+  // A short tab hides it while there is no query; before this, the query jump chip carried
+  // "exe" into the two-row Windows tab of Clash Mi and filtered it with no visible box.
+  assert.equal(showFileSearch(2, 0, ""), false);
+  assert.equal(showFileSearch(1, 1, ""), false);
+  assert.equal(showFileSearch(0, 0, "   "), false);
+  assert.equal(showFileSearch(2, 0, "exe"), true);
+  assert.equal(showFileSearch(1, 0, "dmg"), true);
 });
 
 test("every stable Windows, macOS, Linux and OpenWrt release of the manifest offers a recommended file", () => {
