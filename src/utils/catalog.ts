@@ -440,9 +440,11 @@ export function recommendedFirst<T extends { name: string }>(files: T[], os: OS)
 }
 // An empty file search in one OS tab is not a dead end: the same term often matches files of
 // another tab of the same app (typing "deb" on the Windows tab of Hiddify). Return the other
-// tabs that have matches and how many, so the empty state can offer a one-click switch.
+// tabs that have matches and how many, so the empty state can offer a one-click switch. Direct
+// download rows count too, so a term that matches only a direct link of another tab is offered
+// as well (the old code looked at release files only and stayed silent).
 export function otherTabMatches(
-  groups: { os: OS; files: { name: string; tag?: string }[] }[],
+  groups: { os: OS; files: { name: string; tag?: string; label?: string }[] }[],
   currentOs: OS,
   query: string,
   t: Strings,
@@ -451,17 +453,20 @@ export function otherTabMatches(
   const found: { os: OS; count: number }[] = [];
   for (const group of groups) {
     if (group.os === currentOs) continue;
-    const count = group.files.filter((file) => fileMatchesQuery(file.name, file.tag || "", "", query, t)).length;
+    const count = group.files.filter((file) => fileMatchesQuery(file.name, file.tag || "", file.label || "", query, t)).length;
     if (count > 0) found.push({ os: group.os, count });
   }
   return found;
 }
 // The file search box is shown when a tab has more than two rows, so a short tab stays clean.
-// A carried query (the jump chip of round 52) must still show the box even in a two-row tab:
-// before this, the target tab filtered its list to one row and labeled it "1 of 2" with no
-// visible search box and no clear button, so the visitor was stuck with a hidden filter.
+// Release files and direct links are rows of the same list, so they are counted together: the
+// old code checked each count on its own, and a tab with two release files plus one direct link
+// (Orbot on Android) had three searchable rows but no search box. A carried query (the jump chip
+// of round 52) must still show the box even in a two-row tab: before this, the target tab
+// filtered its list to one row and labeled it "1 of 2" with no visible search box and no clear
+// button, so the visitor was stuck with a hidden filter.
 export function showFileSearch(fileCount: number, directCount: number, query: string) {
-  return fileCount > 2 || directCount > 2 || normalize(query.trim()) !== "";
+  return fileCount + directCount > 2 || normalize(query.trim()) !== "";
 }
 export function fileDescription(filename: string, releaseTag: string, t: Strings) {
   const n = filename.toLowerCase();

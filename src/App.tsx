@@ -791,12 +791,14 @@ function Home({
     return [...new Set(names)].slice(0, 3);
   }, [query, results]);
 
-  // A search with extra filters can find nothing while the same search alone finds apps. Name the
-  // single filter whose removal brings results back, so the visitor keeps the typed query, the
-  // sort order and the starred list instead of clearing every filter and typing again.
+  // A search or a set of filters can find nothing while the same search with one filter removed
+  // finds apps. Name the single filter whose removal brings results back, so the visitor keeps the
+  // typed query, the sort order and the starred list instead of clearing every filter and typing
+  // again. The hint also works with an empty search: before this it was hidden unless a query was
+  // typed, so a filter-only dead end offered only "clear all filters" and lost the other choices.
   const relaxOptions = useMemo(() => {
     const options: { key: "os" | "cat" | "source"; label: string; count: number }[] = [];
-    if (results.length || !query.trim()) return options;
+    if (results.length) return options;
     if (os !== "all") {
       const count = filterApps("os").length;
       if (count) options.push({ key: "os", label: t.emptyRelaxOs, count });
@@ -1743,9 +1745,14 @@ function Detail({
     ? otherTabMatches(
         osList.map((os) => ({
           os,
-          files: appReleases.flatMap((release) =>
-            release.assets.filter((file) => file.platform === os).map((file) => ({ name: file.name, tag: release.tag })),
-          ),
+          files: [
+            ...appReleases.flatMap((release) =>
+              release.assets.filter((file) => file.platform === os).map((file) => ({ name: file.name, tag: release.tag })),
+            ),
+            ...app.links
+              .filter((link) => link.kind === "direct" && link.platform === os)
+              .map((link) => ({ name: link.url, label: linkLabel(link, lang) })),
+          ],
         })),
         selectedOs,
         fileQuery,
@@ -2085,11 +2092,12 @@ function Detail({
                         </button>
                         {otherTabs.length > 0 && (
                           <div className="download-search-jumps">
-                            {otherTabs.map((item) => (
+                            {otherTabs.map((item, index) => (
                               <button
                                 type="button"
                                 key={item.os}
                                 className="download-search-jump"
+                                style={{ animationDelay: `${index * 55}ms` }}
                                 onClick={() => {
                                   keepQueryRef.current = fileQuery;
                                   wantSearchFocus.current = true;

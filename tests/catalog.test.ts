@@ -404,10 +404,25 @@ test("an empty file filter points to the other tab that has the match", () => {
   ]);
 });
 
+test("a direct download row in another tab is offered by the empty file filter", () => {
+  const groups = [
+    { os: "windows" as const, files: [{ name: "Shadowsocks-4.4.1.0.zip", tag: "4.4.1" }] },
+    {
+      os: "linux" as const,
+      files: [{ name: "https://example.com/outline-client_amd64.deb", label: "Linux amd64 package" }],
+    },
+  ];
+  // A direct link is a row of its tab, so the term and its link label both count.
+  assert.deepEqual(otherTabMatches(groups, "windows", "deb", dict.en), [{ os: "linux", count: 1 }]);
+  assert.deepEqual(otherTabMatches(groups, "windows", "package", dict.en), [{ os: "linux", count: 1 }]);
+});
+
 test("a carried file filter keeps the search box visible in a short two-row tab", () => {
   // Tabs with more than two rows always show the search box.
   assert.equal(showFileSearch(3, 0, ""), true);
   assert.equal(showFileSearch(0, 3, ""), true);
+  // Two release files plus one direct link are three rows (Orbot on Android), so the box shows.
+  assert.equal(showFileSearch(2, 1, ""), true);
   // A short tab hides it while there is no query; before this, the query jump chip carried
   // "exe" into the two-row Windows tab of Clash Mi and filtered it with no visible box.
   assert.equal(showFileSearch(2, 0, ""), false);

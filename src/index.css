@@ -1544,3 +1544,14 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
    with the platform chips without adding another frame. */
 .card-new{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:4px 8px;background:rgba(74,222,128,.14);color:#86efac;font:700 10px Arial,Vazirmatn,sans-serif;white-space:nowrap}
 .card-new svg{flex-shrink:0}
+
+/* ── Round 56: jump chips of the empty file search drop in one after another with a green edge glow ── */
+.download-search-jumps .download-search-jump{animation:jumpIn .28s var(--ease-out) backwards}
+@keyframes jumpIn{
+  0%{opacity:0;transform:translateY(8px) scale(.94);box-shadow:0 0 0 0 rgba(74,222,128,.45)}
+  60%{box-shadow:0 0 0 4px rgba(74,222,128,.18)}
+  100%{opacity:1;transform:none;box-shadow:0 0 0 0 rgba(74,222,128,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .download-search-jumps .download-search-jump{animation:none}
+}
