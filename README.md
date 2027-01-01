@@ -1,5 +1,7 @@
 # Matrix VPN Directory
 
+[![Live site](https://img.shields.io/badge/Live-site-0f766e?style=flat-square&logo=githubpages&logoColor=white)](https://matrixteam.cv/vpn-directory/) [![Telegram](https://img.shields.io/badge/Telegram-matrixteam403-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/matrixteam403)
+
 فهرست جامع و دوزبانه (فارسی/انگلیسی) کلاینت‌های VPN و پروکسی با صفحهٔ اختصاصی هر برنامه، جست‌وجوی سریع، فیلتر سیستم‌عامل و دسته‌بندی، و مسیر دانلود (Google Play، App Store، Microsoft Store، F-Droid و فایل‌های مستقیم انتشار گیت‌هاب).
 
 - **نسخهٔ آنلاین**: [https://matrixteam.cv/vpn-directory/](https://matrixteam.cv/vpn-directory/)
