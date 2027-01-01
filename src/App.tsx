@@ -33,7 +33,7 @@ import { apps, type App as ClientApp, type Link, type OS } from "./data";
 import { catName, dict, num, osName, visitorOs, type Lang, type Strings } from "./i18n";
 import { AppleStoreIcon, GithubIcon, OsIcon, PlayIcon, SiteIcon, TelegramIcon } from "./icons";
 import { isNewInDirectory, isOpenSource } from "./utils/catalog";
-import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, localeTags, normalizeOsHint, otherTabMatches, queryMatchesLiterally, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, recommendedFirst, searchRanksByScore, searchScore, shortFileName, showFileSearch, slugify } from "./utils/catalog";
+import { CONTEXT_ALLOW_SELECTOR, FREE_COPY_SELECTOR, SITE_BASE, appHref, appShareUrl, editDistance, liveFavorites, localeTags, normalizeOsHint, otherTabMatches, queryMatchesLiterally, tabFadeEdges, fileDescription, fileFormat, fileMatchesQuery, isChecksumFile, isNearToken, isRecommendedFile, normalize, pickDetailOs, recommendedFirst, searchRanksByScore, searchScore, shortFileName, showFileSearch, slugify } from "./utils/catalog";
 import iconManifest from "./icon-manifest.json";
 import releaseManifest from "./release-manifest.json";
 
@@ -196,7 +196,12 @@ const FAVORITES_KEY = "matrix-vpn-favorites";
 function readFavorites(): string[] {
   try {
     const raw = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
-    return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === "string") : [];
+    const list = Array.isArray(raw) ? raw.filter((item): item is string => typeof item === "string") : [];
+    // Drop names that left the catalog (NekoBox) and duplicates once, on load, and write the
+    // cleaned list back: every count, rank and move button then works on real apps only.
+    const live = liveFavorites(list, apps);
+    if (live.length !== list.length) writeFavorites(live);
+    return live;
   } catch {
     return [];
   }
@@ -1064,7 +1069,7 @@ function Home({
                   key={item}
                   className={cat === item ? "active" : ""}
                   aria-pressed={cat === item}
-                  onClick={() => setCat(item)}
+                  onClick={() => setCat(item === "all" || cat === item ? "all" : item)}
                 >
                   {item === "all" ? t.allCats : catName(lang, item).split(" /")[0]}
                 </button>
@@ -1598,6 +1603,8 @@ function Detail({
   const pickOs = () => pickDetailOs(osList, initialOs, visitorOs, app.os);
   const [selectedOs, setSelectedOs] = useState<OS>(pickOs);
   const [copied, setCopied] = useState(false);
+  // Which way the last star move went, so the new rank can slide in from that side.
+  const [starMove, setStarMove] = useState<-1 | 0 | 1>(0);
   const tabsRef = useRef<HTMLDivElement>(null);
   const syncTabFade = (strip: HTMLElement) => {
     const max = strip.scrollWidth - strip.clientWidth;
@@ -1847,10 +1854,18 @@ function Detail({
               {starred && (
                 <div className="star-order" role="group" aria-label={t.starOrderAria}>
                   <Star size={13} aria-hidden="true" />
-                  <span>{t.starOrder(starRank + 1, starCount)}</span>
+                  <span
+                    key={starMove === 0 ? "rank" : `${starRank}-${starMove}`}
+                    className={starMove === 0 ? "star-order-rank" : `star-order-rank star-order-rank--${starMove < 0 ? "up" : "down"}`}
+                  >
+                    {t.starOrder(starRank + 1, starCount)}
+                  </span>
                   <button
                     type="button"
-                    onClick={() => onMoveStar(-1)}
+                    onClick={() => {
+                      setStarMove(-1);
+                      onMoveStar(-1);
+                    }}
                     disabled={starRank <= 0}
                     aria-label={t.moveStarUp}
                     title={t.moveStarUp}
@@ -1859,7 +1874,10 @@ function Detail({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onMoveStar(1)}
+                    onClick={() => {
+                      setStarMove(1);
+                      onMoveStar(1);
+                    }}
                     disabled={starRank >= starCount - 1}
                     aria-label={t.moveStarDown}
                     title={t.moveStarDown}

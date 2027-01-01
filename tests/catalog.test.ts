@@ -18,6 +18,7 @@ import {
   isOpenSource,
   isNearToken,
   isRecommendedFile,
+  liveFavorites,
   localeTags,
   normalize,
   normalizeOsHint,
@@ -67,6 +68,16 @@ test("a literal query hit is told apart from a typo-tolerant hit", () => {
   assert.equal(queryMatchesLiterally(text, "هیدیفای"), true);
   assert.equal(queryMatchesLiterally(text, "هدیفای"), false);
   assert.equal(queryMatchesLiterally(text, "   "), false);
+});
+
+test("a favorite that left the catalog is dropped from the order, counts and storage", () => {
+  const catalog = [{ name: "Hiddify" }, { name: "v2rayNG" }, { name: "Outline" }];
+  // NekoBox was removed from the directory but can stay in an older saved list. The raw list
+  // made the detail page say "Starred 2 of 3" and let the last real favorite swap with the ghost.
+  assert.deepEqual(liveFavorites(["NekoBox", "Hiddify", "v2rayNG"], catalog), ["Hiddify", "v2rayNG"]);
+  // Order is kept, and a duplicated or unknown name never takes a second slot.
+  assert.deepEqual(liveFavorites(["Outline", "Hiddify", "Outline", "Ghost"], catalog), ["Outline", "Hiddify"]);
+  assert.deepEqual(liveFavorites([], catalog), []);
 });
 
 test("searchScore ranks a name match above a description match", () => {

@@ -16,6 +16,19 @@ export function isNewInDirectory(app: Pick<ClientApp, "added">, now = Date.now()
   const time = Date.parse(app.added);
   return Number.isFinite(time) && now - time >= 0 && now - time <= NEW_DAYS * 864e5;
 }
+// The saved star list can name an app that later left the catalog (NekoBox). Keep only names
+// that still exist, in the saved order and once each. The old code used the raw list for the
+// "Starred 2 of 3" counter and the move buttons, so a removed app left a ghost slot: the detail
+// page over-counted and the last real favorite could still swap places with the ghost.
+export function liveFavorites(favorites: string[], apps: { name: string }[]) {
+  const known = new Set(apps.map((app) => app.name));
+  const seen = new Set<string>();
+  return favorites.filter((name) => {
+    if (!known.has(name) || seen.has(name)) return false;
+    seen.add(name);
+    return true;
+  });
+}
 
 export const SITE_BASE = "https://matrixteam.cv/vpn-directory/";
 

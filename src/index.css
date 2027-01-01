@@ -1504,6 +1504,16 @@ html[dir="rtl"] .results-total{font-family:Vazirmatn,sans-serif}
   .search-near-note span::after{transform:scaleX(1);opacity:1}
 }
 
+/* ── Round 55: the star rank slides in the direction the app moved, with a short gold flash ── */
+.star-order-rank{display:inline-block}
+.star-order-rank--up{animation:starRankUp .3s var(--ease-out) both}
+.star-order-rank--down{animation:starRankDown .3s var(--ease-out) both}
+@keyframes starRankUp{0%{opacity:0;transform:translateY(7px) scale(.94);color:#fde68a}60%{color:#fde68a}100%{opacity:1;transform:none}}
+@keyframes starRankDown{0%{opacity:0;transform:translateY(-7px) scale(.94);color:#fde68a}60%{color:#fde68a}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .star-order-rank--up,.star-order-rank--down{animation:none}
+}
+
 /* ============================================================
    Design pass 2026-12-29: fewer frames, edge-to-edge mobile.
    Outline borders that only boxed a surface are dropped; tone
