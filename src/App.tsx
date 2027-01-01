@@ -1399,6 +1399,9 @@ function Footer() {
         <a href={MATRIX_SITE} target="_blank" rel="noreferrer noopener" className="footer-link-sub">
           {t.footMade} <span>♥</span> {t.footMadeBy} <ArrowUpRight size={11} />
         </a>
+        <a href="https://matrixteam.cv/about/" target="_blank" rel="noreferrer noopener" className="footer-link-sub">
+          Matrix Team | ماتریکس تیم <ArrowUpRight size={11} />
+        </a>
       </div>
     </footer>
   );
