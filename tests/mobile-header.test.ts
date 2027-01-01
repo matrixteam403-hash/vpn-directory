@@ -23,3 +23,11 @@ test("mobile header styles the checker link and compacts all controls below 380p
   assert.match(compact, /\.header-inner\{gap:4px\}/);
   assert.match(compact, /\.mobile-nav button,\.mobile-nav a\{padding:8px 6px\}/);
 });
+
+test("index.html ships a bilingual noscript fallback", () => {
+  const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const m = html.match(/<noscript>([\s\S]*?)<\/noscript>/);
+  assert.ok(m, "expected a noscript block");
+  assert.match(m[1], /جاوااسکریپت/);
+  assert.match(m[1], /JavaScript/);
+});
