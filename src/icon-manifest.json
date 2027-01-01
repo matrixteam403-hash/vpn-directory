@@ -96,5 +96,10 @@
   "Nikki": "nikki.webp",
   "Momo": "momo.webp",
   "NaiveProxy": "naiveproxy.webp",
-  "V2Ray (v2fly)": "v2ray-v2fly.webp"
+  "V2Ray (v2fly)": "v2ray-v2fly.webp",
+  "Tailscale": "tailscale.webp",
+  "NetBird": "netbird.webp",
+  "ZeroTier": "zerotier.webp",
+  "Mieru": "mieru.webp",
+  "NymVPN": "nymvpn.webp"
 }
