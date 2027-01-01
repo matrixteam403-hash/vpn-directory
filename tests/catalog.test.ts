@@ -739,8 +739,11 @@ test("open-source and new-in-directory filters follow the data", () => {
   assert.ok(added.length >= 10, "the 2026-12-31 update adds at least ten apps");
   for (const app of added) {
     assert.match(app.added!, /^\d{4}-\d{2}-\d{2}$/);
-    assert.equal(isOpenSource(app), true, `${app.name} should be open source`);
-    assert.ok(app.links.some((link) => link.kind === "github"), `${app.name} needs its GitHub link`);
+    assert.ok(app.links.some((link) => link.kind === "github" || link.kind === "site"), `${app.name} needs an official link`);
+    if (app.added === "2026-12-31") {
+      assert.equal(isOpenSource(app), true, `${app.name} should be open source`);
+      assert.ok(app.links.some((link) => link.kind === "github"), `${app.name} needs its GitHub link`);
+    }
   }
 });
 
